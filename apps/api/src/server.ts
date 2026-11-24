@@ -1,0 +1,31 @@
+import Fastify from 'fastify';
+import cookie from '@fastify/cookie';
+import cors from '@fastify/cors';
+import { authRoutes } from './routes/auth.js';
+import { alunosRoutes } from './routes/alunos.js';
+
+export function buildServer() {
+  const app = Fastify({ logger: true });
+
+  app.register(cors, {
+    origin: process.env.CORS_ORIGIN ?? 'http://localhost:4321',
+    credentials: true
+  });
+  app.register(cookie);
+
+  app.get('/api/health', async () => ({ status: 'ok' }));
+  app.register(authRoutes);
+  app.register(alunosRoutes);
+
+  return app;
+}
+
+const isMain = process.argv[1]?.endsWith('server.js') || process.argv[1]?.endsWith('server.ts');
+if (isMain) {
+  const app = buildServer();
+  const port = Number(process.env.PORT ?? 3001);
+  app.listen({ port, host: '0.0.0.0' }).catch((err) => {
+    app.log.error(err);
+    process.exit(1);
+  });
+}
