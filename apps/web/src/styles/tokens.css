@@ -1,0 +1,267 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-studio: #EAE4DA;
+  --bg-cream: #FAF7F2;
+  --bg-card: #F2EDE4;
+  --border-soft: #C9BEB0;
+  --text-main: #2D3138;
+  --text-muted: #525B66;
+  --blue-hud: #3A7CC2;
+  --blue-hud-b: #255791;
+  --blue-hud-deck: #2C67A8;
+  --blue-hud-slot-top: #5092D6;
+  --blue-hud-slot-bottom: #3874B8;
+  --blue-deep: #3A6B8B;
+  --blue-light: #80CFF3;
+  --blue-light-b: #53B0DC;
+  --green-active: #5DD39E;
+  --green-active-top: #8CE4B8;
+  --green-active-bottom: #44B883;
+  --green-active-b: #218358;
+  --mint: #B0DDC1;
+  --mint-b: #82BE99;
+  --orange-gold: #F6AD49;
+  --orange-gold-b: #D98B26;
+  --lilac: #B49CE6;
+  --lilac-b: #8D72C8;
+  --pink: #F2B8C6;
+  --pink-b: #D58B9D;
+  --yellow: #F5E07E;
+  --yellow-b: #D3BA48;
+  --purple-onboard: #6D4CC2;
+  --purple-onboard-deep: #5537A3;
+  --font-ui: 'Lexend', 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+}
+
+body.low-sensory {
+  --bg-studio: #E8E5DF;
+  --bg-cream: #F4F1EB;
+  --bg-card: #ECE8E0;
+  --blue-hud: #6E93BA;
+  --blue-hud-b: #4B6B8E;
+  --blue-hud-deck: #5D7FA3;
+  --blue-hud-slot-top: #82A4C7;
+  --blue-hud-slot-bottom: #678BB0;
+  --blue-deep: #5B7891;
+  --blue-light: #A9C8D6;
+  --blue-light-b: #88AABB;
+  --green-active: #84BFA2;
+  --green-active-top: #A3D1BA;
+  --green-active-bottom: #73AD90;
+  --green-active-b: #4F8269;
+  --mint: #BDD0C3;
+  --mint-b: #9AB4A3;
+  --orange-gold: #D5BC94;
+  --orange-gold-b: #B59B72;
+  --lilac: #BEB4D4;
+  --lilac-b: #9D91B8;
+  --pink: #D8C0C7;
+  --pink-b: #B99DA5;
+  --yellow: #DFD5A6;
+  --yellow-b: #BFB584;
+  --purple-onboard: #6B5B95;
+  --purple-onboard-deep: #54467A;
+}
+
+body.low-sensory *,
+body.low-sensory *::before,
+body.low-sensory *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+body.high-contrast {
+  --bg-studio: #1B2027;
+  --bg-cream: #242A33;
+  --bg-card: #2E3642;
+  --border-soft: #7E8B9E;
+  --text-main: #FAF7F2;
+  --text-muted: #D4DCE6;
+  --blue-hud: #2D5C94;
+  --blue-hud-b: #89BCEF;
+  --blue-hud-deck: #1E3E66;
+  --blue-hud-slot-top: #32649E;
+  --blue-hud-slot-bottom: #264F80;
+  --green-active: #2E8B63;
+  --green-active-top: #3FA679;
+  --green-active-bottom: #277855;
+  --green-active-b: #8EE6BD;
+}
+
+body.dyslexia-mode {
+  --font-ui: 'OpenDyslexic', 'Atkinson Hyperlegible', 'Verdana', sans-serif;
+  letter-spacing: 0.04em;
+  word-spacing: 0.14em;
+  line-height: 1.65;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  background-color: var(--bg-studio);
+  color: var(--text-main);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.85rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 1.15rem;
+  border: 2px solid transparent;
+  border-bottom-width: 4px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.btn-pill:active {
+  transform: translateY(2px);
+}
+
+.card-tactile {
+  background-color: var(--bg-cream);
+  border: 2px solid var(--border-soft);
+  border-bottom-width: 4px;
+  border-radius: 1.25rem;
+}
+
+.hud-deck {
+  position: relative;
+  background-color: #1B64A8;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(16, 62, 110, 0.38) 0px,
+      rgba(16, 62, 110, 0.38) 2px,
+      transparent 2px,
+      transparent 28px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(16, 62, 110, 0.38) 0px,
+      rgba(16, 62, 110, 0.38) 2px,
+      transparent 2px,
+      transparent 28px
+    );
+  border-top: 3px solid #164C82;
+  border-bottom: 6px solid #161B22;
+  overflow: visible;
+}
+
+body.low-sensory .hud-deck {
+  background-color: #5D7FA3;
+  background-image: none;
+  border-top-color: #4B6B8E;
+  border-bottom-color: #36495E;
+}
+
+body.high-contrast .hud-deck {
+  background-color: #1B3452;
+  border-top-color: #7CD4DE;
+  border-bottom-color: #0F141A;
+}
+
+.hud-slot {
+  position: relative;
+  overflow: visible;
+  min-width: 8.25rem;
+  min-height: 8.5rem;
+  border-radius: 0.9rem;
+  border: 2.5px solid #1C2430;
+  background: linear-gradient(180deg, #438CD1 0%, #3174B5 100%);
+  box-shadow:
+    inset 0 0 0 3px #7CB7EB,
+    inset 0 4px 0 rgba(250, 247, 242, 0.35),
+    0 4px 0 #162230;
+  color: #FAF7F2;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.hud-slot:hover {
+  transform: translateY(-2px);
+}
+
+.hud-slot.is-active {
+  transform: translateY(-6px);
+  border-color: #1A6E47;
+  background: linear-gradient(180deg, #6CE0A6 0%, #44C284 100%);
+  color: #FAF7F2;
+  box-shadow:
+    inset 0 0 0 3px #A7F0CA,
+    inset 0 4px 0 rgba(250, 247, 242, 0.45),
+    0 6px 14px rgba(33, 131, 88, 0.28);
+}
+
+body.low-sensory .hud-slot {
+  background: linear-gradient(180deg, #82A4C7 0%, #678BB0 100%);
+  border-color: #4B6B8E;
+  box-shadow: inset 0 0 0 2px #A7C2DE, 0 3px 0 #4B6B8E;
+}
+
+body.low-sensory .hud-slot.is-active {
+  background: linear-gradient(180deg, #A3D1BA 0%, #73AD90 100%);
+  border-color: #4F8269;
+  box-shadow: inset 0 0 0 2px #C4E6D5, 0 4px 10px rgba(79, 130, 105, 0.22);
+}
+
+body.high-contrast .hud-slot {
+  background: linear-gradient(180deg, #2D5C94 0%, #204570 100%);
+  border-color: #89BCEF;
+  box-shadow: inset 0 0 0 2px #5893D1;
+}
+
+body.high-contrast .hud-slot.is-active {
+  background: linear-gradient(180deg, #3FA679 0%, #277855 100%);
+  border-color: #8EE6BD;
+  color: #FAF7F2;
+}
+
+.hud-label {
+  color: #FAF7F2;
+  text-shadow:
+    0 2px 0 #1C2430,
+    1px 0 0 #1C2430,
+    -1px 0 0 #1C2430,
+    0 -1px 0 #1C2430;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue-hud);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .hud-slot:hover,
+  .hud-slot.is-active,
+  .btn-pill:active {
+    transform: none;
+  }
+}
