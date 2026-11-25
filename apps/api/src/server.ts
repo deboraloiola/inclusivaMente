@@ -3,6 +3,7 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import { authRoutes } from './routes/auth.js';
 import { alunosRoutes } from './routes/alunos.js';
+import { progressoRoutes } from './routes/progresso.js';
 
 export function buildServer() {
   const app = Fastify({ logger: true });
@@ -16,6 +17,7 @@ export function buildServer() {
   app.get('/api/health', async () => ({ status: 'ok' }));
   app.register(authRoutes);
   app.register(alunosRoutes);
+  app.register(progressoRoutes);
 
   return app;
 }

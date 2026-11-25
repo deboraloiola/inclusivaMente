@@ -4,7 +4,8 @@ import type {
   LoginInput,
   PerfilAlunoDTO,
   PreferenciaSensorialInput,
-  RegisterInput
+  RegisterInput,
+  SaveProgressoInput
 } from '@inclusivamente/shared';
 
 const API_BASE = (import.meta.env.PUBLIC_API_URL ?? 'http://localhost:3001').replace(/\/$/, '');
@@ -60,6 +61,15 @@ export const api = {
   savePreferencias: (alunoId: string, payload: PreferenciaSensorialInput) =>
     request<{ preferencias: PreferenciaSensorialInput }>(`/api/alunos/${alunoId}/preferencias`, {
       method: 'PUT',
+      body: JSON.stringify(payload)
+    }),
+
+  getProgresso: (alunoId: string) =>
+    request<{ progresso: unknown[] }>(`/api/progresso/${alunoId}`),
+
+  saveProgresso: (payload: SaveProgressoInput) =>
+    request<{ progresso: unknown }>('/api/progresso', {
+      method: 'POST',
       body: JSON.stringify(payload)
     })
 };
