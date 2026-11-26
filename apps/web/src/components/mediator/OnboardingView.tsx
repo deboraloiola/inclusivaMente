@@ -4,22 +4,26 @@ const STEPS = [
   {
     step: 1,
     title: 'Matemática no seu ritmo',
-    description: 'Cada atividade mostra uma coisa por vez, sem pressa e sem cronômetros.'
+    description: 'Cada atividade mostra uma coisa por vez, sem pressa e sem cronômetros.',
+    illustration: '/illustrations/Happy.svg'
   },
   {
     step: 2,
     title: 'Toque para selecionar e confirmar',
-    description: 'Escolha a peça no painel de baixo e toque onde ela deve ficar.'
+    description: 'Escolha a peça no painel de baixo e toque onde ela deve ficar.',
+    illustration: '/illustrations/Pointing.svg'
   },
   {
     step: 3,
     title: 'Aprender sem medo de errar',
-    description: 'Se precisar tentar de novo, o aplicativo ajuda com dicas visuais calmas.'
+    description: 'Se precisar tentar de novo, o aplicativo ajuda com dicas visuais calmas.',
+    illustration: '/illustrations/Counting.svg'
   },
   {
     step: 4,
     title: 'Conforto para cada criança',
-    description: 'Você pode ativar Low-Sensory, Alto Contraste ou fonte OpenDyslexic quando quiser.'
+    description: 'Você pode ativar Low-Sensory, Alto Contraste ou fonte OpenDyslexic quando quiser.',
+    illustration: '/illustrations/Celebrate.svg'
   }
 ];
 
@@ -52,13 +56,21 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
         </button>
       </header>
 
-      <section className="w-full max-w-2xl mx-auto text-left space-y-4 my-auto py-8">
-        <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight m-0">
-          {current.title}
-        </h1>
-        <p className="text-lg sm:text-xl text-[#FAF7F2]/90 max-w-[54ch] m-0">
-          {current.description}
-        </p>
+      <section className="w-full max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto] items-center gap-6 my-auto py-8">
+        <div className="text-left space-y-4">
+          <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight m-0">
+            {current.title}
+          </h1>
+          <p className="text-lg sm:text-xl text-[#FAF7F2]/90 max-w-[54ch] m-0">
+            {current.description}
+          </p>
+        </div>
+        <img
+          src={current.illustration}
+          alt=""
+          aria-hidden="true"
+          className="w-40 h-40 sm:w-48 sm:h-48 object-contain mx-auto select-none"
+        />
       </section>
 
       <footer className="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">

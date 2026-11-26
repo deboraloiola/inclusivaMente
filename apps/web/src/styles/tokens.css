@@ -114,7 +114,13 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   text-align: left;
+  caret-color: var(--blue-hud);
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--mint);
+  color: #2D3138;
 }
 
 .btn-pill {

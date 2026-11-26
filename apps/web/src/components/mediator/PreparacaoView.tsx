@@ -5,9 +5,14 @@ import { BottomHud, getDecimalHudSlots } from '../hud/BottomHud';
 interface PreparacaoViewProps {
   modulo: ModuloCatalogo;
   onBack: () => void;
+  onStartActivity: (config: {
+    faseId: string;
+    subetapa: string;
+    modoVisual: ModoSensorialVisual;
+  }) => void;
 }
 
-export function PreparacaoView({ modulo, onBack }: PreparacaoViewProps) {
+export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoViewProps) {
   const [faseId, setFaseId] = useState(modulo.fases[0]?.id ?? '');
   const activeFase = modulo.fases.find((f) => f.id === faseId) ?? modulo.fases[0];
   const [subetapa, setSubetapa] = useState(activeFase?.subetapas?.[0] ?? '');
@@ -205,6 +210,22 @@ export function PreparacaoView({ modulo, onBack }: PreparacaoViewProps) {
               activeSlotId={activeSlotId}
               onSelectSlot={(id) => setActiveSlotId((prev) => (prev === id ? null : id))}
             />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+            {modoVisual === 'vr-box' && !vrAceito && (
+              <span className="text-sm font-bold text-ink-muted">
+                Marque o Protocolo de Aceitação VR acima para iniciar no Modo Binóculo.
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={modoVisual === 'vr-box' && !vrAceito}
+              onClick={() => onStartActivity({ faseId, subetapa, modoVisual })}
+              className="btn-pill bg-mint-active text-ink border-mint-active-b text-base min-w-[14rem] disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Iniciar atividade →
+            </button>
           </div>
         </section>
       </div>

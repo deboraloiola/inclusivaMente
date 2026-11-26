@@ -6,6 +6,7 @@ import {
   type PerfilAlunoDTO
 } from '@inclusivamente/shared';
 import { api } from '../../lib/api';
+import { AvatarBadge } from '../hud/AvatarBadge';
 
 const AVATAR_LABELS: Record<(typeof AVATAR_IDS)[number], string> = {
   coruja: 'Coruja',
@@ -221,20 +222,21 @@ export function AuthPerfilView({ onSelectAluno, onBack }: AuthPerfilViewProps) {
 
             <div className="space-y-1.5">
               <span className="font-bold text-sm block">Escolha um companheiro</span>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {AVATAR_IDS.map((id) => (
                   <button
                     key={id}
                     type="button"
                     aria-pressed={avatarId === id}
                     onClick={() => setAvatarId(id)}
-                    className={`btn-pill w-full text-sm ${
+                    className={`btn-pill w-full text-sm flex-col py-2.5 ${
                       avatarId === id
                         ? 'bg-sky-pastel text-ink border-sky-pastel-b'
                         : 'bg-card text-ink border-soft-border'
                     }`}
                   >
-                    {AVATAR_LABELS[id]}
+                    <AvatarBadge avatarId={id} size={36} />
+                    <span>{AVATAR_LABELS[id]}</span>
                   </button>
                 ))}
               </div>

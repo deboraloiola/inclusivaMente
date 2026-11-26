@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MODULOS_CATALOGO, type ModuloCatalogo, type PerfilAlunoDTO } from '@inclusivamente/shared';
+import { AvatarBadge } from '../hud/AvatarBadge';
 
 interface HubTrilhasViewProps {
   aluno: PerfilAlunoDTO;
@@ -45,11 +46,14 @@ export function HubTrilhasView({
     <main className="min-h-screen bg-studio text-ink px-4 py-6 flex flex-col items-center">
       <div className="w-full max-w-5xl space-y-5">
         <header className="card-tactile p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold m-0">Trilhas de Matemática — {aluno.nomeApelido}</h1>
-            <p className="text-ink-muted m-0 mt-0.5 text-sm font-semibold">
-              Escolha um módulo abaixo para preparar a atividade da criança.
-            </p>
+          <div className="flex items-center gap-3">
+            <AvatarBadge avatarId={aluno.avatarId} size={46} />
+            <div>
+              <h1 className="text-2xl font-extrabold m-0">Trilhas de Matemática — {aluno.nomeApelido}</h1>
+              <p className="text-ink-muted m-0 mt-0.5 text-sm font-semibold">
+                Escolha um módulo abaixo para preparar a atividade da criança.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
