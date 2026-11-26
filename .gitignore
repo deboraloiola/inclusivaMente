@@ -5,5 +5,7 @@ dist/
 .env.*
 !.env.example
 *.log
+plan/
 assets/craftpix-net-454346-free-kids-math-game-ui-kit-numbers-counting/
 .serena/
+plan/*
