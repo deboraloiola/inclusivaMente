@@ -63,7 +63,7 @@ export function ActivityShell({
           <h1 className="text-xl sm:text-2xl font-extrabold m-0 max-w-[58ch]">{prompt}</h1>
           <button
             type="button"
-            onClick={() => speak(prompt)}
+            onClick={() => speak(prompt, true)}
             className="btn-pill bg-card text-ink border-soft-border !min-h-[2.5rem]"
           >
             Ouvir enunciado

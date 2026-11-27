@@ -64,7 +64,7 @@ export const preferenciasSensoriais = pgTable('preferencias_sensoriais', {
   volEfeitos: integer('vol_efeitos').notNull().default(70),
   volMusica: integer('vol_musica').notNull().default(0),
   volVoz: integer('vol_voz').notNull().default(85),
-  ttsAtivo: boolean('tts_ativo').notNull().default(true),
+  ttsAtivo: boolean('tts_ativo').notNull().default(false),
   atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).defaultNow().notNull()
 });
 

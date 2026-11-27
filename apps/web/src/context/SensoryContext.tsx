@@ -10,7 +10,7 @@ interface SensoryContextValue {
   alunoId: string | null;
   setAlunoId: (id: string | null) => void;
   updatePrefs: (patch: Partial<PreferenciaSensorialInput>) => void;
-  speak: (text: string) => void;
+  speak: (text: string, force?: boolean) => void;
   stopSpeech: () => void;
   syncStatus: 'synced' | 'offline-pending' | 'local';
 }
@@ -108,8 +108,9 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const speak = useCallback(
-    (text: string) => {
-      if (!prefs.ttsAtivo || prefs.volVoz === 0) return;
+    (text: string, force = false) => {
+      if (!force && !prefs.ttsAtivo) return;
+      if (prefs.volVoz === 0) return;
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
