@@ -3,9 +3,11 @@ import {
   AVATAR_IDS,
   FAIXAS_ETARIAS,
   type CreateAlunoInput,
+  type EducadorPublico,
   type PerfilAlunoDTO
 } from '@inclusivamente/shared';
 import { api } from '../../lib/api';
+import { saveLocalAluno } from '../../lib/session';
 import { AvatarBadge } from '../hud/AvatarBadge';
 
 const AVATAR_LABELS: Record<(typeof AVATAR_IDS)[number], string> = {
@@ -16,13 +18,38 @@ const AVATAR_LABELS: Record<(typeof AVATAR_IDS)[number], string> = {
   coelho: 'Coelho'
 };
 
+type AuthStep =
+  | 'auth'
+  | 'select-aluno'
+  | 'create-name'
+  | 'create-age'
+  | 'create-avatar'
+  | 'create-lgpd';
+
 interface AuthPerfilViewProps {
+  initialEducador: EducadorPublico | null;
+  initialAlunos: PerfilAlunoDTO[];
+  selectedAlunoId: string | null;
+  onAuthenticated: (educador: EducadorPublico, alunos: PerfilAlunoDTO[]) => void;
+  onLogout: () => void;
   onSelectAluno: (aluno: PerfilAlunoDTO) => void;
   onBack: () => void;
 }
 
-export function AuthPerfilView({ onSelectAluno, onBack }: AuthPerfilViewProps) {
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
+export function AuthPerfilView({
+  initialEducador,
+  initialAlunos,
+  selectedAlunoId,
+  onAuthenticated,
+  onLogout,
+  onSelectAluno,
+  onBack
+}: AuthPerfilViewProps) {
+  const [step, setStep] = useState<AuthStep>(initialEducador || initialAlunos.length > 0 ? 'select-aluno' : 'auth');
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [educador, setEducador] = useState<EducadorPublico | null>(initialEducador);
+  const [alunos, setAlunos] = useState<PerfilAlunoDTO[]>(initialAlunos);
+
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -36,21 +63,42 @@ export function AuthPerfilView({ onSelectAluno, onBack }: AuthPerfilViewProps) {
   const [statusError, setStatusError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleAuthSubmit(event: React.FormEvent) {
     event.preventDefault();
     setStatusError('');
 
+    if (!email.trim() || !senha) {
+      setStatusError('Informe seu e-mail e sua senha para continuar.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const authRes =
+        authMode === 'register'
+          ? await api.register({ nome: nome.trim() || 'Mediador', email: email.trim(), senha })
+          : await api.login({ email: email.trim(), senha });
+
+      const { alunos: fetched } = await api.listAlunos();
+      setEducador(authRes.educador);
+      setAlunos(fetched);
+      onAuthenticated(authRes.educador, fetched);
+      setStep(fetched.length > 0 ? 'select-aluno' : 'create-name');
+    } catch (err) {
+      setStatusError(err instanceof Error ? err.message : 'Não foi possível autenticar.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleFinishCreateAluno() {
+    setStatusError('');
     if (!consentimentoLgpd) {
-      setStatusError('Aceite o termo de consentimento LGPD para cadastrar o perfil da criança.');
+      setStatusError('Aceite o termo de consentimento LGPD para concluir o cadastro.');
       return;
     }
 
-    if (!nomeApelido.trim() || nomeApelido.trim().length < 2) {
-      setStatusError('Informe o nome ou apelido da criança com pelo menos 2 letras.');
-      return;
-    }
-
-    const alunoPayload: CreateAlunoInput = {
+    const payload: CreateAlunoInput = {
       nomeApelido: nomeApelido.trim(),
       faixaEtaria,
       avatarId,
@@ -60,52 +108,68 @@ export function AuthPerfilView({ onSelectAluno, onBack }: AuthPerfilViewProps) {
 
     setIsSubmitting(true);
     try {
-      if (email.trim() && senha) {
-        if (authMode === 'register') {
-          await api.register({ nome: nome.trim() || 'Mediador', email: email.trim(), senha });
-        } else {
-          await api.login({ email: email.trim(), senha });
-        }
-        const { aluno } = await api.createAluno(alunoPayload);
+      if (educador) {
+        const { aluno } = await api.createAluno(payload);
+        setAlunos((prev) => [aluno, ...prev]);
         onSelectAluno(aluno);
         return;
       }
 
-      onSelectAluno({
-        id: 'local-preview',
-        nomeApelido: alunoPayload.nomeApelido,
-        faixaEtaria: alunoPayload.faixaEtaria,
-        avatarId: alunoPayload.avatarId,
+      const localAluno: PerfilAlunoDTO = {
+        id: `local-${Date.now()}`,
+        nomeApelido: payload.nomeApelido,
+        faixaEtaria: payload.faixaEtaria,
+        avatarId: payload.avatarId,
         criadoEm: new Date().toISOString()
-      });
+      };
+      const updated = saveLocalAluno(localAluno);
+      setAlunos(updated);
+      onSelectAluno(localAluno);
     } catch (err) {
-      setStatusError(err instanceof Error ? err.message : 'Não foi possível concluir o cadastro.');
+      setStatusError(err instanceof Error ? err.message : 'Não foi possível salvar o perfil.');
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <main className="min-h-screen bg-studio text-ink px-4 py-6 flex flex-col items-center">
-      <div className="w-full max-w-4xl space-y-5">
+    <main className="min-h-screen bg-studio text-ink px-4 py-6 flex flex-col items-center justify-center">
+      <div className="w-full max-w-xl space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold m-0">Conta do Mediador e Perfil da Criança</h1>
-            <p className="text-ink-muted m-0 mt-1 max-w-[58ch]">
-              Coletamos apenas apelido e faixa etária para personalizar as atividades.
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setStatusError('');
+              if (step === 'auth') onBack();
+              else if (step === 'select-aluno') setStep('auth');
+              else if (step === 'create-name') setStep('select-aluno');
+              else if (step === 'create-age') setStep('create-name');
+              else if (step === 'create-avatar') setStep('create-age');
+              else if (step === 'create-lgpd') setStep('create-avatar');
+            }}
+            className="btn-pill bg-cream text-ink border-soft-border"
+          >
+            ← Voltar
+          </button>
+
           <div className="flex gap-2">
             <a href="/configuracoes" className="btn-pill bg-cream text-ink border-soft-border no-underline">
               Configurações
             </a>
-            <button
-              type="button"
-              onClick={onBack}
-              className="btn-pill bg-card text-ink border-soft-border"
-            >
-              ← Onboarding
-            </button>
+            {educador && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await api.logout().catch(() => {});
+                  setEducador(null);
+                  onLogout();
+                  setStep('auth');
+                }}
+                className="btn-pill bg-card text-ink border-soft-border"
+              >
+                Sair da conta
+              </button>
+            )}
           </div>
         </header>
 
@@ -113,64 +177,69 @@ export function AuthPerfilView({ onSelectAluno, onBack }: AuthPerfilViewProps) {
           <div
             role="status"
             aria-live="polite"
-            className="card-tactile bg-pink/35 border-pink-b p-4 font-bold text-ink max-w-[58ch]"
+            className="card-tactile bg-pink/35 border-pink-b p-4 font-bold text-ink"
           >
             {statusError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-5" noValidate>
-          <section className="card-tactile p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-extrabold m-0">1. Acesso do Mediador (opcional no preview)</h2>
+        {step === 'auth' && (
+          <form onSubmit={handleAuthSubmit} className="card-tactile p-6 space-y-5" noValidate>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h1 className="text-2xl font-extrabold m-0">
+                {authMode === 'login' ? 'Entrar como Mediador' : 'Criar conta de Mediador'}
+              </h1>
               <button
                 type="button"
-                onClick={() => setAuthMode((m) => (m === 'register' ? 'login' : 'register'))}
+                onClick={() => {
+                  setStatusError('');
+                  setAuthMode((m) => (m === 'login' ? 'register' : 'login'));
+                }}
                 className="btn-pill bg-card text-ink border-soft-border"
               >
-                {authMode === 'register' ? 'Já tenho conta' : 'Criar conta'}
+                {authMode === 'login' ? 'Criar conta' : 'Já tenho conta'}
               </button>
             </div>
 
             {authMode === 'register' && (
               <label className="block space-y-1.5">
-                <span className="font-bold text-sm">Nome do educador ou responsável (opcional)</span>
+                <span className="font-bold text-sm">Seu nome (obrigatório)</span>
                 <input
                   type="text"
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                   autoComplete="name"
                   placeholder="Exemplo: Prof. Marina"
-                  className="w-full min-h-[2.85rem] px-3 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
+                  className="w-full min-h-[3rem] px-3.5 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
                 />
               </label>
             )}
 
             <label className="block space-y-1.5">
-              <span className="font-bold text-sm">E-mail (opcional no modo local)</span>
+              <span className="font-bold text-sm">E-mail (obrigatório)</span>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
                 placeholder="exemplo@escola.br"
-                className="w-full min-h-[2.85rem] px-3 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
+                className="w-full min-h-[3rem] px-3.5 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
               />
             </label>
 
             <div className="space-y-1.5">
-              <label htmlFor="mediator-password" className="font-bold text-sm block">
-                Senha (opcional no modo local)
+              <label htmlFor="mediator-pass" className="font-bold text-sm block">
+                Senha (obrigatório)
               </label>
               <div className="flex gap-2">
                 <input
-                  id="mediator-password"
+                  id="mediator-pass"
                   type={showPass ? 'text' : 'password'}
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
                   autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
                   placeholder="Mínimo 6 caracteres"
-                  className="flex-1 min-h-[2.85rem] px-3 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
+                  className="flex-1 min-h-[3rem] px-3.5 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
                 />
                 <button
                   type="button"
@@ -182,87 +251,220 @@ export function AuthPerfilView({ onSelectAluno, onBack }: AuthPerfilViewProps) {
                 </button>
               </div>
             </div>
+
+            <div className="space-y-3 pt-1">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+              >
+                {isSubmitting ? 'Entrando...' : authMode === 'login' ? 'Entrar →' : 'Criar conta e continuar →'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusError('');
+                  setStep(alunos.length > 0 ? 'select-aluno' : 'create-name');
+                }}
+                className="btn-pill w-full bg-card text-ink border-soft-border"
+              >
+                Usar sem conta neste aparelho
+              </button>
+            </div>
+          </form>
+        )}
+
+        {step === 'select-aluno' && (
+          <section className="card-tactile p-6 space-y-5">
+            <div>
+              <h1 className="text-2xl font-extrabold m-0">Quem vai praticar agora?</h1>
+              <p className="text-sm text-ink-muted m-0 mt-1">
+                {educador ? `Conta: ${educador.nome}` : 'Perfis salvos neste aparelho'}
+              </p>
+            </div>
+
+            {alunos.length > 0 ? (
+              <div className="space-y-3">
+                {alunos.map((item) => {
+                  const isCurrent = item.id === selectedAlunoId;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onSelectAluno(item)}
+                      className={`card-tactile w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer ${
+                        isCurrent ? 'bg-mint border-mint-active-b' : 'bg-card'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <AvatarBadge avatarId={item.avatarId} size={44} />
+                        <div>
+                          <div className="font-extrabold text-lg">{item.nomeApelido}</div>
+                          <div className="text-sm text-ink-muted font-semibold">{item.faixaEtaria} anos</div>
+                        </div>
+                      </div>
+                      <span className="font-extrabold text-sm">
+                        {isCurrent ? 'Selecionada ✓' : 'Escolher →'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-base text-ink-muted m-0">
+                Nenhuma criança cadastrada ainda.
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setStatusError('');
+                setNomeApelido('');
+                setConsentimentoLgpd(false);
+                setStep('create-name');
+              }}
+              className="btn-pill w-full bg-amber text-ink border-amber-b text-base"
+            >
+              + Cadastrar nova criança
+            </button>
           </section>
+        )}
 
-          <section className="card-tactile p-5 space-y-4">
-            <h2 className="text-lg font-extrabold m-0">2. Perfil da Criança</h2>
-
-            <label className="block space-y-1.5">
-              <span className="font-bold text-sm">Nome ou apelido da criança (obrigatório)</span>
+        {step === 'create-name' && (
+          <section className="card-tactile p-6 space-y-5">
+            <span className="inline-block px-3 py-1 rounded-full bg-card border border-soft-border text-sm font-bold">
+              Passo 1 de 4
+            </span>
+            <h1 className="text-2xl font-extrabold m-0">Qual é o nome ou apelido da criança?</h1>
+            <label className="block space-y-2">
+              <span className="font-bold text-sm">Nome ou apelido (obrigatório)</span>
               <input
                 type="text"
                 value={nomeApelido}
                 onChange={(e) => setNomeApelido(e.target.value)}
                 placeholder="Exemplo: Leo"
-                required
-                className="w-full min-h-[2.85rem] px-3 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
+                className="w-full min-h-[3.25rem] px-4 rounded-xl border-2 border-soft-border bg-card text-ink text-lg font-bold"
               />
             </label>
+            <button
+              type="button"
+              onClick={() => {
+                if (nomeApelido.trim().length < 2) {
+                  setStatusError('Informe um nome ou apelido com pelo menos 2 letras.');
+                  return;
+                }
+                setStatusError('');
+                setStep('create-age');
+              }}
+              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+            >
+              Continuar →
+            </button>
+          </section>
+        )}
 
-            <div className="space-y-1.5">
-              <span className="font-bold text-sm block">Faixa etária (obrigatório)</span>
-              <div className="grid grid-cols-4 gap-2">
-                {FAIXAS_ETARIAS.map((faixa) => (
+        {step === 'create-age' && (
+          <section className="card-tactile p-6 space-y-5">
+            <span className="inline-block px-3 py-1 rounded-full bg-card border border-soft-border text-sm font-bold">
+              Passo 2 de 4
+            </span>
+            <h1 className="text-2xl font-extrabold m-0">Qual a faixa etária de {nomeApelido}?</h1>
+            <div className="grid grid-cols-2 gap-3">
+              {FAIXAS_ETARIAS.map((faixa) => {
+                const selected = faixaEtaria === faixa;
+                return (
                   <button
                     key={faixa}
                     type="button"
-                    aria-pressed={faixaEtaria === faixa}
+                    aria-pressed={selected}
                     onClick={() => setFaixaEtaria(faixa)}
-                    className={`btn-pill w-full ${
-                      faixaEtaria === faixa
+                    className={`btn-pill w-full min-h-[3.5rem] text-base ${
+                      selected
                         ? 'bg-mint-active text-ink border-mint-active-b'
                         : 'bg-card text-ink border-soft-border'
                     }`}
                   >
-                    {faixa} anos
+                    {faixa} anos {selected ? '✓' : ''}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
+            <button
+              type="button"
+              onClick={() => setStep('create-avatar')}
+              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+            >
+              Continuar →
+            </button>
+          </section>
+        )}
 
-            <div className="space-y-1.5">
-              <span className="font-bold text-sm block">Escolha um companheiro</span>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                {AVATAR_IDS.map((id) => (
+        {step === 'create-avatar' && (
+          <section className="card-tactile p-6 space-y-5">
+            <span className="inline-block px-3 py-1 rounded-full bg-card border border-soft-border text-sm font-bold">
+              Passo 3 de 4
+            </span>
+            <h1 className="text-2xl font-extrabold m-0">Escolha um companheiro</h1>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {AVATAR_IDS.map((id) => {
+                const selected = avatarId === id;
+                return (
                   <button
                     key={id}
                     type="button"
-                    aria-pressed={avatarId === id}
+                    aria-pressed={selected}
                     onClick={() => setAvatarId(id)}
-                    className={`btn-pill w-full text-sm flex-col py-2.5 ${
-                      avatarId === id
+                    className={`btn-pill w-full flex-col py-3 min-h-[5.5rem] ${
+                      selected
                         ? 'bg-sky-pastel text-ink border-sky-pastel-b'
                         : 'bg-card text-ink border-soft-border'
                     }`}
                   >
-                    <AvatarBadge avatarId={id} size={36} />
-                    <span>{AVATAR_LABELS[id]}</span>
+                    <AvatarBadge avatarId={id} size={42} />
+                    <span>{AVATAR_LABELS[id]} {selected ? '✓' : ''}</span>
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
+            <button
+              type="button"
+              onClick={() => setStep('create-lgpd')}
+              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+            >
+              Continuar →
+            </button>
+          </section>
+        )}
 
-            <label className="flex items-start gap-3 p-3 rounded-xl bg-card border-2 border-soft-border cursor-pointer">
+        {step === 'create-lgpd' && (
+          <section className="card-tactile p-6 space-y-5">
+            <span className="inline-block px-3 py-1 rounded-full bg-card border border-soft-border text-sm font-bold">
+              Passo 4 de 4
+            </span>
+            <h1 className="text-2xl font-extrabold m-0">Consentimento LGPD</h1>
+            <label className="flex items-start gap-3 p-4 rounded-xl bg-card border-2 border-soft-border cursor-pointer">
               <input
                 type="checkbox"
                 checked={consentimentoLgpd}
                 onChange={(e) => setConsentimentoLgpd(e.target.checked)}
                 className="mt-1 w-5 h-5"
               />
-              <span className="text-sm font-semibold max-w-[54ch]">
+              <span className="text-base font-semibold max-w-[50ch]">
                 Aceito o Termo de Consentimento LGPD (obrigatório): autorizo o registro mínimo de apelido, faixa etária e progresso educacional, sem captura ou envio de imagens da câmera.
               </span>
             </label>
-
             <button
-              type="submit"
+              type="button"
               disabled={isSubmitting}
+              onClick={handleFinishCreateAluno}
               className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
             >
-              {isSubmitting ? 'Salvando perfil...' : 'Entrar no Hub de Trilhas →'}
+              {isSubmitting ? 'Salvando perfil...' : 'Concluir cadastro e entrar →'}
             </button>
           </section>
-        </form>
+        )}
       </div>
     </main>
   );
