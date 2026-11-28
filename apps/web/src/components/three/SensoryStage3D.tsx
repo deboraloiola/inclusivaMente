@@ -84,19 +84,19 @@ export function SensoryStage3D({
   const stageBg = prefs.highContrast
     ? '#242A33'
     : prefs.lowSensory
-    ? '#ECE8E0'
-    : '#F2EDE4';
+      ? '#ECE8E0'
+      : '#F2EDE4';
 
   const tableColor = prefs.highContrast
     ? '#333C4A'
     : prefs.lowSensory
-    ? '#DED8CE'
-    : '#E5DDD0';
+      ? '#DED8CE'
+      : '#E5DDD0';
 
   return (
-    <div className="relative w-full rounded-2xl overflow-hidden border-2 border-soft-border" style={{ backgroundColor: stageBg }}>
+    <div className="fixed inset-0 z-0 w-screen h-screen overflow-hidden" style={{ backgroundColor: stageBg }}>
       {modoVisual === 'webar' && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-card border-b-2 border-soft-border">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-30 flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-2xl bg-card/95 border-2 border-soft-border shadow-md">
           <span className="text-sm font-bold text-ink">
             {arNotice || 'Modo WebAR portátil (processamento 100% local)'}
           </span>
@@ -124,7 +124,7 @@ export function SensoryStage3D({
       )}
 
       {modoVisual === 'vr-box' && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-yellow/35 border-b-2 border-yellow-b">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-30 flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-2xl bg-yellow/90 border-2 border-yellow-b shadow-md">
           <span className="text-sm font-bold text-ink">
             Modo Binóculo VR (cenário estacionário — máximo 3 a 5 min)
           </span>
@@ -140,14 +140,14 @@ export function SensoryStage3D({
         </div>
       )}
 
-      <div className={`w-full ${heightClass} ${modoVisual === 'vr-box' ? 'grid grid-cols-2 divide-x-4 divide-[#2D3138]' : ''}`}>
+      <div className={`w-full h-full ${modoVisual === 'vr-box' ? 'grid grid-cols-2 divide-x-4 divide-[#2D3138]' : ''}`}>
         <View className="w-full h-full">
           <color attach="background" args={[stageBg]} />
           <PerspectiveCamera makeDefault position={cameraPosition} fov={42} />
           <ambientLight intensity={0.78} />
           <directionalLight position={[5, 9, 6]} intensity={0.95} castShadow />
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-            <planeGeometry args={[18, 12]} />
+            <planeGeometry args={[28, 22]} />
             <meshStandardMaterial color={tableColor} roughness={0.92} />
           </mesh>
           {children}
@@ -157,7 +157,7 @@ export function SensoryStage3D({
             enableDamping
             dampingFactor={0.08}
             minDistance={3.5}
-            maxDistance={11}
+            maxDistance={12}
             maxPolarAngle={Math.PI / 2.15}
           />
         </View>

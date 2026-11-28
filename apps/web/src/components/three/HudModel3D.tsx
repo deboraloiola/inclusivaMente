@@ -9,19 +9,19 @@ interface HudModel3DProps {
 
 export function HudModel3D({
   children,
-  cameraPosition = [2.4, 2.2, 3.2],
+  cameraPosition = [2.2, 1.8, 3.0],
   tall = false
 }: HudModel3DProps) {
   return (
     <div
-      className={`pointer-events-none flex items-center justify-center ${
+      className={`pointer-events-none block ${
         tall ? 'w-20 h-32 -mt-12' : 'w-20 h-20'
       }`}
     >
-      <View className="w-full h-full">
-        <PerspectiveCamera makeDefault position={cameraPosition} fov={34} />
-        <ambientLight intensity={0.9} />
-        <directionalLight position={[4, 7, 5]} intensity={1.0} />
+      <View className="block w-full h-full">
+        <PerspectiveCamera makeDefault position={cameraPosition} fov={36} />
+        <ambientLight intensity={0.95} />
+        <directionalLight position={[4, 7, 5]} intensity={1.05} />
         {children}
       </View>
     </div>

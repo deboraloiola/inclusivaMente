@@ -23,7 +23,7 @@ export function SharedCanvasProvider({ children }: SharedCanvasProviderProps) {
           width: '100vw',
           height: '100vh',
           pointerEvents: 'none',
-          zIndex: 30
+          zIndex: 25
         }}
       >
         <View.Port />

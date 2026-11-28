@@ -18,6 +18,7 @@ interface BottomHudProps {
   slots: HudSlotItem[];
   activeSlotId: string | null;
   onSelectSlot: (slotId: string) => void;
+  floating?: boolean;
   ariaLabel?: string;
 }
 
@@ -73,14 +74,19 @@ export function BottomHud({
   slots,
   activeSlotId,
   onSelectSlot,
+  floating = true,
   ariaLabel = 'Peças disponíveis para selecionar'
 }: BottomHudProps) {
+  const containerClass = floating
+    ? 'fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-3xl rounded-2xl shadow-xl'
+    : 'w-full rounded-2xl';
+
   return (
     <nav
-      className="hud-deck w-full px-4 py-3.5"
+      className={`hud-deck px-4 py-3 ${containerClass}`}
       aria-label={ariaLabel}
     >
-      <div className="flex flex-wrap items-end justify-center gap-3.5 sm:gap-4 overflow-visible">
+      <div className="flex flex-wrap items-end justify-center gap-3 sm:gap-4 overflow-visible">
         {slots.map((slot) => {
           const isActive = activeSlotId === slot.id;
           return (
@@ -90,19 +96,19 @@ export function BottomHud({
               disabled={slot.disabled}
               aria-pressed={isActive}
               onClick={() => onSelectSlot(slot.id)}
-              className={`hud-slot flex flex-col items-center justify-between px-3 pt-2.5 pb-2 ${
+              className={`hud-slot flex flex-col items-center justify-between px-3 pt-2 pb-2 ${
                 isActive ? 'is-active' : ''
-              } ${slot.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+              } ${slot.disabled ? 'opacity-45 cursor-not-allowed' : ''}`}
             >
               {isActive && (
-                <span className="absolute -top-3 right-2 px-2 py-0.5 rounded-full text-[0.72rem] font-extrabold bg-[#FAF7F2] text-[#1D6B49] border-2 border-[#1A6E47] shadow-sm z-40">
+                <span className="absolute -top-3 right-2 px-2 py-0.5 rounded-full text-[0.72rem] font-extrabold bg-[#FAF7F2] text-[#1D6B49] border-2 border-[#1A6E47] shadow-sm z-30">
                   Ativo ✓
                 </span>
               )}
-              <span className="flex-1 flex items-center justify-center overflow-visible">
+              <div className="w-full flex-1 flex items-center justify-center overflow-visible">
                 {slot.visual}
-              </span>
-              <span className="hud-label text-[1.15rem] font-extrabold tracking-tight leading-none pt-1">
+              </div>
+              <span className="hud-label text-[1.1rem] font-extrabold tracking-tight leading-none pt-1">
                 {slot.label}
               </span>
             </button>
