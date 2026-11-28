@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { BottomHud, type HudSlotItem } from '../hud/BottomHud';
 import { SensoryStage3D } from '../three/SensoryStage3D';
-import { ProceduralCylinders3D, type CylinderSlot } from '../three/ProceduralCylinders3D';
+import { HudModel3D } from '../three/HudModel3D';
+import {
+  CylinderPieceMesh,
+  ProceduralCylinders3D,
+  type CylinderSlot
+} from '../three/ProceduralCylinders3D';
 
 interface Module0SeriacaoProps {
   round: number;
@@ -19,15 +24,7 @@ const ROUNDS = [
   [0.6, 1.0, 1.4, 1.8, 2.2]
 ];
 
-function CylinderPreviewSvg({ heightRatio }: { heightRatio: number }) {
-  const h = Math.round(24 + heightRatio * 52);
-  return (
-    <svg width="36" height="84" viewBox="0 0 36 84" fill="none" aria-hidden="true" className="-mt-4">
-      <rect x="8" y={80 - h} width="20" height={h} rx="4" fill="#80CFF3" stroke="#2D3138" strokeWidth="2" />
-      <ellipse cx="18" cy={80 - h} rx="10" ry="3.5" fill="#B6E4FA" stroke="#2D3138" strokeWidth="1.6" />
-    </svg>
-  );
-}
+const CYL_COLORS = ['#80CFF3', '#B0DDC1', '#F5E07E', '#B49CE6', '#F6AD49'];
 
 export function Module0Seriacao({
   round,
@@ -49,12 +46,23 @@ export function Module0Seriacao({
 
   const hudItems: HudSlotItem[] = [...heights]
     .reverse()
-    .map((h, i) => ({
-      id: `cyl-${h}`,
-      label: `Peça ${i + 1}`,
-      disabled: placed.includes(h),
-      visual: <CylinderPreviewSvg heightRatio={h / 2.2} />
-    }));
+    .map((h, i) => {
+      const originalIndex = heights.length - 1 - i;
+      return {
+        id: `cyl-${h}`,
+        label: `Cilindro ${i + 1}`,
+        disabled: placed.includes(h),
+        visual: (
+          <HudModel3D cameraPosition={[1.9, 1.4, 2.6]} tall={h >= 1.5}>
+            <CylinderPieceMesh
+              height={h * 0.85}
+              color={CYL_COLORS[originalIndex % CYL_COLORS.length]}
+              position={[0, 0, 0]}
+            />
+          </HudModel3D>
+        )
+      };
+    });
 
   function handleConfirmSlot(slotIndex: number) {
     if (!activeId) {
@@ -65,7 +73,7 @@ export function Module0Seriacao({
     const expected = heights[slotIndex];
 
     if (Math.abs(chosenHeight - expected) > 0.05) {
-      onHint('Quase lá! Compare as alturas: o menor vai na esquerda e o maior na direita.');
+      onHint('Compare as alturas: o menor vai na esquerda e o maior na direita.');
       return;
     }
 
@@ -83,25 +91,13 @@ export function Module0Seriacao({
   return (
     <div className="flex flex-col justify-between gap-4 flex-1">
       <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
-        <ProceduralCylinders3D slots={slots3D} onSelectSlot={handleConfirmSlot} />
+        <ProceduralCylinders3D
+          slots={slots3D}
+          onSelectSlot={handleConfirmSlot}
+          hasActiveSelection={Boolean(activeId)}
+          palette={CYL_COLORS}
+        />
       </SensoryStage3D>
-
-      <div className="flex flex-wrap justify-center gap-2">
-        {heights.map((_, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => handleConfirmSlot(idx)}
-            className={`btn-pill ${
-              placed[idx] !== null
-                ? 'bg-mint-active text-ink border-mint-active-b'
-                : 'bg-cream text-ink border-soft-border'
-            }`}
-          >
-            {placed[idx] !== null ? `Espaço ${idx + 1} ✓` : `Colocar no espaço ${idx + 1}`}
-          </button>
-        ))}
-      </div>
 
       <BottomHud
         slots={hudItems}

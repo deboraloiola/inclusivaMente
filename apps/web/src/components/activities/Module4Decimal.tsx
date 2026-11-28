@@ -109,7 +109,7 @@ export function Module4Decimal({
     const values = sets[subetapa] ?? sets['1, 2, 3, 4'];
     const [placedVals, setPlacedVals] = useState<(number | null)[]>(() => values.map(() => null));
 
-    const cylSlots: CylinderSlot[] = values.map((val, idx) => ({
+    const cylSlots: CylinderSlot[] = values.map((_, idx) => ({
       index: idx,
       expectedHeight: 0.7 + idx * 0.45,
       placedHeight: placedVals[idx] !== null ? 0.7 + idx * 0.45 : null
@@ -131,9 +131,10 @@ export function Module4Decimal({
         <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
           <ProceduralCylinders3D
             slots={cylSlots}
+            hasActiveSelection={Boolean(activeId)}
             onSelectSlot={(idx) => {
               if (!activeId) {
-                onHint('Passo 1: escolha um número no HUD de baixo.');
+                onHint('Passo 1: escolha um número no HUD de baixo e toque no encaixe na madeira.');
                 return;
               }
               const val = Number(activeId.replace('ord-', ''));
@@ -152,41 +153,6 @@ export function Module4Decimal({
             }}
           />
         </SensoryStage3D>
-
-        <div className="flex flex-wrap justify-center gap-2">
-          {values.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                if (!activeId) {
-                  onHint('Passo 1: escolha um número no HUD de baixo.');
-                  return;
-                }
-                const val = Number(activeId.replace('ord-', ''));
-                if (val !== values[idx]) {
-                  onHint(`Ordene do menor para o maior. Aqui vai o ${values[idx]}.`);
-                  return;
-                }
-                const next = [...placedVals];
-                next[idx] = val;
-                setPlacedVals(next);
-                setActiveId(null);
-                onHint('');
-                if (next.every((v) => v !== null)) {
-                  window.setTimeout(() => onRoundComplete(), 450);
-                }
-              }}
-              className={`btn-pill ${
-                placedVals[idx] !== null
-                  ? 'bg-mint-active text-ink border-mint-active-b'
-                  : 'bg-cream text-ink border-soft-border'
-              }`}
-            >
-              {placedVals[idx] !== null ? `${placedVals[idx]} ✓` : `Posição ${idx + 1}`}
-            </button>
-          ))}
-        </div>
 
         <BottomHud
           slots={hudSlots}
