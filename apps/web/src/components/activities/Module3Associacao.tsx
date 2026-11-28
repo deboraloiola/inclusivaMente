@@ -64,10 +64,10 @@ export function Module3Associacao({
     return (
       <div className="flex flex-col justify-between gap-4 flex-1">
         <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
-          {activeId === 'unidade' && <UnidadeMesh position={[0, 0.3, 0]} highlighted />}
-          {activeId === 'dezena' && <DezenaMesh position={[0, 1.3, 0]} highlighted />}
-          {activeId === 'centena' && <CentenaMesh position={[0, 0.2, 0]} highlighted />}
-          {activeId === 'milhar' && <MilharMesh position={[0, 1.1, 0]} highlighted />}
+          {activeId === 'unidade' && <UnidadeMesh position={[0, 0.3, 0]} />}
+          {activeId === 'dezena' && <DezenaMesh position={[0, 1.3, 0]} />}
+          {activeId === 'centena' && <CentenaMesh position={[0, 0.2, 0]} />}
+          {activeId === 'milhar' && <MilharMesh position={[0, 1.1, 0]} />}
         </SensoryStage3D>
 
         <div className="flex justify-center">

@@ -1,10 +1,11 @@
 import React from 'react';
+import { HudModel3D } from '../three/HudModel3D';
 import {
-  CentenaPlate,
-  DezenaRod,
-  MilharCube,
-  UnidadeBlock
-} from './GoldenBeadVisuals';
+  CentenaMesh,
+  DezenaMesh,
+  MilharMesh,
+  UnidadeMesh
+} from '../three/ProceduralGoldenBeads3D';
 
 export interface HudSlotItem {
   id: string;
@@ -22,16 +23,48 @@ interface BottomHudProps {
 
 export function getDecimalHudSlots(targetNumber: number): HudSlotItem[] {
   const slots: HudSlotItem[] = [
-    { id: 'unidade', label: 'unidade', visual: <UnidadeBlock /> }
+    {
+      id: 'unidade',
+      label: 'unidade',
+      visual: (
+        <HudModel3D cameraPosition={[1.6, 1.4, 2.1]}>
+          <UnidadeMesh position={[0, 0, 0]} scale={1.45} />
+        </HudModel3D>
+      )
+    }
   ];
   if (targetNumber >= 10) {
-    slots.push({ id: 'dezena', label: 'dezena', visual: <DezenaRod /> });
+    slots.push({
+      id: 'dezena',
+      label: 'dezena',
+      visual: (
+        <HudModel3D cameraPosition={[2.4, 1.6, 3.6]} tall>
+          <DezenaMesh position={[0, 0.15, 0]} scale={0.95} />
+        </HudModel3D>
+      )
+    });
   }
   if (targetNumber >= 100) {
-    slots.push({ id: 'centena', label: 'centena', visual: <CentenaPlate /> });
+    slots.push({
+      id: 'centena',
+      label: 'centena',
+      visual: (
+        <HudModel3D cameraPosition={[2.8, 3.2, 3.4]}>
+          <CentenaMesh position={[0, 0, 0]} scale={0.85} />
+        </HudModel3D>
+      )
+    });
   }
   if (targetNumber >= 1000) {
-    slots.push({ id: 'milhar', label: 'milhar', visual: <MilharCube /> });
+    slots.push({
+      id: 'milhar',
+      label: 'milhar',
+      visual: (
+        <HudModel3D cameraPosition={[3.2, 2.8, 3.6]}>
+          <MilharMesh position={[0, 0, 0]} scale={0.82} />
+        </HudModel3D>
+      )
+    });
   }
   return slots;
 }
@@ -62,7 +95,7 @@ export function BottomHud({
               } ${slot.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {isActive && (
-                <span className="absolute -top-3 right-2 px-2 py-0.5 rounded-full text-[0.72rem] font-extrabold bg-[#FAF7F2] text-[#1D6B49] border-2 border-[#1A6E47] shadow-sm">
+                <span className="absolute -top-3 right-2 px-2 py-0.5 rounded-full text-[0.72rem] font-extrabold bg-[#FAF7F2] text-[#1D6B49] border-2 border-[#1A6E47] shadow-sm z-40">
                   Ativo ✓
                 </span>
               )}
