@@ -133,22 +133,32 @@ export function Module4Decimal({
             slots={cylSlots}
             hasActiveSelection={Boolean(activeId)}
             onSelectSlot={(idx) => {
+              if (placedVals[idx] !== null && !activeId) {
+                const next = [...placedVals];
+                next[idx] = null;
+                setPlacedVals(next);
+                onHint('Peça devolvida. Escolha outro espaço.');
+                return;
+              }
               if (!activeId) {
                 onHint('Passo 1: escolha um número no HUD de baixo e toque no encaixe na madeira.');
                 return;
               }
               const val = Number(activeId.replace('ord-', ''));
-              if (val !== values[idx]) {
-                onHint(`Ordene do menor para o maior. Aqui vai o ${values[idx]}.`);
-                return;
-              }
               const next = [...placedVals];
               next[idx] = val;
               setPlacedVals(next);
               setActiveId(null);
-              onHint('');
               if (next.every((v) => v !== null)) {
-                window.setTimeout(() => onRoundComplete(), 450);
+                const isOrdered = next.every((v, i) => v === values[i]);
+                if (isOrdered) {
+                  onHint('');
+                  window.setTimeout(() => onRoundComplete(), 450);
+                } else {
+                  onHint('Quase lá! Toque em um cilindro na base para tirar e ordenar do menor para o maior.');
+                }
+              } else {
+                onHint('');
               }
             }}
           />

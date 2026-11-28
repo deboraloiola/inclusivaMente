@@ -53,7 +53,7 @@ export function Module0Seriacao({
         label: `Cilindro ${i + 1}`,
         disabled: placed.includes(h),
         visual: (
-          <HudModel3D cameraPosition={[1.9, 1.4, 2.6]} tall={h >= 1.5}>
+          <HudModel3D cameraPosition={[1.6, 1.0, 2.2]} tall={h >= 1.5}>
             <CylinderPieceMesh
               height={h * 0.85}
               color={CYL_COLORS[originalIndex % CYL_COLORS.length]}
@@ -65,32 +65,46 @@ export function Module0Seriacao({
     });
 
   function handleConfirmSlot(slotIndex: number) {
+    if (placed[slotIndex] !== null && !activeId) {
+      const next = [...placed];
+      next[slotIndex] = null;
+      setPlaced(next);
+      onHint('Cilindro devolvido. Escolha onde quer colocá-lo.');
+      return;
+    }
+
     if (!activeId) {
       onHint('Passo 1: escolha um cilindro no painel azul de baixo.');
       return;
     }
+
     const chosenHeight = Number(activeId.replace('cyl-', ''));
-    const expected = heights[slotIndex];
-
-    if (Math.abs(chosenHeight - expected) > 0.05) {
-      onHint('Compare as alturas: o menor vai na esquerda e o maior na direita.');
-      return;
-    }
-
     const next = [...placed];
     next[slotIndex] = chosenHeight;
     setPlaced(next);
     setActiveId(null);
-    onHint('');
 
     if (next.every((v) => v !== null)) {
-      window.setTimeout(() => onRoundComplete(), 450);
+      const isCorrectOrder = next.every((v, idx) => Math.abs((v ?? 0) - heights[idx]) < 0.05);
+      if (isCorrectOrder) {
+        onHint('');
+        window.setTimeout(() => onRoundComplete(), 450);
+      } else {
+        onHint('Quase lá! Toque em um cilindro na base para tirar e organizar do menor para o maior.');
+      }
+    } else {
+      onHint('');
     }
   }
 
   return (
-    <div className="flex flex-col justify-between gap-4 flex-1">
-      <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
+    <>
+      <SensoryStage3D
+        modoVisual={modoVisual}
+        onExitAr={onExitAr}
+        onExitVr={onExitVr}
+        cameraPosition={[0, 3.8, 6.4]}
+      >
         <ProceduralCylinders3D
           slots={slots3D}
           onSelectSlot={handleConfirmSlot}
@@ -104,6 +118,6 @@ export function Module0Seriacao({
         activeSlotId={activeId}
         onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
       />
-    </div>
+    </>
   );
 }
