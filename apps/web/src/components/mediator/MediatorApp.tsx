@@ -6,6 +6,7 @@ import type {
   PerfilAlunoDTO
 } from '@inclusivamente/shared';
 import { SensoryProvider, useSensory } from '../../context/SensoryContext';
+import { SharedCanvasProvider } from '../three/SharedCanvasProvider';
 import { OnboardingView } from './OnboardingView';
 import { AuthPerfilView } from './AuthPerfilView';
 import { HubTrilhasView } from './HubTrilhasView';
@@ -155,7 +156,9 @@ function MediatorContent() {
 export function MediatorApp() {
   return (
     <SensoryProvider>
-      <MediatorContent />
+      <SharedCanvasProvider>
+        <MediatorContent />
+      </SharedCanvasProvider>
     </SensoryProvider>
   );
 }
