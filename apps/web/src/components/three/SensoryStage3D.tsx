@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { OrbitControls, PerspectiveCamera, View } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { useSensory } from '../../context/SensoryContext';
 
@@ -141,9 +142,12 @@ export function SensoryStage3D({
       )}
 
       <div className={`w-full h-full ${modoVisual === 'vr-box' ? 'grid grid-cols-2 divide-x-4 divide-[#2D3138]' : ''}`}>
-        <View className="w-full h-full">
+        <Canvas
+          dpr={[1, 1.75]}
+          shadows
+          camera={{ position: cameraPosition, fov: 42 }}
+        >
           <color attach="background" args={[stageBg]} />
-          <PerspectiveCamera makeDefault position={cameraPosition} fov={42} />
           <ambientLight intensity={0.78} />
           <directionalLight position={[5, 9, 6]} intensity={0.95} castShadow />
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
@@ -160,7 +164,7 @@ export function SensoryStage3D({
             maxDistance={12}
             maxPolarAngle={Math.PI / 2.15}
           />
-        </View>
+        </Canvas>
 
         {modoVisual === 'vr-box' && (
           <div className="flex flex-col items-center justify-center p-4 text-center bg-card">
