@@ -2,9 +2,7 @@ import React, { useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { BottomHud, type HudSlotItem } from '../hud/BottomHud';
 import { SensoryStage3D } from '../three/SensoryStage3D';
-import { HudModel3D } from '../three/HudModel3D';
 import {
-  CylinderPieceMesh,
   ProceduralCylinders3D,
   type CylinderSlot
 } from '../three/ProceduralCylinders3D';
@@ -25,6 +23,51 @@ const ROUNDS = [
 ];
 
 const CYL_COLORS = ['#80CFF3', '#B0DDC1', '#F5E07E', '#B49CE6', '#F6AD49'];
+
+function CylinderSlotSvg({ heightRatio, color }: { heightRatio: number; color: string }) {
+  const bodyHeight = Math.round(24 + heightRatio * 54);
+  const topY = 82 - bodyHeight;
+  return (
+    <svg
+      width="40"
+      height="86"
+      viewBox="0 0 40 86"
+      fill="none"
+      aria-hidden="true"
+      className={heightRatio >= 0.65 ? '-mt-6 drop-shadow-sm' : 'drop-shadow-sm'}
+    >
+      <rect
+        x="9"
+        y={topY}
+        width="22"
+        height={bodyHeight}
+        rx="4"
+        fill={color}
+        stroke="#2D3138"
+        strokeWidth="2"
+      />
+      <ellipse
+        cx="20"
+        cy={topY}
+        rx="11"
+        ry="4"
+        fill="#FAF7F2"
+        fillOpacity="0.45"
+        stroke="#2D3138"
+        strokeWidth="1.8"
+      />
+      <ellipse
+        cx="20"
+        cy={82}
+        rx="11"
+        ry="3.5"
+        fill={color}
+        stroke="#2D3138"
+        strokeWidth="1.8"
+      />
+    </svg>
+  );
+}
 
 export function Module0Seriacao({
   round,
@@ -53,13 +96,10 @@ export function Module0Seriacao({
         label: `Cilindro ${i + 1}`,
         disabled: placed.includes(h),
         visual: (
-          <HudModel3D cameraPosition={[1.6, 1.0, 2.2]} tall={h >= 1.5}>
-            <CylinderPieceMesh
-              height={h * 0.85}
-              color={CYL_COLORS[originalIndex % CYL_COLORS.length]}
-              position={[0, 0, 0]}
-            />
-          </HudModel3D>
+          <CylinderSlotSvg
+            heightRatio={h / 2.2}
+            color={CYL_COLORS[originalIndex % CYL_COLORS.length]}
+          />
         )
       };
     });

@@ -153,7 +153,6 @@ body {
 }
 
 .hud-deck {
-  position: relative;
   background-color: #1B64A8;
   background-image:
     repeating-linear-gradient(
@@ -191,8 +190,8 @@ body.high-contrast .hud-deck {
 .hud-slot {
   position: relative;
   overflow: visible;
-  min-width: 8.25rem;
-  min-height: 8.5rem;
+  min-width: 5.5rem;
+  min-height: 5.75rem;
   border-radius: 0.9rem;
   border: 2.5px solid #1C2430;
   background: linear-gradient(180deg, #438CD1 0%, #3174B5 100%);
@@ -204,6 +203,13 @@ body.high-contrast .hud-deck {
   cursor: pointer;
   user-select: none;
   transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+@media (min-width: 640px) {
+  .hud-slot {
+    min-width: 7.75rem;
+    min-height: 7.75rem;
+  }
 }
 
 .hud-slot:hover {

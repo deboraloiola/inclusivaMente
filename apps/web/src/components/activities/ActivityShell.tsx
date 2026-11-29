@@ -21,19 +21,19 @@ export function ActivityShell({
   const { speak } = useSensory();
 
   return (
-    <main className="relative min-h-screen w-full text-ink px-4 pt-4 pb-44 flex flex-col justify-between gap-3 pointer-events-none">
-      <div className="relative z-20 w-full max-w-5xl mx-auto space-y-2.5 pointer-events-auto">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+    <main className="relative min-h-screen w-full text-ink px-3 pt-2.5 pb-32 sm:px-4 sm:pt-4 sm:pb-40 flex flex-col justify-between gap-2 pointer-events-none">
+      <div className="relative z-20 w-full max-w-5xl mx-auto space-y-2 pointer-events-auto">
+        <header className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={onExit}
-            className="btn-pill bg-cream/95 text-ink border-soft-border shadow-sm"
+            className="btn-pill bg-cream/95 text-ink border-soft-border shadow-sm !min-h-[2.4rem] !py-1 !px-3 text-sm"
           >
             ← Sair
           </button>
 
           <div
-            className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-cream/95 border-2 border-soft-border shadow-sm"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream/95 border-2 border-soft-border shadow-sm"
             aria-label={`Progresso: ${round + 1} de ${totalRounds}`}
           >
             {Array.from({ length: totalRounds }).map((_, idx) => {
@@ -42,28 +42,28 @@ export function ActivityShell({
               return (
                 <span
                   key={idx}
-                  className={`h-3 rounded-full border-2 transition-all ${
+                  className={`h-2.5 rounded-full border-2 transition-all ${
                     done
-                      ? 'w-6 bg-mint-active border-mint-active-b'
+                      ? 'w-5 bg-mint-active border-mint-active-b'
                       : current
-                      ? 'w-8 bg-amber border-amber-b'
-                      : 'w-4 bg-card border-soft-border'
+                      ? 'w-7 bg-amber border-amber-b'
+                      : 'w-3.5 bg-card border-soft-border'
                   }`}
                 />
               );
             })}
-            <span className="ml-1 font-extrabold text-sm text-ink">
+            <span className="ml-1 font-extrabold text-xs sm:text-sm text-ink">
               {round + 1} de {totalRounds}
             </span>
           </div>
         </header>
 
-        <div className="card-tactile bg-cream/95 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-          <h1 className="text-lg sm:text-xl font-extrabold m-0 max-w-[58ch]">{prompt}</h1>
+        <div className="card-tactile bg-cream/90 px-3.5 py-2 sm:px-5 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <h1 className="text-base sm:text-xl font-extrabold m-0 max-w-[54ch]">{prompt}</h1>
           <button
             type="button"
             onClick={() => speak(prompt, true)}
-            className="btn-pill bg-card text-ink border-soft-border !min-h-[2.4rem] !py-1"
+            className="btn-pill bg-card text-ink border-soft-border !min-h-[2.25rem] !py-0.5 !px-3 text-xs sm:text-sm"
           >
             Ouvir enunciado
           </button>
@@ -73,7 +73,7 @@ export function ActivityShell({
           <div
             role="status"
             aria-live="polite"
-            className="card-tactile bg-yellow/90 border-yellow-b px-4 py-2 font-bold text-ink max-w-[58ch] shadow-sm"
+            className="card-tactile bg-yellow/90 border-yellow-b px-3.5 py-1.5 text-sm font-bold text-ink max-w-[54ch] shadow-sm"
           >
             {hint}
           </div>
