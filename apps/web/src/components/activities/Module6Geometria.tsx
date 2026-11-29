@@ -37,7 +37,7 @@ export function Module6Geometria({
 
   if (faseId === 'geometria-planificacao') {
     return (
-      <div className="flex flex-col justify-between gap-4 flex-1">
+      <>
         <SensoryStage3D
           modoVisual={modoVisual}
           onExitAr={onExitAr}
@@ -47,7 +47,7 @@ export function Module6Geometria({
           <ProceduralUnfoldingSolid3D kind={solid.kind} unfoldProgress={unfold} />
         </SensoryStage3D>
 
-        <div className="card-tactile p-4 space-y-3">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-2xl card-tactile bg-cream/95 p-4 space-y-3 shadow-xl">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-extrabold text-base">
               {solid.label} — Deslize para abrir e fechar ({Math.round(unfold * 100)}%)
@@ -75,7 +75,7 @@ export function Module6Geometria({
             />
           </label>
         </div>
-      </div>
+      </>
     );
   }
 
