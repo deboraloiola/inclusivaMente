@@ -4,9 +4,7 @@ import tailwind from '@astrojs/tailwind';
 
 export default defineConfig({
   integrations: [react(), tailwind({ applyBaseStyles: false })],
-  vite: {
-    server: {
-      allowedHosts: true
-    }
+  server: {
+    allowedHosts: ['.trycloudflare.com', '.lhr.life', '.loca.lt']
   }
 });
