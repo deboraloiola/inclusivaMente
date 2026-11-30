@@ -34,6 +34,8 @@ const STEPS: Array<{
   }
 ];
 
+const ONBOARDING_ANIMATIONS: MascotAnimationName[] = STEPS.map((item) => item.animation);
+
 interface OnboardingViewProps {
   onFinish: () => void;
 }
@@ -42,7 +44,6 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
   const { prefs } = useSensory();
   const [stepIndex, setStepIndex] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [userPausedOverride, setUserPausedOverride] = useState<boolean | null>(null);
   const current = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;
 
@@ -59,8 +60,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
     };
   }, []);
 
-  const isAnimationPaused =
-    userPausedOverride !== null ? userPausedOverride : prefersReducedMotion || prefs.lowSensory;
+  const isAnimationPaused = prefersReducedMotion || prefs.lowSensory;
 
   return (
     <main
@@ -91,21 +91,12 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             {current.description}
           </p>
         </div>
-        <div className="flex flex-col items-center gap-3 mx-auto">
-          <MascotSequence
-            animation={current.animation}
-            paused={isAnimationPaused}
-            className="w-40 h-40 sm:w-48 sm:h-48"
-          />
-          <button
-            type="button"
-            onClick={() => setUserPausedOverride(!isAnimationPaused)}
-            aria-pressed={isAnimationPaused}
-            className="btn-pill bg-[#FAF7F2]/15 text-[#FAF7F2] border-[#FAF7F2]/40 text-sm"
-          >
-            {isAnimationPaused ? 'Reproduzir animação' : 'Pausar animação'}
-          </button>
-        </div>
+        <MascotSequence
+          animation={current.animation}
+          preloadAnimations={ONBOARDING_ANIMATIONS}
+          paused={isAnimationPaused}
+          className="w-80 h-80 max-w-full sm:w-96 sm:h-96"
+        />
       </section>
 
       <footer className="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">

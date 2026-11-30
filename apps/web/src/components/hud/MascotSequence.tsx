@@ -14,6 +14,7 @@ const MASCOT_SEQUENCE_CONFIG: Record<
 
 interface MascotSequenceProps {
   animation: MascotAnimationName;
+  preloadAnimations?: MascotAnimationName[];
   paused?: boolean;
   frameDurationMs?: number;
   className?: string;
@@ -21,24 +22,37 @@ interface MascotSequenceProps {
 
 export function MascotSequence({
   animation,
+  preloadAnimations,
   paused = false,
   frameDurationMs = 140,
   className = 'w-40 h-40 sm:w-48 sm:h-48'
 }: MascotSequenceProps) {
+  const [prevAnimation, setPrevAnimation] = useState(animation);
   const [frameIndex, setFrameIndex] = useState(0);
   const [isDocumentHidden, setIsDocumentHidden] = useState(false);
 
-  const frames = useMemo(() => {
-    const config = MASCOT_SEQUENCE_CONFIG[animation];
-    return Array.from(
-      { length: config.frameCount },
-      (_, index) => `/mascot/${config.folder}/${config.prefix}_${index}.png`
-    );
-  }, [animation]);
-
-  useEffect(() => {
+  if (prevAnimation !== animation) {
+    setPrevAnimation(animation);
     setFrameIndex(0);
-  }, [animation]);
+  }
+
+  const animationsToRender = useMemo(() => {
+    const list = preloadAnimations?.length ? preloadAnimations : [animation];
+    return list.includes(animation) ? list : [...list, animation];
+  }, [animation, preloadAnimations]);
+
+  const activeFrameCount = MASCOT_SEQUENCE_CONFIG[animation].frameCount;
+
+  const allFrames = useMemo(() => {
+    return animationsToRender.flatMap((name) => {
+      const config = MASCOT_SEQUENCE_CONFIG[name];
+      return Array.from({ length: config.frameCount }, (_, index) => ({
+        name,
+        index,
+        src: `/mascot/${config.folder}/${config.prefix}_${index}.png`
+      }));
+    });
+  }, [animationsToRender]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -53,33 +67,36 @@ export function MascotSequence({
   }, []);
 
   useEffect(() => {
-    if (paused || isDocumentHidden || frames.length <= 1) return;
+    if (paused || isDocumentHidden || activeFrameCount <= 1) return;
     const timerId = window.setInterval(() => {
-      setFrameIndex((current) => (current + 1) % frames.length);
+      setFrameIndex((current) => (current + 1) % activeFrameCount);
     }, frameDurationMs);
     return () => {
       window.clearInterval(timerId);
     };
-  }, [paused, isDocumentHidden, frames.length, frameDurationMs]);
+  }, [paused, isDocumentHidden, activeFrameCount, frameDurationMs]);
 
   return (
     <div
       aria-hidden="true"
       className={`relative mx-auto select-none ${className}`}
     >
-      {frames.map((src, index) => (
-        <img
-          key={src}
-          src={src}
-          alt=""
-          draggable={false}
-          decoding="async"
-          loading="eager"
-          className={`absolute inset-0 h-full w-full object-contain pointer-events-none ${
-            index === frameIndex ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      ))}
+      {allFrames.map((frame) => {
+        const isActive = frame.name === animation && frame.index === frameIndex;
+        return (
+          <img
+            key={frame.src}
+            src={frame.src}
+            alt=""
+            draggable={false}
+            decoding="sync"
+            loading="eager"
+            className={`absolute inset-0 h-full w-full object-contain pointer-events-none ${
+              isActive ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        );
+      })}
     </div>
   );
 }
