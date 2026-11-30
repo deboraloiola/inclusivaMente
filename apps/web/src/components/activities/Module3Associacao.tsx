@@ -58,33 +58,47 @@ export function Module3Associacao({
 }: Module3AssociacaoProps) {
   const [activeId, setActiveId] = useState<string | null>('unidade');
   const [placedCount, setPlacedCount] = useState(0);
+  const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
 
   if (faseId === 'dourado-exploracao') {
     const slots = getDecimalHudSlots(1000);
+    const hudElement = (
+      <BottomHud
+        slots={slots}
+        activeSlotId={activeId}
+        floating={modoVisual !== 'webar'}
+        onSelectSlot={(id) => setActiveId(id)}
+      />
+    );
     return (
       <div className="flex flex-col justify-between gap-4 flex-1">
-        <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
+        <SensoryStage3D
+          modoVisual={modoVisual}
+          onExitAr={onExitAr}
+          onExitVr={onExitVr}
+          onPlacedChange={setArPlaced}
+          arOverlay={hudElement}
+        >
           {activeId === 'unidade' && <UnidadeMesh position={[0, 0.3, 0]} />}
           {activeId === 'dezena' && <DezenaMesh position={[0, 1.3, 0]} />}
           {activeId === 'centena' && <CentenaMesh position={[0, 0.2, 0]} />}
           {activeId === 'milhar' && <MilharMesh position={[0, 1.1, 0]} />}
         </SensoryStage3D>
 
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={onRoundComplete}
-            className="btn-pill bg-mint-active text-ink border-mint-active-b"
-          >
-            Já explorei esta peça →
-          </button>
-        </div>
-
-        <BottomHud
-          slots={slots}
-          activeSlotId={activeId}
-          onSelectSlot={(id) => setActiveId(id)}
-        />
+        {arPlaced && modoVisual !== 'webar' && (
+          <>
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={onRoundComplete}
+                className="btn-pill bg-mint-active text-ink border-mint-active-b"
+              >
+                Já explorei esta peça →
+              </button>
+            </div>
+            {hudElement}
+          </>
+        )}
       </div>
     );
   }

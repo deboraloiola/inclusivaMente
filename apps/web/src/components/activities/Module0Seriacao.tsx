@@ -80,6 +80,7 @@ export function Module0Seriacao({
   const heights = ROUNDS[round % ROUNDS.length];
   const [placed, setPlaced] = useState<(number | null)[]>(() => heights.map(() => null));
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
 
   const slots3D: CylinderSlot[] = heights.map((expected, idx) => ({
     index: idx,
@@ -137,12 +138,23 @@ export function Module0Seriacao({
     }
   }
 
+  const hudElement = (
+    <BottomHud
+      slots={hudItems}
+      activeSlotId={activeId}
+      floating={modoVisual !== 'webar'}
+      onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
+    />
+  );
+
   return (
     <>
       <SensoryStage3D
         modoVisual={modoVisual}
         onExitAr={onExitAr}
         onExitVr={onExitVr}
+        onPlacedChange={setArPlaced}
+        arOverlay={hudElement}
         cameraPosition={[0, 3.8, 6.4]}
       >
         <ProceduralCylinders3D
@@ -153,11 +165,7 @@ export function Module0Seriacao({
         />
       </SensoryStage3D>
 
-      <BottomHud
-        slots={hudItems}
-        activeSlotId={activeId}
-        onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
-      />
+      {arPlaced && modoVisual !== 'webar' && hudElement}
     </>
   );
 }

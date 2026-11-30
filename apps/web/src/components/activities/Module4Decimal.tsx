@@ -31,6 +31,7 @@ export function Module4Decimal({
   const [dezenasCount, setDezenasCount] = useState(0);
   const [unidadesCount, setUnidadesCount] = useState(0);
   const [centenasCount, setCentenasCount] = useState(0);
+  const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
 
   if (faseId === 'decimal-abaco') {
     const target = [13, 24, 121][round % 3];
@@ -126,9 +127,24 @@ export function Module4Decimal({
       )
     }));
 
+    const hudElement = (
+      <BottomHud
+        slots={hudSlots}
+        activeSlotId={activeId}
+        floating={modoVisual !== 'webar'}
+        onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
+      />
+    );
+
     return (
       <div className="flex flex-col justify-between gap-4 flex-1">
-        <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
+        <SensoryStage3D
+          modoVisual={modoVisual}
+          onExitAr={onExitAr}
+          onExitVr={onExitVr}
+          onPlacedChange={setArPlaced}
+          arOverlay={hudElement}
+        >
           <ProceduralCylinders3D
             slots={cylSlots}
             hasActiveSelection={Boolean(activeId)}
@@ -164,11 +180,7 @@ export function Module4Decimal({
           />
         </SensoryStage3D>
 
-        <BottomHud
-          slots={hudSlots}
-          activeSlotId={activeId}
-          onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
-        />
+        {arPlaced && modoVisual !== 'webar' && hudElement}
       </div>
     );
   }
