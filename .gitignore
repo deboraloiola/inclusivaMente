@@ -9,6 +9,10 @@ plan/
 assets/craftpix-net-454346-free-kids-math-game-ui-kit-numbers-counting/
 .serena/
 plan/*
+<<<<<<< HEAD
 assets/**/PNG Sequence/
 assets/**/Png Sequence/
 !assets/game-ui/Mascot/PNG Sequence/
+=======
+.agent/
+>>>>>>> 27b50fd926c773aa7253ce6e8f4936bee0123989
