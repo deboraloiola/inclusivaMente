@@ -47,7 +47,7 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
       {
         id: 'numeros-combinacoes',
         titulo: 'Fase 2: Combinações',
-        descricao: 'Pauzinhos, bolinhas, algarismo e palavra'
+        descricao: 'Linhas, bolinhas, algarismo e palavra'
       }
     ]
   },

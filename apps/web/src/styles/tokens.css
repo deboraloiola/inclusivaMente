@@ -33,6 +33,11 @@
   --yellow-b: #D3BA48;
   --purple-onboard: #6D4CC2;
   --purple-onboard-deep: #5537A3;
+  --deck-navy: #094473;
+  --deck-card-lilac: #C9B8FA;
+  --deck-card-mint: #CBF3D8;
+  --deck-card-sky: #A8D5FD;
+  --deck-card-peach: #FFD0B8;
   --font-ui: 'Lexend', 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
 }
 
@@ -64,6 +69,11 @@ body.low-sensory {
   --yellow-b: #BFB584;
   --purple-onboard: #6B5B95;
   --purple-onboard-deep: #54467A;
+  --deck-navy: #355570;
+  --deck-card-lilac: #C5BCD9;
+  --deck-card-mint: #C2D6C8;
+  --deck-card-sky: #AFC8DB;
+  --deck-card-peach: #DBC4B8;
 }
 
 body.low-sensory *,
@@ -104,6 +114,11 @@ body.high-contrast {
   --yellow-b: #F5E07E;
   --purple-onboard: #332757;
   --purple-onboard-deep: #231A3D;
+  --deck-navy: #142D47;
+  --deck-card-lilac: #46396E;
+  --deck-card-mint: #234F3C;
+  --deck-card-sky: #21486B;
+  --deck-card-peach: #5E3828;
 }
 
 body.dyslexia-mode {
@@ -256,6 +271,19 @@ body.high-contrast .hud-slot.is-active {
     1px 0 0 #1C2430,
     -1px 0 0 #1C2430,
     0 -1px 0 #1C2430;
+}
+
+.deck-card-label {
+  color: #FAF7F2;
+  text-shadow:
+    0 1.5px 0 #232A34,
+    1.5px 0 0 #232A34,
+    -1.5px 0 0 #232A34,
+    0 -1.5px 0 #232A34,
+    1px 1px 0 #232A34,
+    -1px 1px 0 #232A34,
+    1px -1px 0 #232A34,
+    -1px -1px 0 #232A34;
 }
 
 :focus-visible {
