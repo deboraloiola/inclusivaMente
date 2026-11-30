@@ -64,7 +64,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
 
   return (
     <main
-      className="min-h-screen w-full flex flex-col justify-between px-6 py-8 text-[#FAF7F2]"
+      className="min-h-screen w-full overflow-x-hidden flex flex-col justify-between px-6 py-8 text-[#FAF7F2]"
       style={{
         background: 'linear-gradient(180deg, var(--purple-onboard) 0%, var(--purple-onboard-deep) 100%)'
       }}
@@ -82,7 +82,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
         </button>
       </header>
 
-      <section className="w-full max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto] items-center gap-6 my-auto py-8">
+      <section className="w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between gap-4 pt-12 pb-2 md:flex-none md:my-auto md:grid md:grid-cols-[1fr_auto] md:items-center md:gap-6 md:py-8">
         <div className="text-left space-y-4">
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight m-0">
             {current.title}
@@ -95,7 +95,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
           animation={current.animation}
           preloadAnimations={ONBOARDING_ANIMATIONS}
           paused={isAnimationPaused}
-          className="w-80 h-80 max-w-full sm:w-96 sm:h-96"
+          className="w-[23rem] h-[23rem] sm:w-[25rem] sm:h-[25rem] md:w-96 md:h-96 self-end mt-auto -mr-8 -mb-2 md:self-auto md:mt-0 md:mr-0 md:mb-0"
         />
       </section>
 

@@ -79,7 +79,7 @@ export function MascotSequence({
   return (
     <div
       aria-hidden="true"
-      className={`relative mx-auto select-none ${className}`}
+      className={`relative select-none ${className}`}
     >
       {allFrames.map((frame) => {
         const isActive = frame.name === animation && frame.index === frameIndex;
