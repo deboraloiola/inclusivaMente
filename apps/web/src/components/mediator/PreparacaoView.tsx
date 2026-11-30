@@ -78,13 +78,6 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
     modulo.fases.length > 1 ? 'fase' : hasSubetapas ? 'subetapa' : 'modo'
   );
 
-  const orderedSteps: PrepStep[] = [];
-  if (modulo.fases.length > 1) orderedSteps.push('fase');
-  if (hasSubetapas) orderedSteps.push('subetapa');
-  if (supports3dAr) orderedSteps.push('modo');
-  const currentStepNumber = Math.max(1, orderedSteps.indexOf(step) + 1);
-  const totalSteps = Math.max(1, orderedSteps.length);
-
   function handleBackStep() {
     if (step === 'modo') {
       if (hasSubetapas) {
@@ -115,17 +108,6 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
             <BackIcon />
             <span>Voltar</span>
           </button>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {totalSteps > 1 && (
-              <span className="px-3.5 py-1 rounded-full bg-card border-2 border-soft-border text-sm font-extrabold">
-                Passo {currentStepNumber} de {totalSteps}
-              </span>
-            )}
-            <span className="px-3.5 py-1 rounded-full bg-cream border-2 border-soft-border text-sm font-extrabold">
-              {modulo.titulo}
-            </span>
-          </div>
         </header>
 
         {step === 'fase' && (
