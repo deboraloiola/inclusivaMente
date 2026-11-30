@@ -22,6 +22,8 @@ function applyBodyClasses(prefs: PreferenciaSensorialInput) {
   document.body.classList.toggle('low-sensory', prefs.lowSensory);
   document.body.classList.toggle('high-contrast', prefs.highContrast);
   document.body.classList.toggle('dyslexia-mode', prefs.openDyslexic);
+  document.body.classList.toggle('theme-cartoon', prefs.temaVisual === 'cartoon');
+  document.body.classList.toggle('theme-flat', prefs.temaVisual === 'flat');
 }
 
 export function normalizeSensoryPatch(

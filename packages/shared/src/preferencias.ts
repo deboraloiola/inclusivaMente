@@ -1,10 +1,14 @@
 import { z } from 'zod';
 
+export const TEMAS_VISUAIS = ['padrao', 'cartoon', 'flat'] as const;
+export type TemaVisual = (typeof TEMAS_VISUAIS)[number];
+
 export const preferenciaSensorialSchema = z
   .object({
     lowSensory: z.boolean().default(false),
     highContrast: z.boolean().default(false),
     openDyslexic: z.boolean().default(false),
+    temaVisual: z.enum(TEMAS_VISUAIS).default('padrao'),
     volEfeitos: z.number().int().min(0).max(100).default(70),
     volMusica: z.number().int().min(0).max(100).default(0),
     volVoz: z.number().int().min(0).max(100).default(85),
@@ -21,6 +25,7 @@ export const DEFAULT_PREFERENCIAS: PreferenciaSensorialInput = {
   lowSensory: false,
   highContrast: false,
   openDyslexic: false,
+  temaVisual: 'padrao',
   volEfeitos: 70,
   volMusica: 0,
   volVoz: 85,
