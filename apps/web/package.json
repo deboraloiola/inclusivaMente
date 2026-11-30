@@ -17,6 +17,7 @@
     "@inclusivamente/shared": "*",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@react-three/xr": "^6.6.32",
     "astro": "^5.5.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

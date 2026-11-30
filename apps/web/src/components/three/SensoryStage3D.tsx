@@ -1,6 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import {
+  createXRStore,
+  useXR,
+  useXRHitTest,
+  useXRInputSourceEvent,
+  XR,
+  XRDomOverlay
+} from '@react-three/xr';
 import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { useSensory } from '../../context/SensoryContext';
@@ -9,133 +17,251 @@ interface SensoryStage3DProps {
   modoVisual: ModoSensorialVisual;
   onExitAr?: () => void;
   onExitVr?: () => void;
+  onPlacedChange?: (placed: boolean) => void;
+  canPlaceInAr?: boolean;
+  arOverlay?: React.ReactNode;
   cameraPosition?: [number, number, number];
   children: React.ReactNode;
 }
 
-function XrBridge({
-  onGlReady
-}: {
-  onGlReady: (gl: THREE.WebGLRenderer) => void;
-}) {
-  const { gl } = useThree();
+interface XrWorldProps {
+  isWebArMode: boolean;
+  canPlaceInAr: boolean;
+  anchorMatrix: THREE.Matrix4 | null;
+  onAnchor: (matrix: THREE.Matrix4) => void;
+  onSurfaceDetected: (detected: boolean) => void;
+  stageBg: string;
+  tableColor: string;
+  children: React.ReactNode;
+}
+
+function XrWorld({
+  isWebArMode,
+  canPlaceInAr,
+  anchorMatrix,
+  onAnchor,
+  onSurfaceDetected,
+  stageBg,
+  tableColor,
+  children
+}: XrWorldProps) {
+  const session = useXR((state) => state.session);
+  const isInXr = Boolean(session);
+
+  const reticleRef = useRef<THREE.Group>(null);
+  const anchorGroupRef = useRef<THREE.Group>(null);
+  const lastHitMatrixRef = useRef<THREE.Matrix4>(new THREE.Matrix4());
+  const hasHitRef = useRef(false);
+  const tempMatrix = useMemo(() => new THREE.Matrix4(), []);
+
   useEffect(() => {
-    gl.xr.enabled = true;
-    onGlReady(gl);
-  }, [gl, onGlReady]);
-  return null;
+    if (!anchorGroupRef.current) return;
+    if (anchorMatrix) {
+      anchorGroupRef.current.matrixAutoUpdate = false;
+      anchorGroupRef.current.matrix.copy(anchorMatrix);
+      anchorGroupRef.current.matrixWorldNeedsUpdate = true;
+    } else {
+      anchorGroupRef.current.matrixAutoUpdate = true;
+      anchorGroupRef.current.position.set(0, 0, 0);
+      anchorGroupRef.current.rotation.set(0, 0, 0);
+      anchorGroupRef.current.scale.set(1, 1, 1);
+    }
+  }, [anchorMatrix]);
+
+  useXRHitTest(
+    (results, getWorldMatrix) => {
+      if (!isInXr || anchorMatrix || !reticleRef.current) return;
+      if (results.length > 0 && getWorldMatrix(tempMatrix, results[0])) {
+        lastHitMatrixRef.current.copy(tempMatrix);
+        if (!hasHitRef.current) {
+          hasHitRef.current = true;
+          onSurfaceDetected(true);
+        }
+        reticleRef.current.visible = true;
+        reticleRef.current.matrixAutoUpdate = false;
+        reticleRef.current.matrix.copy(tempMatrix);
+        reticleRef.current.matrixWorldNeedsUpdate = true;
+      } else {
+        if (hasHitRef.current) {
+          hasHitRef.current = false;
+          onSurfaceDetected(false);
+        }
+        reticleRef.current.visible = false;
+      }
+    },
+    'viewer',
+    'plane'
+  );
+
+  useXRInputSourceEvent(
+    'all',
+    'select',
+    () => {
+      if (!isInXr || anchorMatrix || !hasHitRef.current || !canPlaceInAr) return;
+      onAnchor(lastHitMatrixRef.current.clone());
+    },
+    [isInXr, anchorMatrix, canPlaceInAr, onAnchor]
+  );
+
+  const showVirtualTable = !isInXr;
+  const showChildren = !isWebArMode || !isInXr || Boolean(anchorMatrix);
+
+  return (
+    <>
+      {showVirtualTable && <color attach="background" args={[stageBg]} />}
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[5, 9, 6]} intensity={0.95} castShadow={showVirtualTable} />
+
+      {showVirtualTable && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+          <planeGeometry args={[28, 22]} />
+          <meshStandardMaterial color={tableColor} roughness={0.92} />
+        </mesh>
+      )}
+
+      <group ref={reticleRef} visible={false}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+          <ringGeometry args={[0.14, 0.22, 40]} />
+          <meshStandardMaterial color="#4EC58E" side={THREE.DoubleSide} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
+          <circleGeometry args={[0.1, 32]} />
+          <meshStandardMaterial color="#FAF7F2" transparent opacity={0.85} side={THREE.DoubleSide} />
+        </mesh>
+      </group>
+
+      {showChildren && (
+        <group ref={anchorGroupRef}>
+          <group scale={isInXr ? 0.14 : 1}>
+            {children}
+          </group>
+        </group>
+      )}
+
+      {!isInXr && (
+        <OrbitControls
+          makeDefault
+          enablePan={false}
+          enableDamping
+          dampingFactor={0.08}
+          minDistance={3.5}
+          maxDistance={12}
+          maxPolarAngle={Math.PI / 2.15}
+        />
+      )}
+    </>
+  );
 }
 
 export function SensoryStage3D({
   modoVisual,
   onExitAr,
   onExitVr,
+  onPlacedChange,
+  canPlaceInAr = true,
+  arOverlay,
   cameraPosition = [0, 4.2, 6.2],
   children
 }: SensoryStage3DProps) {
   const { prefs } = useSensory();
-  const glRef = useRef<THREE.WebGLRenderer | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const xrSessionRef = useRef<XRSession | null>(null);
+  const xrStore = useMemo(
+    () =>
+      createXRStore({
+        hitTest: true,
+        domOverlay: true,
+        offerSession: false
+      }),
+    []
+  );
 
-  const [arStatus, setArStatus] = useState<'idle' | 'xr-active' | 'camera-active' | 'fallback'>('idle');
-  const [arNotice, setArNotice] = useState('');
+  const [xrSupported, setXrSupported] = useState(false);
+  const [inXrSession, setInXrSession] = useState(false);
+  const [surfaceDetected, setSurfaceDetected] = useState(false);
+  const [anchorMatrix, setAnchorMatrix] = useState<THREE.Matrix4 | null>(null);
 
-  function stopCameraAndXr() {
-    if (xrSessionRef.current) {
-      void xrSessionRef.current.end().catch(() => {});
-      xrSessionRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-    setArStatus('idle');
-  }
+  useEffect(() => {
+    const unsubscribe = xrStore.subscribe((state) => {
+      const active = Boolean(state.session);
+      setInXrSession(active);
+      if (!active) {
+        setAnchorMatrix(null);
+        setSurfaceDetected(false);
+        if (modoVisual === 'webar') {
+          onPlacedChange?.(false);
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+      xrStore.destroy();
+    };
+  }, [xrStore, modoVisual, onPlacedChange]);
 
   useEffect(() => {
     if (modoVisual !== 'webar') {
-      stopCameraAndXr();
-      setArNotice('');
+      if (xrStore.getState().session) {
+        void xrStore.getState().session?.end().catch(() => {});
+      }
+      setAnchorMatrix(null);
+      setSurfaceDetected(false);
+      onPlacedChange?.(true);
       return;
     }
 
+    onPlacedChange?.(false);
     let cancelled = false;
-    async function initAr() {
-      if (typeof navigator !== 'undefined' && 'mediaDevices' in navigator) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' } },
-            audio: false
-          });
-          if (cancelled) {
-            stream.getTracks().forEach((t) => t.stop());
-            return;
-          }
-          streamRef.current = stream;
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-            await videoRef.current.play().catch(() => {});
-          }
-          setArStatus('camera-active');
-          setArNotice('Câmera AR ativa localmente.');
-          return;
-        } catch {
-          if (!cancelled) {
-            setArStatus('fallback');
-            setArNotice('Câmera indisponível ou recusada. Usando Mesa 3D.');
+
+    async function checkSupport() {
+      if (typeof navigator === 'undefined' || !('xr' in navigator) || !navigator.xr) {
+        if (!cancelled) {
+          setXrSupported(false);
+          onPlacedChange?.(true);
+        }
+        return;
+      }
+      try {
+        const supported = await navigator.xr.isSessionSupported('immersive-ar');
+        if (!cancelled) {
+          setXrSupported(supported);
+          if (!supported) {
+            onPlacedChange?.(true);
           }
         }
-      } else if (!cancelled) {
-        setArStatus('fallback');
-        setArNotice('Câmera indisponível neste aparelho. Usando Mesa 3D.');
+      } catch {
+        if (!cancelled) {
+          setXrSupported(false);
+          onPlacedChange?.(true);
+        }
       }
     }
 
-    void initAr();
+    void checkSupport();
     return () => {
       cancelled = true;
-      stopCameraAndXr();
     };
-  }, [modoVisual]);
+  }, [modoVisual, xrStore, onPlacedChange]);
 
-  async function handleStartWebXR() {
-    if (typeof navigator === 'undefined' || !('xr' in navigator) || !navigator.xr || !glRef.current) {
+  async function handleEnterAr() {
+    if (!xrSupported) {
+      onExitAr?.();
       return;
     }
     try {
-      const supported = await navigator.xr.isSessionSupported('immersive-ar');
-      if (!supported) {
-        setArNotice('WebXR nativo indisponível; mantendo câmera AR local.');
-        return;
-      }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-      }
-      const session = await navigator.xr.requestSession('immersive-ar', {
-        optionalFeatures: ['hit-test', 'local-floor', 'dom-overlay'],
-        domOverlay: { root: document.body }
-      });
-      xrSessionRef.current = session;
-      glRef.current.xr.setReferenceSpaceType('local');
-      await glRef.current.xr.setSession(session);
-      setArStatus('xr-active');
-      setArNotice('WebXR espacial ativo.');
-      session.addEventListener('end', () => {
-        xrSessionRef.current = null;
-        setArStatus('idle');
-      });
+      setAnchorMatrix(null);
+      setSurfaceDetected(false);
+      await xrStore.enterAR();
     } catch {
-      setArNotice('Mantendo câmera AR local.');
+      onExitAr?.();
     }
   }
 
-  const isCameraVisible = modoVisual === 'webar' && (arStatus === 'camera-active' || arStatus === 'xr-active');
+  function handleExitXr() {
+    const activeSession = xrStore.getState().session;
+    if (activeSession) {
+      void activeSession.end().catch(() => {});
+    }
+    onExitAr?.();
+  }
 
   const stageBg = prefs.highContrast
     ? '#242A33'
@@ -152,50 +278,28 @@ export function SensoryStage3D({
   return (
     <div
       className="fixed inset-0 z-0 w-screen h-screen overflow-hidden"
-      style={{ backgroundColor: isCameraVisible ? 'transparent' : stageBg }}
+      style={{ backgroundColor: inXrSession ? 'transparent' : stageBg }}
     >
-      {modoVisual === 'webar' && (
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className={`fixed inset-0 w-full h-full object-cover z-0 ${
-            arStatus === 'camera-active' ? 'block' : 'hidden'
-          }`}
-        />
-      )}
-
-      {modoVisual === 'webar' && (
-        <div className="fixed top-2 right-3 sm:top-3 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto z-30 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-2xl bg-cream/95 border-2 border-soft-border shadow-md">
-          <span className="text-xs sm:text-sm font-bold text-ink">
-            {arNotice || 'Modo WebAR'}
-          </span>
-          {arStatus === 'camera-active' && (
+      {modoVisual === 'webar' && xrSupported && !inXrSession && (
+        <div className="fixed inset-0 z-30 flex items-center justify-center p-4 pointer-events-auto">
+          <div className="card-tactile bg-cream p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
+            <h2 className="text-xl font-extrabold m-0">Ativar câmera AR</h2>
+            <p className="text-sm text-ink-muted m-0">
+              Aponte para a mesa para reconhecer a superfície e posicionar os objetos.
+            </p>
             <button
               type="button"
-              onClick={handleStartWebXR}
-              className="btn-pill bg-sky-pastel text-ink border-sky-pastel-b !min-h-[2.25rem] !py-0.5 !px-3 text-xs"
+              onClick={handleEnterAr}
+              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
             >
-              WebXR
+              Abrir AR na mesa →
             </button>
-          )}
-          {onExitAr && (
-            <button
-              type="button"
-              onClick={() => {
-                stopCameraAndXr();
-                onExitAr();
-              }}
-              className="btn-pill bg-card text-ink border-soft-border !min-h-[2.25rem] !py-0.5 !px-3 text-xs"
-            >
-              Sair do AR
-            </button>
-          )}
+          </div>
         </div>
       )}
 
       {modoVisual === 'vr-box' && (
-        <div className="fixed top-2 left-1/2 -translate-x-1/2 z-30 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-2xl bg-yellow/90 border-2 border-yellow-b shadow-md">
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-30 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-2xl bg-yellow border-2 border-yellow-b shadow-md">
           <span className="text-xs sm:text-sm font-bold text-ink">
             Modo Binóculo VR (3 a 5 min)
           </span>
@@ -214,31 +318,59 @@ export function SensoryStage3D({
       <div className={`relative z-10 w-full h-full ${modoVisual === 'vr-box' ? 'grid grid-cols-2 divide-x-4 divide-[#2D3138]' : ''}`}>
         <Canvas
           dpr={[1, 1.75]}
-          shadows={!isCameraVisible}
+          shadows={!inXrSession}
           gl={{ alpha: true, antialias: true }}
           camera={{ position: cameraPosition, fov: 42 }}
           style={{ background: 'transparent' }}
         >
-          <XrBridge onGlReady={(gl) => { glRef.current = gl; }} />
-          {!isCameraVisible && <color attach="background" args={[stageBg]} />}
-          <ambientLight intensity={0.85} />
-          <directionalLight position={[5, 9, 6]} intensity={0.95} castShadow={!isCameraVisible} />
-          {!isCameraVisible && (
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-              <planeGeometry args={[28, 22]} />
-              <meshStandardMaterial color={tableColor} roughness={0.92} />
-            </mesh>
-          )}
-          {children}
-          <OrbitControls
-            makeDefault
-            enablePan={false}
-            enableDamping
-            dampingFactor={0.08}
-            minDistance={3.5}
-            maxDistance={12}
-            maxPolarAngle={Math.PI / 2.15}
-          />
+          <XR store={xrStore}>
+            <XrWorld
+              isWebArMode={modoVisual === 'webar'}
+              canPlaceInAr={canPlaceInAr}
+              anchorMatrix={anchorMatrix}
+              onAnchor={(matrix) => {
+                setAnchorMatrix(matrix);
+                onPlacedChange?.(true);
+              }}
+              onSurfaceDetected={setSurfaceDetected}
+              stageBg={stageBg}
+              tableColor={tableColor}
+            >
+              {children}
+            </XrWorld>
+
+            <XRDomOverlay className="fixed inset-0 pointer-events-none flex flex-col justify-between p-4">
+              <div className="flex items-start justify-between">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleExitXr();
+                  }}
+                  className="btn-pill pointer-events-auto bg-cream text-ink border-soft-border shadow-md"
+                >
+                  ← Sair
+                </button>
+              </div>
+
+              {!anchorMatrix && surfaceDetected && (
+                <div className="self-center mb-10 px-5 py-2.5 rounded-full bg-cream border-2 border-soft-border shadow-lg">
+                  <span className="text-sm sm:text-base font-extrabold text-ink">
+                    Toque para colocar o objeto
+                  </span>
+                </div>
+              )}
+
+              {anchorMatrix && arOverlay && (
+                <div
+                  className="pointer-events-auto w-full"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {arOverlay}
+                </div>
+              )}
+            </XRDomOverlay>
+          </XR>
         </Canvas>
 
         {modoVisual === 'vr-box' && (

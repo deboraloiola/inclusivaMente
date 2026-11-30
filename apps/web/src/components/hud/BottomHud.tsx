@@ -45,13 +45,14 @@ export function BottomHud({
   ariaLabel = 'Peças disponíveis para selecionar'
 }: BottomHudProps) {
   const containerClass = floating
-    ? 'fixed bottom-2 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] max-w-2xl rounded-2xl shadow-xl'
-    : 'w-full rounded-2xl';
+    ? 'fixed bottom-2 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] max-w-2xl rounded-2xl shadow-xl pointer-events-auto'
+    : 'w-full rounded-2xl pointer-events-auto';
 
   return (
     <nav
       className={`hud-deck px-2.5 py-2 sm:px-4 sm:py-3 ${containerClass}`}
       aria-label={ariaLabel}
+      onClick={(e) => e.stopPropagation()}
     >
       <div className="flex flex-nowrap sm:flex-wrap items-end justify-start sm:justify-center gap-2 sm:gap-4 overflow-x-auto sm:overflow-visible pt-2">
         {slots.map((slot) => {
@@ -62,7 +63,10 @@ export function BottomHud({
               type="button"
               disabled={slot.disabled}
               aria-pressed={isActive}
-              onClick={() => onSelectSlot(slot.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectSlot(slot.id);
+              }}
               className={`hud-slot shrink-0 flex flex-col items-center justify-between px-2.5 pt-2 pb-1.5 ${
                 isActive ? 'is-active' : ''
               } ${slot.disabled ? 'opacity-45 cursor-not-allowed' : ''}`}
