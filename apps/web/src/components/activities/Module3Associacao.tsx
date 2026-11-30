@@ -56,8 +56,11 @@ export function Module3Associacao({
   onHint,
   onRoundComplete
 }: Module3AssociacaoProps) {
-  const [activeId, setActiveId] = useState<string | null>('unidade');
+  const [activeId, setActiveId] = useState<string | null>(
+    faseId === 'dourado-exploracao' ? 'unidade' : null
+  );
   const [placedCount, setPlacedCount] = useState(0);
+  const [placedAnswer, setPlacedAnswer] = useState<number | null>(null);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
 
   if (faseId === 'dourado-exploracao') {
@@ -105,6 +108,7 @@ export function Module3Associacao({
 
   if (faseId === 'cachorros-casinha') {
     const targetDogs = [2, 4, 3][round % 3];
+    const isSolved = placedCount === targetDogs;
     const hudSlots: HudSlotItem[] = [
       { id: 'dog', label: 'Cachorro', visual: <DogSvg /> }
     ];
@@ -134,31 +138,37 @@ export function Module3Associacao({
           </span>
           <button
             type="button"
+            disabled={isSolved}
             onClick={() => {
               if (activeId !== 'dog') {
                 onHint('Passo 1: toque no cachorro no HUD de baixo.');
                 return;
               }
-              const next = placedCount + 1;
-              setPlacedCount(next);
+              setPlacedCount((v) => v + 1);
               onHint('');
-              if (next >= targetDogs) {
-                window.setTimeout(() => {
-                  setPlacedCount(0);
-                  setActiveId(null);
-                  onRoundComplete();
-                }, 450);
-              }
             }}
             className="btn-pill bg-mint-active text-ink border-mint-active-b"
           >
             Colocar cachorro na casinha
           </button>
+          {placedCount > 0 && !isSolved && (
+            <button
+              type="button"
+              onClick={() => {
+                setPlacedCount((v) => Math.max(0, v - 1));
+                onHint('');
+              }}
+              className="btn-pill bg-card text-ink border-soft-border"
+            >
+              Tirar 1 cachorro
+            </button>
+          )}
         </div>
 
         <BottomHud
           slots={hudSlots}
           activeSlotId={activeId}
+          celebrating={isSolved}
           onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
         />
       </div>
@@ -167,10 +177,12 @@ export function Module3Associacao({
 
   if (faseId === 'estrelas-ten-frame') {
     const targetStars = [6, 10, 9][round % 3];
+    const isSolved = placedAnswer === targetStars;
     const options = [6, 8, 9, 10];
     const hudSlots: HudSlotItem[] = options.map((n) => ({
       id: String(n),
       label: `Número ${n}`,
+      disabled: placedAnswer === n,
       visual: <MontessoriNumberBlock value={n} />
     }));
 
@@ -193,39 +205,60 @@ export function Module3Associacao({
 
           <button
             type="button"
+            disabled={isSolved}
             onClick={() => {
               if (!activeId) {
-                onHint('Passo 1: escolha o total de estrelas lá embaixo.');
+                if (placedAnswer !== null) {
+                  setPlacedAnswer(null);
+                  onHint('');
+                } else {
+                  onHint('Passo 1: escolha o total de estrelas lá embaixo.');
+                }
                 return;
               }
-              if (Number(activeId) !== targetStars) {
-                onHint(`Conte cada estrela na grade: são ${targetStars} estrelas.`);
-                return;
-              }
-              onHint('');
+              const chosen = Number(activeId);
+              setPlacedAnswer(chosen);
               setActiveId(null);
-              onRoundComplete();
+              if (chosen === targetStars) {
+                onHint('');
+              } else {
+                onHint('Toque na resposta se quiser trocar por outro número.');
+              }
             }}
-            className="btn-pill bg-mint-active text-ink border-mint-active-b"
+            className={`btn-pill ${
+              isSolved
+                ? 'bg-mint-active text-ink border-mint-active-b cursor-default'
+                : 'bg-card text-ink border-hud-blue'
+            }`}
           >
-            {activeId ? `Confirmar ${activeId} estrelas` : 'Toque para confirmar'}
+            {placedAnswer !== null
+              ? `${placedAnswer} estrelas`
+              : activeId
+                ? `Colocar ${activeId} estrelas`
+                : 'Toque para responder'}
           </button>
         </div>
 
         <BottomHud
           slots={hudSlots}
           activeSlotId={activeId}
-          onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
+          celebrating={isSolved}
+          onSelectSlot={(id) => {
+            setActiveId((prev) => (prev === id ? null : id));
+            onHint('');
+          }}
         />
       </div>
     );
   }
 
   const targetFrogs = [3, 5, 4][round % 3];
+  const isFrogsSolved = placedAnswer === targetFrogs;
   const frogOptions = [2, 3, 4, 5];
   const frogSlots: HudSlotItem[] = frogOptions.map((n) => ({
     id: String(n),
     label: `Número ${n}`,
+    disabled: placedAnswer === n,
     visual: <MontessoriNumberBlock value={n} />
   }));
 
@@ -240,29 +273,48 @@ export function Module3Associacao({
 
         <button
           type="button"
+          disabled={isFrogsSolved}
           onClick={() => {
             if (!activeId) {
-              onHint('Passo 1: toque no número de sapos lá embaixo.');
+              if (placedAnswer !== null) {
+                setPlacedAnswer(null);
+                onHint('');
+              } else {
+                onHint('Passo 1: toque no número de sapos lá embaixo.');
+              }
               return;
             }
-            if (Number(activeId) !== targetFrogs) {
-              onHint(`Conte devagar cada sapo: há ${targetFrogs} sapos.`);
-              return;
-            }
-            onHint('');
+            const chosen = Number(activeId);
+            setPlacedAnswer(chosen);
             setActiveId(null);
-            onRoundComplete();
+            if (chosen === targetFrogs) {
+              onHint('');
+            } else {
+              onHint('Toque na resposta se quiser trocar por outro número.');
+            }
           }}
-          className="btn-pill bg-mint-active text-ink border-mint-active-b"
+          className={`btn-pill ${
+            isFrogsSolved
+              ? 'bg-mint-active text-ink border-mint-active-b cursor-default'
+              : 'bg-card text-ink border-hud-blue'
+          }`}
         >
-          {activeId ? `Eu vejo ${activeId} sapos ✓` : 'Eu vejo [ ] sapos'}
+          {placedAnswer !== null
+            ? `Eu vejo ${placedAnswer} sapos`
+            : activeId
+              ? `Colocar ${activeId} sapos`
+              : 'Eu vejo [ ] sapos'}
         </button>
       </div>
 
       <BottomHud
         slots={frogSlots}
         activeSlotId={activeId}
-        onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
+        celebrating={isFrogsSolved}
+        onSelectSlot={(id) => {
+          setActiveId((prev) => (prev === id ? null : id));
+          onHint('');
+        }}
       />
     </div>
   );

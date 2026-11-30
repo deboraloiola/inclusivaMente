@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useSensory } from '../../context/SensoryContext';
-import { MascotSequence } from '../hud/MascotSequence';
+import React, { useState } from 'react';
+import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
 interface Module1NumerosProps {
   faseId: string;
@@ -169,7 +168,6 @@ export function Module1Numeros({
   round,
   onHint
 }: Module1NumerosProps) {
-  const { prefs } = useSensory();
   const target = TARGETS[round % TARGETS.length];
   const isCombinacoes = faseId === 'numeros-combinacoes';
   const panes = isCombinacoes ? COMBINACOES_PANES : BOLINHAS_PANES;
@@ -179,20 +177,6 @@ export function Module1Numeros({
   const [placements, setPlacements] = useState<
     Partial<Record<RepresentationKind, RepresentationKind>>
   >({});
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
-    const handleChange = (event: MediaQueryListEvent) => {
-      setPrefersReducedMotion(event.matches);
-    };
-    mediaQuery.addEventListener('change', handleChange);
-    return () => {
-      mediaQuery.removeEventListener('change', handleChange);
-    };
-  }, []);
 
   const paneByKind = new Map(panes.map((p) => [p.kind, p]));
   const placedValues = new Set(
@@ -240,141 +224,127 @@ export function Module1Numeros({
 
   return (
     <div className="flex flex-col justify-between gap-4 flex-1">
-      <div className="flex-1 flex items-center justify-center pt-16 sm:pt-20 pb-1">
-        <div className="relative w-full max-w-xl">
-          <div
-            aria-hidden={!isSolved}
-            className={`pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-0 transition-all duration-500 ease-out ${
-              isSolved
-                ? '-translate-y-[62%] opacity-100'
-                : 'translate-y-6 opacity-0'
-            }`}
-          >
-            <MascotSequence
-              animation="celebrating"
-              paused={!isSolved || prefersReducedMotion || prefs.lowSensory}
-              className="w-36 h-36 sm:w-44 sm:h-44"
-            />
-          </div>
+      <div className="flex-1 flex items-center justify-center py-1">
+        <section
+          aria-label={`Janelas do número ${target}`}
+          className="w-full max-w-xl bg-cream border-[3px] border-b-[5px] border-ink/75 rounded-2xl overflow-hidden shadow-sm"
+        >
+          <div className="grid grid-cols-2 bg-ink/70 gap-[2.5px]">
+            {panes.map((pane) => {
+              const placedCard = placements[pane.kind];
+              const isReady = Boolean(activeKind) && !placedCard;
 
-          <section
-            aria-label={`Janelas do número ${target}`}
-            className="relative z-10 w-full bg-cream border-[3px] border-b-[5px] border-ink/75 rounded-2xl overflow-hidden shadow-sm"
-          >
-            <div className="grid grid-cols-2 bg-ink/70 gap-[2.5px]">
-              {panes.map((pane) => {
-                const placedCard = placements[pane.kind];
-                const isReady = Boolean(activeKind) && !placedCard;
-
-                return (
-                  <div
-                    key={pane.kind}
-                    className="bg-cream px-4 py-4 sm:px-6 sm:py-5 flex flex-col items-center justify-between gap-3"
-                  >
-                    <div className="min-h-[2.75rem] sm:min-h-[3.25rem] flex items-center justify-center">
-                      <RepresentationVisual
-                        kind={pane.kind}
-                        value={target}
-                        variant="header"
-                      />
-                    </div>
-
-                    {placedCard ? (
-                      <button
-                        type="button"
-                        disabled={isSolved}
-                        onClick={() => handlePaneClick(pane)}
-                        aria-label={
-                          isSolved
-                            ? `Carta ${paneByKind.get(placedCard)?.ariaName ?? placedCard} encaixada na janela de ${pane.ariaName}`
-                            : `Devolver carta ${paneByKind.get(placedCard)?.ariaName ?? placedCard} da janela de ${pane.ariaName}`
-                        }
-                        className={`w-[6.25rem] h-[7.75rem] sm:w-[7.25rem] sm:h-[9rem] rounded-2xl p-0 border-0 bg-transparent shadow-sm ${
-                          isSolved ? 'cursor-default' : 'cursor-pointer'
-                        }`}
-                      >
-                        <DeckRepresentationCard
-                          kind={placedCard}
-                          value={target}
-                          label={paneByKind.get(placedCard)?.label ?? placedCard}
-                        />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handlePaneClick(pane)}
-                        aria-label={
-                          activeKind
-                            ? `Colocar carta selecionada na janela de ${pane.ariaName}`
-                            : `Espaço vazio da janela de ${pane.ariaName}`
-                        }
-                        className={`w-[6.25rem] h-[7.75rem] sm:w-[7.25rem] sm:h-[9rem] rounded-2xl border-[2.5px] border-solid flex items-center justify-center cursor-pointer transition-colors ${
-                          isReady
-                            ? 'bg-sky-pastel/20 border-hud-blue hover:bg-sky-pastel/35'
-                            : 'bg-card border-soft-border hover:border-hud-blue'
-                        }`}
-                      >
-                        <span className="sr-only">
-                          {isReady ? 'Toque para encaixar aqui' : 'Espaço para encaixar'}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <nav
-        aria-label="Cartas disponíveis para selecionar"
-        onClick={(e) => e.stopPropagation()}
-        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] rounded-[1.25rem] px-5 pb-3 pt-0 sm:px-10 sm:pb-3.5 shadow-xl pointer-events-auto overflow-visible"
-        style={{ backgroundColor: 'var(--deck-navy)' }}
-      >
-        <div className="flex flex-nowrap items-end gap-3 sm:gap-4 overflow-visible">
-          {hudOrder.map((kind) => {
-            const pane = paneByKind.get(kind)!;
-            const alreadyPlaced = placedValues.has(kind);
-            const isActive = activeKind === kind;
-
-            if (alreadyPlaced) {
               return (
                 <div
-                  key={kind}
-                  aria-hidden="true"
-                  className="w-[6.25rem] h-[7.75rem] sm:w-[7.25rem] sm:h-[9rem] shrink-0 -mt-4 sm:-mt-5 pointer-events-none"
-                />
-              );
-            }
+                  key={pane.kind}
+                  className="bg-cream px-4 py-4 sm:px-6 sm:py-5 flex flex-col items-center justify-between gap-3"
+                >
+                  <div className="min-h-[2.75rem] sm:min-h-[3.25rem] flex items-center justify-center">
+                    <RepresentationVisual
+                      kind={pane.kind}
+                      value={target}
+                      variant="header"
+                    />
+                  </div>
 
-            return (
-              <button
-                key={kind}
-                type="button"
-                aria-pressed={isActive}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveKind((prev) => (prev === kind ? null : kind));
-                  onHint('');
-                }}
-                className={`w-[6.25rem] h-[7.75rem] sm:w-[7.25rem] sm:h-[9rem] shrink-0 -mt-4 sm:-mt-5 rounded-2xl p-0 border-0 bg-transparent cursor-pointer transition-transform duration-150 ${
-                  isActive
-                    ? '-translate-y-2.5 ring-[3px] ring-cream shadow-lg'
-                    : 'hover:-translate-y-1 shadow-md'
-                }`}
-              >
-                <DeckRepresentationCard
-                  kind={kind}
-                  value={target}
-                  label={pane.label}
-                />
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+                  {placedCard ? (
+                    <button
+                      type="button"
+                      disabled={isSolved}
+                      onClick={() => handlePaneClick(pane)}
+                      aria-label={
+                        isSolved
+                          ? `Carta ${paneByKind.get(placedCard)?.ariaName ?? placedCard} encaixada na janela de ${pane.ariaName}`
+                          : `Devolver carta ${paneByKind.get(placedCard)?.ariaName ?? placedCard} da janela de ${pane.ariaName}`
+                      }
+                      className={`w-[6.25rem] h-[7.75rem] sm:w-[7.25rem] sm:h-[9rem] rounded-2xl p-0 border-0 bg-transparent shadow-sm ${
+                        isSolved ? 'cursor-default' : 'cursor-pointer'
+                      }`}
+                    >
+                      <DeckRepresentationCard
+                        kind={placedCard}
+                        value={target}
+                        label={paneByKind.get(placedCard)?.label ?? placedCard}
+                      />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handlePaneClick(pane)}
+                      aria-label={
+                        activeKind
+                          ? `Colocar carta selecionada na janela de ${pane.ariaName}`
+                          : `Espaço vazio da janela de ${pane.ariaName}`
+                      }
+                      className={`w-[6.25rem] h-[7.75rem] sm:w-[7.25rem] sm:h-[9rem] rounded-2xl border-[2.5px] border-solid flex items-center justify-center cursor-pointer transition-colors ${
+                        isReady
+                          ? 'bg-sky-pastel/20 border-hud-blue hover:bg-sky-pastel/35'
+                          : 'bg-card border-soft-border hover:border-hud-blue'
+                      }`}
+                    >
+                      <span className="sr-only">
+                        {isReady ? 'Toque para encaixar aqui' : 'Espaço para encaixar'}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-auto overflow-visible">
+        <CelebrationBunnyPeek visible={isSolved} />
+        <nav
+          aria-label="Cartas disponíveis para selecionar"
+          onClick={(e) => e.stopPropagation()}
+          className="relative z-10 rounded-[1.25rem] px-5 pb-3 pt-0 sm:px-10 sm:pb-3.5 shadow-xl overflow-visible"
+          style={{ backgroundColor: 'var(--deck-navy)' }}
+        >
+          <div className="flex flex-nowrap items-end gap-3 sm:gap-4 overflow-visible">
+            {hudOrder.map((kind) => {
+              const pane = paneByKind.get(kind)!;
+              const alreadyPlaced = placedValues.has(kind);
+              const isActive = activeKind === kind;
+
+              if (alreadyPlaced) {
+                return (
+                  <div
+                    key={kind}
+                    aria-hidden="true"
+                    className="w-[6.25rem] h-[7.75rem] sm:w-[7.25rem] sm:h-[9rem] shrink-0 -mt-4 sm:-mt-5 pointer-events-none"
+                  />
+                );
+              }
+
+              return (
+                <button
+                  key={kind}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveKind((prev) => (prev === kind ? null : kind));
+                    onHint('');
+                  }}
+                  className={`w-[6.25rem] h-[7.75rem] sm:w-[7.25rem] sm:h-[9rem] shrink-0 -mt-4 sm:-mt-5 rounded-2xl p-0 border-0 bg-transparent cursor-pointer transition-transform duration-150 ${
+                    isActive
+                      ? '-translate-y-2.5 ring-[3px] ring-cream shadow-lg'
+                      : 'hover:-translate-y-1 shadow-md'
+                  }`}
+                >
+                  <DeckRepresentationCard
+                    kind={kind}
+                    value={target}
+                    label={pane.label}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }

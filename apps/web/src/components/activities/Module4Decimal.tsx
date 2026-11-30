@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { BottomHud, getDecimalHudSlots, type HudSlotItem } from '../hud/BottomHud';
+import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import { ProceduralAbacus3D } from '../three/ProceduralAbacus3D';
 import { ProceduralCylinders3D, type CylinderSlot } from '../three/ProceduralCylinders3D';
@@ -24,8 +25,7 @@ export function Module4Decimal({
   modoVisual,
   onExitAr,
   onExitVr,
-  onHint,
-  onRoundComplete
+  onHint
 }: Module4DecimalProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dezenasCount, setDezenasCount] = useState(0);
@@ -36,6 +36,7 @@ export function Module4Decimal({
   if (faseId === 'decimal-abaco') {
     const target = [13, 24, 121][round % 3];
     const currentTotal = centenasCount * 100 + dezenasCount * 10 + unidadesCount;
+    const isSolved = currentTotal === target;
 
     return (
       <div className="flex flex-col justify-between gap-4 flex-1">
@@ -45,6 +46,7 @@ export function Module4Decimal({
             dezenas={dezenasCount}
             unidades={unidadesCount}
             onToggleRod={(rod) => {
+              if (isSolved) return;
               if (rod === 'unidade') setUnidadesCount((v) => (v + 1) % 10);
               if (rod === 'dezena') setDezenasCount((v) => (v + 1) % 10);
               if (rod === 'centena') setCentenasCount((v) => (v + 1) % 10);
@@ -52,49 +54,38 @@ export function Module4Decimal({
           />
         </SensoryStage3D>
 
-        <div className="card-tactile p-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="font-extrabold text-lg">
-            Meta: {target} · No ábaco: {currentTotal}
-          </span>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setCentenasCount((v) => (v + 1) % 10)}
-              className="btn-pill bg-sky-pastel text-ink border-sky-pastel-b"
-            >
-              +1 Centena ({centenasCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDezenasCount((v) => (v + 1) % 10)}
-              className="btn-pill bg-amber text-ink border-amber-b"
-            >
-              +1 Dezena ({dezenasCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setUnidadesCount((v) => (v + 1) % 10)}
-              className="btn-pill bg-mint text-ink border-mint-b"
-            >
-              +1 Unidade ({unidadesCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (currentTotal !== target) {
-                  onHint(`Monte o número ${target} no ábaco. Agora você tem ${currentTotal}.`);
-                  return;
-                }
-                onHint('');
-                setCentenasCount(0);
-                setDezenasCount(0);
-                setUnidadesCount(0);
-                onRoundComplete();
-              }}
-              className="btn-pill bg-mint-active text-ink border-mint-active-b"
-            >
-              Confirmar
-            </button>
+        <div className="relative overflow-visible">
+          <CelebrationBunnyPeek visible={isSolved} />
+          <div className="relative z-10 card-tactile p-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="font-extrabold text-lg">
+              Meta: {target} · No ábaco: {currentTotal}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={isSolved}
+                onClick={() => setCentenasCount((v) => (v + 1) % 10)}
+                className="btn-pill bg-sky-pastel text-ink border-sky-pastel-b"
+              >
+                +1 Centena ({centenasCount})
+              </button>
+              <button
+                type="button"
+                disabled={isSolved}
+                onClick={() => setDezenasCount((v) => (v + 1) % 10)}
+                className="btn-pill bg-amber text-ink border-amber-b"
+              >
+                +1 Dezena ({dezenasCount})
+              </button>
+              <button
+                type="button"
+                disabled={isSolved}
+                onClick={() => setUnidadesCount((v) => (v + 1) % 10)}
+                className="btn-pill bg-mint text-ink border-mint-b"
+              >
+                +1 Unidade ({unidadesCount})
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -109,6 +100,9 @@ export function Module4Decimal({
     };
     const values = sets[subetapa] ?? sets['1, 2, 3, 4'];
     const [placedVals, setPlacedVals] = useState<(number | null)[]>(() => values.map(() => null));
+    const isSolved =
+      placedVals.every((v) => v !== null) &&
+      placedVals.every((v, i) => v === values[i]);
 
     const cylSlots: CylinderSlot[] = values.map((_, idx) => ({
       index: idx,
@@ -132,6 +126,7 @@ export function Module4Decimal({
         slots={hudSlots}
         activeSlotId={activeId}
         floating={modoVisual !== 'webar'}
+        celebrating={isSolved}
         onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
       />
     );
@@ -149,6 +144,7 @@ export function Module4Decimal({
             slots={cylSlots}
             hasActiveSelection={Boolean(activeId)}
             onSelectSlot={(idx) => {
+              if (isSolved) return;
               if (placedVals[idx] !== null && !activeId) {
                 const next = [...placedVals];
                 next[idx] = null;
@@ -169,7 +165,6 @@ export function Module4Decimal({
                 const isOrdered = next.every((v, i) => v === values[i]);
                 if (isOrdered) {
                   onHint('');
-                  window.setTimeout(() => onRoundComplete(), 450);
                 } else {
                   onHint('Quase lá! Toque em um cilindro na base para tirar e ordenar do menor para o maior.');
                 }
@@ -187,6 +182,7 @@ export function Module4Decimal({
 
   const target = [13, 24, 31][round % 3];
   const current = dezenasCount * 10 + unidadesCount;
+  const isDouradoSolved = current === target;
   const hudSlots = getDecimalHudSlots(target);
 
   return (
@@ -207,6 +203,7 @@ export function Module4Decimal({
         <div className="flex gap-2">
           <button
             type="button"
+            disabled={isDouradoSolved}
             onClick={() => {
               if (activeId === 'dezena') setDezenasCount((v) => v + 1);
               else if (activeId === 'unidade') setUnidadesCount((v) => v + 1);
@@ -216,29 +213,26 @@ export function Module4Decimal({
           >
             Adicionar peça na mesa
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (current !== target) {
-                onHint(`Precisamos de ${Math.floor(target / 10)} dezenas e ${target % 10} unidades.`);
-                return;
-              }
-              onHint('');
-              setDezenasCount(0);
-              setUnidadesCount(0);
-              setActiveId(null);
-              onRoundComplete();
-            }}
-            className="btn-pill bg-mint-active text-ink border-mint-active-b"
-          >
-            Confirmar número
-          </button>
+          {(dezenasCount > 0 || unidadesCount > 0) && !isDouradoSolved && (
+            <button
+              type="button"
+              onClick={() => {
+                setDezenasCount(0);
+                setUnidadesCount(0);
+                onHint('');
+              }}
+              className="btn-pill bg-card text-ink border-soft-border"
+            >
+              Limpar mesa
+            </button>
+          )}
         </div>
       </div>
 
       <BottomHud
         slots={hudSlots}
         activeSlotId={activeId}
+        celebrating={isDouradoSolved}
         onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
       />
     </div>

@@ -29,14 +29,14 @@ export function Module6Geometria({
   modoVisual,
   onExitAr,
   onExitVr,
-  onHint,
-  onRoundComplete
+  onHint
 }: Module6GeometriaProps) {
   const [selectedIndex, setSelectedIndex] = useState(round % SOLIDS.length);
   const solid = faseId === 'geometria-planificacao' ? SOLIDS[selectedIndex] : SOLIDS[round % SOLIDS.length];
   const [unfold, setUnfold] = useState(0);
   const [highlightMode, setHighlightMode] = useState<'none' | 'faces' | 'edges' | 'vertices'>('faces');
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [placedFaces, setPlacedFaces] = useState<number | null>(null);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
 
   if (faseId === 'geometria-planificacao') {
@@ -107,10 +107,12 @@ export function Module6Geometria({
     );
   }
 
+  const isFacesSolved = placedFaces === solid.faces;
   const options = [2, 4, 5, 6];
   const hudSlots: HudSlotItem[] = options.map((n) => ({
     id: String(n),
     label: `${n} faces`,
+    disabled: placedFaces === n,
     visual: <MontessoriNumberBlock value={n} />
   }));
 
@@ -119,7 +121,11 @@ export function Module6Geometria({
       slots={hudSlots}
       activeSlotId={activeId}
       floating={modoVisual !== 'webar'}
-      onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
+      celebrating={isFacesSolved}
+      onSelectSlot={(id) => {
+        setActiveId((prev) => (prev === id ? null : id));
+        onHint('');
+      }}
     />
   );
 
@@ -163,22 +169,37 @@ export function Module6Geometria({
 
             <button
               type="button"
+              disabled={isFacesSolved}
               onClick={() => {
                 if (!activeId) {
-                  onHint('Passo 1: escolha quantas faces tem este sólido no HUD abaixo.');
+                  if (placedFaces !== null) {
+                    setPlacedFaces(null);
+                    onHint('');
+                  } else {
+                    onHint('Passo 1: escolha quantas faces tem este sólido no HUD abaixo.');
+                  }
                   return;
                 }
-                if (Number(activeId) !== solid.faces) {
-                  onHint(`Observe o sólido ${solid.label}: ele possui ${solid.faces} faces.`);
-                  return;
-                }
-                onHint('');
+                const chosen = Number(activeId);
+                setPlacedFaces(chosen);
                 setActiveId(null);
-                onRoundComplete();
+                if (chosen === solid.faces) {
+                  onHint('');
+                } else {
+                  onHint('Toque na resposta se quiser trocar por outro número.');
+                }
               }}
-              className="btn-pill bg-mint-active text-ink border-mint-active-b"
+              className={`btn-pill ${
+                isFacesSolved
+                  ? 'bg-mint-active text-ink border-mint-active-b cursor-default'
+                  : 'bg-card text-ink border-hud-blue'
+              }`}
             >
-              {activeId ? `Confirmar ${activeId} faces` : `Quantas faces tem o ${solid.label}?`}
+              {placedFaces !== null
+                ? `${placedFaces} faces`
+                : activeId
+                  ? `Colocar ${activeId} faces`
+                  : `Quantas faces tem o ${solid.label}?`}
             </button>
           </div>
 

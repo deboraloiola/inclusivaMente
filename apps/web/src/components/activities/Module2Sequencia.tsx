@@ -37,35 +37,45 @@ function getSequenceConfig(subetapa: string, round: number) {
 export function Module2Sequencia({
   subetapa,
   round,
-  onHint,
-  onRoundComplete
+  onHint
 }: Module2SequenciaProps) {
   const config = getSequenceConfig(subetapa, round);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [filled, setFilled] = useState(false);
+  const [placedValue, setPlacedValue] = useState<number | null>(null);
+
+  const isSolved = placedValue === config.answer;
 
   const hudSlots: HudSlotItem[] = config.options.map((n) => ({
     id: String(n),
     label: `Bloco ${n}`,
+    disabled: placedValue === n,
     visual: <MontessoriNumberBlock value={n} />
   }));
 
   function handleFillGap() {
+    if (isSolved) {
+      return;
+    }
+
     if (!activeId) {
-      onHint('Passo 1: escolha um bloquinho lá embaixo.');
+      if (placedValue !== null) {
+        setPlacedValue(null);
+        onHint('');
+      } else {
+        onHint('Passo 1: escolha um bloquinho lá embaixo.');
+      }
       return;
     }
-    if (Number(activeId) !== config.answer) {
-      onHint(`Olhe o número anterior na fila e conte mais 1. O número certo é ${config.answer}!`);
-      return;
+
+    const chosen = Number(activeId);
+    setPlacedValue(chosen);
+    setActiveId(null);
+
+    if (chosen === config.answer) {
+      onHint('');
+    } else {
+      onHint('Toque no bloquinho na lacuna se quiser trocar por outro.');
     }
-    setFilled(true);
-    onHint('');
-    window.setTimeout(() => {
-      setFilled(false);
-      setActiveId(null);
-      onRoundComplete();
-    }, 450);
   }
 
   return (
@@ -78,14 +88,15 @@ export function Module2Sequencia({
             <button
               key={idx}
               type="button"
+              disabled={isSolved}
               onClick={handleFillGap}
-              className={`min-w-[4.25rem] min-h-[4.25rem] px-3 rounded-xl border-2 border-dashed font-extrabold text-xl cursor-pointer flex items-center justify-center ${
-                filled
-                  ? 'bg-mint-active border-mint-active-b'
-                  : 'bg-card border-hud-blue text-ink'
+              className={`min-w-[4.25rem] min-h-[4.25rem] px-3 rounded-xl border-2 border-solid font-extrabold text-xl flex items-center justify-center ${
+                isSolved
+                  ? 'bg-mint-active border-mint-active-b cursor-default'
+                  : 'bg-card border-hud-blue text-ink cursor-pointer'
               }`}
             >
-              {filled ? <MontessoriNumberBlock value={config.answer} /> : '?'}
+              {placedValue !== null ? <MontessoriNumberBlock value={placedValue} /> : '?'}
             </button>
           )
         )}
@@ -94,7 +105,11 @@ export function Module2Sequencia({
       <BottomHud
         slots={hudSlots}
         activeSlotId={activeId}
-        onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
+        celebrating={isSolved}
+        onSelectSlot={(id) => {
+          setActiveId((prev) => (prev === id ? null : id));
+          onHint('');
+        }}
       />
     </div>
   );

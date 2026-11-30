@@ -35,36 +35,46 @@ const PROBLEMS: Record<string, { a: number; op: string; b: number; ans: number; 
 export function Module5Operacoes({
   subetapa,
   round,
-  onHint,
-  onRoundComplete
+  onHint
 }: Module5OperacoesProps) {
   const list = PROBLEMS[subetapa] ?? PROBLEMS['Adição'];
   const problem = list[round % list.length];
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [solved, setSolved] = useState(false);
+  const [placedAnswer, setPlacedAnswer] = useState<number | null>(null);
+
+  const isSolved = placedAnswer === problem.ans;
 
   const hudSlots: HudSlotItem[] = problem.opts.map((n) => ({
     id: String(n),
     label: `Resposta ${n}`,
+    disabled: placedAnswer === n,
     visual: <MontessoriNumberBlock value={n} />
   }));
 
   function handleConfirm() {
+    if (isSolved) {
+      return;
+    }
+
     if (!activeId) {
-      onHint('Passo 1: escolha o resultado nos bloquinhos lá embaixo.');
+      if (placedAnswer !== null) {
+        setPlacedAnswer(null);
+        onHint('');
+      } else {
+        onHint('Passo 1: escolha o resultado nos bloquinhos lá embaixo.');
+      }
       return;
     }
-    if (Number(activeId) !== problem.ans) {
-      onHint(`Conte as peças visuais com calma: ${problem.a} ${problem.op} ${problem.b} = ${problem.ans}.`);
-      return;
+
+    const chosen = Number(activeId);
+    setPlacedAnswer(chosen);
+    setActiveId(null);
+
+    if (chosen === problem.ans) {
+      onHint('');
+    } else {
+      onHint('Toque na resposta se quiser trocar por outro bloquinho.');
     }
-    setSolved(true);
-    onHint('');
-    window.setTimeout(() => {
-      setSolved(false);
-      setActiveId(null);
-      onRoundComplete();
-    }, 450);
   }
 
   return (
@@ -95,14 +105,15 @@ export function Module5Operacoes({
 
           <button
             type="button"
+            disabled={isSolved}
             onClick={handleConfirm}
-            className={`min-w-[4.5rem] min-h-[4.5rem] px-4 rounded-xl border-2 border-dashed font-extrabold text-2xl cursor-pointer flex items-center justify-center ${
-              solved
-                ? 'bg-mint-active border-mint-active-b'
-                : 'bg-card border-hud-blue text-ink'
+            className={`min-w-[4.5rem] min-h-[4.5rem] px-4 rounded-xl border-2 border-solid font-extrabold text-2xl flex items-center justify-center ${
+              isSolved
+                ? 'bg-mint-active border-mint-active-b cursor-default'
+                : 'bg-card border-hud-blue text-ink cursor-pointer'
             }`}
           >
-            {solved ? <MontessoriNumberBlock value={problem.ans} /> : activeId ?? '?'}
+            {placedAnswer !== null ? <MontessoriNumberBlock value={placedAnswer} /> : '?'}
           </button>
         </div>
       </div>
@@ -110,7 +121,11 @@ export function Module5Operacoes({
       <BottomHud
         slots={hudSlots}
         activeSlotId={activeId}
-        onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
+        celebrating={isSolved}
+        onSelectSlot={(id) => {
+          setActiveId((prev) => (prev === id ? null : id));
+          onHint('');
+        }}
       />
     </div>
   );

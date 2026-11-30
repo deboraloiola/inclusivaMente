@@ -74,13 +74,16 @@ export function Module0Seriacao({
   modoVisual,
   onExitAr,
   onExitVr,
-  onHint,
-  onRoundComplete
+  onHint
 }: Module0SeriacaoProps) {
   const heights = ROUNDS[round % ROUNDS.length];
   const [placed, setPlaced] = useState<(number | null)[]>(() => heights.map(() => null));
   const [activeId, setActiveId] = useState<string | null>(null);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
+
+  const isSolved =
+    placed.every((v) => v !== null) &&
+    placed.every((v, idx) => Math.abs((v ?? 0) - heights[idx]) < 0.05);
 
   const slots3D: CylinderSlot[] = heights.map((expected, idx) => ({
     index: idx,
@@ -106,6 +109,10 @@ export function Module0Seriacao({
     });
 
   function handleConfirmSlot(slotIndex: number) {
+    if (isSolved) {
+      return;
+    }
+
     if (placed[slotIndex] !== null && !activeId) {
       const next = [...placed];
       next[slotIndex] = null;
@@ -129,7 +136,6 @@ export function Module0Seriacao({
       const isCorrectOrder = next.every((v, idx) => Math.abs((v ?? 0) - heights[idx]) < 0.05);
       if (isCorrectOrder) {
         onHint('');
-        window.setTimeout(() => onRoundComplete(), 450);
       } else {
         onHint('Quase lá! Toque em um cilindro na base para tirar e organizar do menor para o maior.');
       }
@@ -143,6 +149,7 @@ export function Module0Seriacao({
       slots={hudItems}
       activeSlotId={activeId}
       floating={modoVisual !== 'webar'}
+      celebrating={isSolved}
       onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
     />
   );
