@@ -9,31 +9,31 @@ const STEPS: Array<{
   description: string;
   animation: MascotAnimationName;
 }> = [
-  {
-    step: 1,
-    title: 'Matemática no seu ritmo',
-    description: 'Cada atividade mostra uma coisa por vez, sem pressa e sem cronômetros.',
-    animation: 'happy'
-  },
-  {
-    step: 2,
-    title: 'Toque para selecionar e confirmar',
-    description: 'Escolha a peça no painel de baixo e toque onde ela deve ficar.',
-    animation: 'pointing'
-  },
-  {
-    step: 3,
-    title: 'Aprender sem medo de errar',
-    description: 'Se precisar tentar de novo, o aplicativo ajuda com dicas visuais calmas.',
-    animation: 'counting'
-  },
-  {
-    step: 4,
-    title: 'Conforto para cada criança',
-    description: 'Você pode ativar Low-Sensory, Alto Contraste ou fonte OpenDyslexic quando quiser.',
-    animation: 'celebrating'
-  }
-];
+    {
+      step: 1,
+      title: 'Matemática no seu ritmo',
+      description: 'Cada atividade mostra uma coisa por vez, sem pressa e sem cronômetros.',
+      animation: 'happy'
+    },
+    {
+      step: 2,
+      title: 'Toque para selecionar e confirmar',
+      description: 'Escolha a peça no painel de baixo e toque onde ela deve ficar.',
+      animation: 'pointing'
+    },
+    {
+      step: 3,
+      title: 'Aprender sem medo de errar',
+      description: 'Se precisar tentar de novo, o aplicativo ajuda com dicas visuais calmas.',
+      animation: 'counting'
+    },
+    {
+      step: 4,
+      title: 'Conforto para cada criança',
+      description: 'Você pode ativar Low-Sensory, Alto Contraste ou fonte OpenDyslexic quando quiser.',
+      animation: 'celebrating'
+    }
+  ];
 
 const ONBOARDING_ANIMATIONS: MascotAnimationName[] = STEPS.map((item) => item.animation);
 
@@ -105,9 +105,8 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
           {STEPS.map((item, idx) => (
             <span
               key={item.step}
-              className={`h-3 rounded-full transition-all ${
-                idx === stepIndex ? 'w-8 bg-amber' : 'w-3 bg-[#FAF7F2]/35'
-              }`}
+              className={`h-3 rounded-full transition-all ${idx === stepIndex ? 'w-8 bg-amber' : 'w-3 bg-[#FAF7F2]/35'
+                }`}
             />
           ))}
         </div>
