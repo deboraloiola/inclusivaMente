@@ -1,6 +1,7 @@
 import React from 'react';
 import { SensoryProvider, useSensory } from '../../context/SensoryContext';
 import { BackIcon, CheckIcon, VolumeIcon, VolumeMuteIcon } from '../hud/AppIcons';
+import { ThemeSelector } from './ThemeSelector';
 
 function SettingsContent() {
   const { prefs, updatePrefs, speak, stopSpeech, syncStatus } = useSensory();
@@ -31,6 +32,20 @@ function SettingsContent() {
             Ajuste fonte, contraste e áudio conforme o conforto sensorial da criança.
           </p>
         </header>
+
+        <section className="card-tactile p-6 space-y-5">
+          <div className="space-y-1">
+            <h2 className="text-lg font-extrabold m-0">Estilo visual do aplicativo</h2>
+            <p className="text-sm text-ink-muted m-0 max-w-[58ch]">
+              Escolha a estética mais confortável para a criança entre Padrão, Cartoon e Flat.
+            </p>
+          </div>
+          <ThemeSelector
+            value={prefs.temaVisual}
+            onChange={(temaVisual) => updatePrefs({ temaVisual })}
+            variant="settings"
+          />
+        </section>
 
         <section className="card-tactile p-6 space-y-5">
           <h2 className="text-lg font-extrabold m-0">Conforto visual e leitura</h2>

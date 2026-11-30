@@ -56,6 +56,14 @@ export function TutorPanelView({ aluno, onBack }: TutorPanelViewProps) {
             <ul className="m-0 pl-5 text-sm space-y-2 font-semibold text-ink-muted">
               <li>Faixa etária: {aluno.faixaEtaria} anos</li>
               <li>
+                Estilo visual:{' '}
+                {prefs.temaVisual === 'cartoon'
+                  ? 'Cartoon'
+                  : prefs.temaVisual === 'flat'
+                  ? 'Flat'
+                  : 'Padrão'}
+              </li>
+              <li>
                 Modo visual ativo:{' '}
                 {prefs.lowSensory ? 'Low-Sensory' : prefs.highContrast ? 'Alto Contraste' : 'Tema Pastel Padrão'}
               </li>

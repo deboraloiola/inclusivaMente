@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { MascotSequence, type MascotAnimationName } from '../hud/MascotSequence';
 import { BackIcon, ForwardIcon } from '../hud/AppIcons';
+import { ThemeSelector } from '../settings/ThemeSelector';
 
 const STEPS: Array<{
   step: number;
   title: string;
   description: string;
   animation: MascotAnimationName;
+  showThemePicker?: boolean;
 }> = [
     {
       step: 1,
@@ -29,9 +31,10 @@ const STEPS: Array<{
     },
     {
       step: 4,
-      title: 'Conforto para cada criança',
-      description: 'Você pode ativar Low-Sensory, Alto Contraste ou fonte OpenDyslexic quando quiser.',
-      animation: 'celebrating'
+      title: 'Escolha o estilo visual do aplicativo',
+      description: 'Cada criança tem uma preferência visual. Selecione o tema mais confortável — você pode mudar depois nas configurações.',
+      animation: 'celebrating',
+      showThemePicker: true
     }
   ];
 
@@ -42,7 +45,7 @@ interface OnboardingViewProps {
 }
 
 export function OnboardingView({ onFinish }: OnboardingViewProps) {
-  const { prefs } = useSensory();
+  const { prefs, updatePrefs } = useSensory();
   const [stepIndex, setStepIndex] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const current = STEPS[stepIndex];
@@ -83,7 +86,13 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
         </button>
       </header>
 
-      <section className="w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between gap-4 pt-12 pb-2 md:flex-none md:my-auto md:grid md:grid-cols-[1fr_auto] md:items-center md:gap-6 md:py-8">
+      <section
+        className={`w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between gap-6 pt-8 pb-2 md:flex-none md:my-auto ${
+          current.showThemePicker
+            ? 'md:py-6'
+            : 'md:grid md:grid-cols-[1fr_auto] md:items-center md:py-8'
+        }`}
+      >
         <div className="text-left space-y-4">
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight m-0">
             {current.title}
@@ -92,12 +101,23 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             {current.description}
           </p>
         </div>
-        <MascotSequence
-          animation={current.animation}
-          preloadAnimations={ONBOARDING_ANIMATIONS}
-          paused={isAnimationPaused}
-          className="w-[23rem] h-[23rem] sm:w-[25rem] sm:h-[25rem] md:w-96 md:h-96 self-end mt-auto -mr-8 -mb-2 md:self-auto md:mt-0 md:mr-0 md:mb-0"
-        />
+
+        {current.showThemePicker ? (
+          <div className="w-full space-y-5 my-auto">
+            <ThemeSelector
+              value={prefs.temaVisual}
+              onChange={(temaVisual) => updatePrefs({ temaVisual })}
+              variant="onboarding"
+            />
+          </div>
+        ) : (
+          <MascotSequence
+            animation={current.animation}
+            preloadAnimations={ONBOARDING_ANIMATIONS}
+            paused={isAnimationPaused}
+            className="w-[23rem] h-[23rem] sm:w-[25rem] sm:h-[25rem] md:w-96 md:h-96 self-end mt-auto -mr-8 -mb-2 md:self-auto md:mt-0 md:mr-0 md:mb-0"
+          />
+        )}
       </section>
 
       <footer className="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">

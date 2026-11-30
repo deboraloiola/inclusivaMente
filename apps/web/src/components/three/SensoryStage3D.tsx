@@ -269,12 +269,20 @@ export function SensoryStage3D({
     ? '#242A33'
     : prefs.lowSensory
     ? '#ECE8E0'
+    : prefs.temaVisual === 'cartoon'
+    ? '#B7D9F2'
+    : prefs.temaVisual === 'flat'
+    ? '#C2F0FF'
     : '#F2EDE4';
 
   const tableColor = prefs.highContrast
     ? '#333C4A'
     : prefs.lowSensory
     ? '#DED8CE'
+    : prefs.temaVisual === 'cartoon'
+    ? '#FAF4E6'
+    : prefs.temaVisual === 'flat'
+    ? '#C3DE98'
     : '#E5DDD0';
 
   return (
