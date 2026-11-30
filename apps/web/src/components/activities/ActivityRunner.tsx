@@ -22,7 +22,11 @@ interface ActivityRunnerProps {
 
 function getPrompt(moduloId: string, faseId: string): string {
   if (moduloId === 'seriacao') return 'Organize os cilindros do menor para o maior';
-  if (moduloId === 'numeros-associacao') return 'Que número é esse?';
+  if (moduloId === 'numeros-associacao') {
+    return faseId === 'numeros-combinacoes'
+      ? 'Combine cada peça na janela igual'
+      : 'Combine o número e as bolinhas na janela igual';
+  }
   if (moduloId === 'contagem-sequencia') return 'Qual bloquinho vem aqui?';
   if (moduloId === 'associacao-um-para-um') {
     if (faseId === 'dourado-exploracao') return 'Toque nas peças para conhecer o Material Dourado';
@@ -127,6 +131,7 @@ export function ActivityRunner({
 
       {modulo.id === 'numeros-associacao' && (
         <Module1Numeros
+          key={`${faseId}-${round}`}
           faseId={faseId}
           round={round}
           onHint={setHint}
