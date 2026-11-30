@@ -119,16 +119,18 @@ function XrWorld({
         </mesh>
       )}
 
-      <group ref={reticleRef} visible={false}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-          <ringGeometry args={[0.14, 0.22, 40]} />
-          <meshStandardMaterial color="#4EC58E" side={THREE.DoubleSide} />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
-          <circleGeometry args={[0.1, 32]} />
-          <meshStandardMaterial color="#FAF7F2" transparent opacity={0.85} side={THREE.DoubleSide} />
-        </mesh>
-      </group>
+      {isInXr && !anchorMatrix && (
+        <group ref={reticleRef} visible={false}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+            <ringGeometry args={[0.075, 0.086, 48]} />
+            <meshBasicMaterial color="#4EC58E" transparent opacity={0.85} side={THREE.DoubleSide} depthWrite={false} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+            <circleGeometry args={[0.012, 24]} />
+            <meshBasicMaterial color="#4EC58E" transparent opacity={0.75} side={THREE.DoubleSide} depthWrite={false} />
+          </mesh>
+        </group>
+      )}
 
       {showChildren && (
         <group ref={anchorGroupRef}>
