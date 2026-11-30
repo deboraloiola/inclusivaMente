@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 
 export interface CylinderSlot {
   index: number;
@@ -15,18 +17,81 @@ interface ProceduralCylinders3DProps {
 }
 
 const DEFAULT_COLORS = ['#80CFF3', '#B0DDC1', '#F5E07E', '#B49CE6', '#F6AD49'];
+const FIT_ANIMATION_DURATION = 0.34;
+const FIT_DROP_OFFSET = 1.15;
+const FIT_SETTLE_SPLIT = 0.78;
+
+function shouldSkipFitAnimation(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return true;
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  return reducedMotion || document.body.classList.contains('low-sensory');
+}
 
 export function CylinderPieceMesh({
   height,
   color = '#80CFF3',
-  position = [0, 0, 0]
+  position = [0, 0, 0],
+  animateFit = false
 }: {
   height: number;
   color?: string;
   position?: [number, number, number];
+  animateFit?: boolean;
 }) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const progressRef = useRef(animateFit && !shouldSkipFitAnimation() ? 0 : 1);
+  const targetY = position[1];
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    if (!animateFit || shouldSkipFitAnimation()) {
+      progressRef.current = 1;
+      mesh.position.set(position[0], targetY, position[2]);
+      mesh.scale.set(1, 1, 1);
+      return;
+    }
+    progressRef.current = 0;
+    mesh.position.set(position[0], targetY + FIT_DROP_OFFSET, position[2]);
+    mesh.scale.set(0.96, 1.04, 0.96);
+  }, [animateFit, height, position[0], targetY, position[2]]);
+
+  useFrame((_, delta) => {
+    const mesh = meshRef.current;
+    if (!mesh || progressRef.current >= 1) return;
+
+    const nextProgress = Math.min(1, progressRef.current + Math.min(delta, 0.05) / FIT_ANIMATION_DURATION);
+    progressRef.current = nextProgress;
+
+    if (nextProgress >= 1) {
+      mesh.position.set(position[0], targetY, position[2]);
+      mesh.scale.set(1, 1, 1);
+      return;
+    }
+
+    if (nextProgress < FIT_SETTLE_SPLIT) {
+      const t = nextProgress / FIT_SETTLE_SPLIT;
+      const eased = 1 - Math.pow(1 - t, 3);
+      const yOffset = FIT_DROP_OFFSET * (1 - eased) - 0.045 * Math.pow(t, 2);
+      const stretch = 1 + 0.04 * (1 - eased);
+      const width = 1 - 0.04 * (1 - eased);
+      mesh.position.set(position[0], targetY + yOffset, position[2]);
+      mesh.scale.set(width, stretch, width);
+    } else {
+      const t = (nextProgress - FIT_SETTLE_SPLIT) / (1 - FIT_SETTLE_SPLIT);
+      const eased = 1 - Math.pow(1 - t, 2);
+      const yOffset = -0.045 * (1 - eased);
+      const squash = 1 - 0.035 * Math.sin(t * Math.PI);
+      const widen = 1 + 0.03 * Math.sin(t * Math.PI);
+      mesh.position.set(position[0], targetY + yOffset, position[2]);
+      mesh.scale.set(widen, squash, widen);
+    }
+  });
+
+  const initialY = animateFit && !shouldSkipFitAnimation() ? targetY + FIT_DROP_OFFSET : targetY;
+
   return (
-    <mesh position={position} castShadow receiveShadow>
+    <mesh ref={meshRef} position={[position[0], initialY, position[2]]} castShadow receiveShadow>
       <cylinderGeometry args={[0.36, 0.36, height, 28]} />
       <meshStandardMaterial color={color} roughness={0.45} />
     </mesh>
@@ -97,9 +162,11 @@ export function ProceduralCylinders3D({
 
             {height !== null && (
               <CylinderPieceMesh
+                key={`${slot.index}-${height}`}
                 height={height}
                 color={palette[idx % palette.length]}
                 position={[0, height / 2, 0]}
+                animateFit
               />
             )}
           </group>
