@@ -329,6 +329,26 @@ input[type='range']::-moz-range-thumb {
   cursor: grab;
 }
 
+@keyframes bunny-hop-in {
+  0% {
+    transform: translateY(58%) scaleX(1.16) scaleY(0.76);
+  }
+  45% {
+    transform: translateY(-10%) scaleX(0.92) scaleY(1.1);
+  }
+  72% {
+    transform: translateY(4%) scaleX(1.06) scaleY(0.93);
+  }
+  100% {
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+}
+
+.bunny-hop-in {
+  transform-origin: center bottom;
+  animation: bunny-hop-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition: none !important;

@@ -2,6 +2,7 @@ import React from 'react';
 
 interface IconProps {
   className?: string;
+  strokeWidth?: number;
 }
 
 const baseProps = {
@@ -14,18 +15,18 @@ const baseProps = {
   'aria-hidden': true as const
 };
 
-export function BackIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
+export function BackIcon({ className = 'w-4 h-4 shrink-0', strokeWidth }: IconProps) {
   return (
-    <svg {...baseProps} className={className}>
+    <svg {...baseProps} strokeWidth={strokeWidth ?? baseProps.strokeWidth} className={className}>
       <path d="M19 12H5" />
       <path d="m12 19-7-7 7-7" />
     </svg>
   );
 }
 
-export function ForwardIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
+export function ForwardIcon({ className = 'w-4 h-4 shrink-0', strokeWidth }: IconProps) {
   return (
-    <svg {...baseProps} className={className}>
+    <svg {...baseProps} strokeWidth={strokeWidth ?? baseProps.strokeWidth} className={className}>
       <path d="M5 12h14" />
       <path d="m12 5 7 7-7 7" />
     </svg>
