@@ -9,6 +9,7 @@ import {
 import { api } from '../../lib/api';
 import { saveLocalAluno } from '../../lib/session';
 import { AvatarBadge } from '../hud/AvatarBadge';
+import { BackIcon, ForwardIcon } from '../hud/AppIcons';
 
 const AVATAR_LABELS: Record<(typeof AVATAR_IDS)[number], string> = {
   coruja: 'Coruja',
@@ -149,7 +150,8 @@ export function AuthPerfilView({
             }}
             className="btn-pill bg-cream text-ink border-soft-border"
           >
-            ← Voltar
+            <BackIcon />
+            <span>Voltar</span>
           </button>
 
           <div className="flex gap-2">
@@ -446,11 +448,15 @@ export function AuthPerfilView({
                 type="checkbox"
                 checked={consentimentoLgpd}
                 onChange={(e) => setConsentimentoLgpd(e.target.checked)}
-                className="mt-1 w-5 h-5"
+                className="mt-1 w-5 h-5 shrink-0"
               />
-              <span className="text-base font-semibold max-w-[50ch]">
-                Aceito o Termo de Consentimento LGPD (obrigatório): autorizo o registro mínimo de apelido, faixa etária e progresso educacional, sem captura ou envio de imagens da câmera.
-              </span>
+              <div className="space-y-1.5 text-base font-semibold max-w-[50ch]">
+                <div className="font-bold">Aceito o Termo de Consentimento LGPD (obrigatório):</div>
+                <ul className="m-0 pl-5 text-sm space-y-1 text-ink-muted">
+                  <li>Registro mínimo de apelido, faixa etária e progresso educacional.</li>
+                  <li>Nenhuma imagem da câmera é capturada ou enviada ao servidor.</li>
+                </ul>
+              </div>
             </label>
             <button
               type="button"
@@ -458,7 +464,8 @@ export function AuthPerfilView({
               onClick={handleFinishCreateAluno}
               className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
             >
-              {isSubmitting ? 'Salvando perfil...' : 'Concluir cadastro e entrar →'}
+              <span>{isSubmitting ? 'Salvando perfil...' : 'Concluir cadastro e entrar'}</span>
+              {!isSubmitting && <ForwardIcon />}
             </button>
           </section>
         )}

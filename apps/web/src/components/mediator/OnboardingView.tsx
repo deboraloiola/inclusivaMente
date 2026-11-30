@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { MascotSequence, type MascotAnimationName } from '../hud/MascotSequence';
+import { BackIcon, ForwardIcon } from '../hud/AppIcons';
 
 const STEPS: Array<{
   step: number;
@@ -118,7 +119,8 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
               onClick={() => setStepIndex((i) => i - 1)}
               className="btn-pill bg-[#FAF7F2]/20 text-[#FAF7F2] border-[#FAF7F2]/40"
             >
-              ← Anterior
+              <BackIcon />
+              <span>Anterior</span>
             </button>
           )}
           <button
@@ -132,7 +134,8 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             }}
             className="btn-pill bg-amber text-ink border-amber-b min-w-[10rem]"
           >
-            {isLast ? 'Começar agora →' : 'Próximo →'}
+            <span>{isLast ? 'Começar agora' : 'Próximo'}</span>
+            <ForwardIcon />
           </button>
         </div>
       </footer>

@@ -1,6 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MODULOS_CATALOGO, type ModuloCatalogo, type PerfilAlunoDTO } from '@inclusivamente/shared';
 import { AvatarBadge } from '../hud/AvatarBadge';
+import { ForwardIcon, SettingsIcon, ShieldIcon, UserSwitchIcon } from '../hud/AppIcons';
+
+const MODULE_TONE_CLASSES: Record<number, string> = {
+  0: 'bg-sky-pastel border-sky-pastel-b',
+  1: 'bg-mint border-mint-b',
+  2: 'bg-yellow border-yellow-b',
+  3: 'bg-lilac border-lilac-b',
+  4: 'bg-amber border-amber-b',
+  5: 'bg-pink border-pink-b',
+  6: 'bg-sky-pastel border-sky-pastel-b'
+};
+
+function stripLeadingOrder(titulo: string): string {
+  return titulo.replace(/^\d+\.\s*/, '');
+}
 
 interface HubTrilhasViewProps {
   aluno: PerfilAlunoDTO;
@@ -43,29 +58,31 @@ export function HubTrilhasView({
   useEffect(() => () => stopHold(), []);
 
   return (
-    <main className="min-h-screen bg-studio text-ink px-4 py-6 flex flex-col items-center">
-      <div className="w-full max-w-5xl space-y-5">
-        <header className="card-tactile p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+    <main className="min-h-screen bg-studio text-ink px-5 py-8 flex flex-col items-center">
+      <div className="w-full max-w-5xl space-y-6">
+        <header className="card-tactile p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
             <AvatarBadge avatarId={aluno.avatarId} size={46} />
             <div>
               <h1 className="text-2xl font-extrabold m-0">Trilhas de Matemática — {aluno.nomeApelido}</h1>
-              <p className="text-ink-muted m-0 mt-0.5 text-sm font-semibold">
-                Escolha um módulo abaixo para preparar a atividade da criança.
+              <p className="text-ink-muted m-0 mt-1 text-sm font-semibold max-w-[54ch]">
+                Escolha um módulo abaixo na sequência para preparar a atividade da criança.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a href="/configuracoes" className="btn-pill bg-card text-ink border-soft-border no-underline">
-              Configurações
+              <SettingsIcon />
+              <span>Configurações</span>
             </a>
             <button
               type="button"
               onClick={onChangePerfil}
               className="btn-pill bg-card text-ink border-soft-border"
             >
-              Trocar perfil
+              <UserSwitchIcon />
+              <span>Trocar perfil</span>
             </button>
             <button
               type="button"
@@ -88,35 +105,43 @@ export function HubTrilhasView({
                   style={{ width: `${holdProgress}%` }}
                 />
               )}
-              <span className="relative">
-                {holdProgress > 0 ? `Segurando... ${holdProgress}%` : 'Painel do Tutor (Segure 3s)'}
+              <span className="relative inline-flex items-center gap-2">
+                <ShieldIcon />
+                <span>{holdProgress > 0 ? `Segurando... ${holdProgress}%` : 'Painel do Tutor (Segure 3s)'}</span>
               </span>
             </button>
           </div>
         </header>
 
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {MODULOS_CATALOGO.map((modulo) => (
-            <button
-              key={modulo.id}
-              type="button"
-              onClick={() => onSelectModulo(modulo)}
-              className="card-tactile p-4 text-left flex flex-col justify-between gap-3 min-h-[9.5rem] cursor-pointer hover:-translate-y-0.5 transition-transform"
-              style={{
-                backgroundColor: modulo.corFundo,
-                borderColor: modulo.corBorda
-              }}
-            >
-              <div className="space-y-1">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-cream text-ink text-xs font-extrabold">
-                  {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {MODULOS_CATALOGO.map((modulo) => {
+            const toneClass = MODULE_TONE_CLASSES[modulo.ordem] ?? 'bg-card border-soft-border';
+            return (
+              <button
+                key={modulo.id}
+                type="button"
+                onClick={() => onSelectModulo(modulo)}
+                className={`card-tactile p-5 text-left flex flex-col justify-between gap-4 min-h-[10.5rem] cursor-pointer hover:-translate-y-0.5 transition-transform ${toneClass}`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center justify-center min-w-[2rem] h-8 px-2.5 rounded-full bg-cream text-ink text-sm font-extrabold border border-soft-border">
+                      {modulo.ordem + 1}
+                    </span>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-cream text-ink text-xs font-extrabold">
+                      {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
+                    </span>
+                  </div>
+                  <h2 className="text-lg font-extrabold m-0 text-ink">{stripLeadingOrder(modulo.titulo)}</h2>
+                  <p className="text-sm font-semibold text-ink/85 m-0">{modulo.subtitulo}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 font-extrabold text-sm text-ink">
+                  <span>Preparar atividade</span>
+                  <ForwardIcon />
                 </span>
-                <h2 className="text-lg font-extrabold m-0 text-ink">{modulo.titulo}</h2>
-                <p className="text-sm font-semibold text-ink/85 m-0">{modulo.subtitulo}</p>
-              </div>
-              <span className="font-extrabold text-sm text-ink">Preparar atividade →</span>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </section>
       </div>
     </main>

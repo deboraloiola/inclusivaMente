@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { BackIcon, EyeIcon, VolumeIcon } from '../hud/AppIcons';
 
 interface ActivityShellProps {
   prompt: string;
@@ -28,7 +29,8 @@ export function ActivityShell({
             onClick={onExit}
             className="btn-pill bg-cream text-ink border-soft-border shadow-sm !min-h-[2.5rem] !py-1 !px-3.5 text-sm"
           >
-            ← Sair
+            <BackIcon />
+            <span>Sair</span>
           </button>
 
           <button
@@ -37,7 +39,8 @@ export function ActivityShell({
             onClick={() => setShowPrompt((v) => !v)}
             className="btn-pill bg-cream text-ink border-soft-border shadow-sm !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm"
           >
-            {showPrompt ? 'Ocultar enunciado' : 'Ver enunciado'}
+            <EyeIcon />
+            <span>{showPrompt ? 'Ocultar enunciado' : 'Ver enunciado'}</span>
           </button>
         </header>
 
@@ -49,7 +52,8 @@ export function ActivityShell({
               onClick={() => speak(prompt, true)}
               className="btn-pill bg-card text-ink border-soft-border !min-h-[2.25rem] !py-0.5 !px-3 text-xs sm:text-sm"
             >
-              Ouvir enunciado
+              <VolumeIcon />
+              <span>Ouvir enunciado</span>
             </button>
           </div>
         )}

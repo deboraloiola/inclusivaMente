@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { ModoSensorialVisual, ModuloCatalogo } from '@inclusivamente/shared';
+import { BackIcon, CheckIcon, ForwardIcon } from '../hud/AppIcons';
 
 interface PreparacaoViewProps {
   modulo: ModuloCatalogo;
@@ -77,6 +78,13 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
     modulo.fases.length > 1 ? 'fase' : hasSubetapas ? 'subetapa' : 'modo'
   );
 
+  const orderedSteps: PrepStep[] = [];
+  if (modulo.fases.length > 1) orderedSteps.push('fase');
+  if (hasSubetapas) orderedSteps.push('subetapa');
+  if (supports3dAr) orderedSteps.push('modo');
+  const currentStepNumber = Math.max(1, orderedSteps.indexOf(step) + 1);
+  const totalSteps = Math.max(1, orderedSteps.length);
+
   function handleBackStep() {
     if (step === 'modo') {
       if (hasSubetapas) {
@@ -96,20 +104,28 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
   }
 
   return (
-    <main className="min-h-screen bg-studio text-ink px-4 py-6 flex flex-col items-center justify-center">
-      <div className="w-full max-w-2xl space-y-5">
+    <main className="min-h-screen bg-studio text-ink px-5 py-8 flex flex-col items-center justify-center">
+      <div className="w-full max-w-2xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleBackStep}
             className="btn-pill bg-cream text-ink border-soft-border"
           >
-            ← Voltar
+            <BackIcon />
+            <span>Voltar</span>
           </button>
 
-          <span className="px-3.5 py-1 rounded-full bg-cream border-2 border-soft-border text-sm font-extrabold">
-            {modulo.titulo}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {totalSteps > 1 && (
+              <span className="px-3.5 py-1 rounded-full bg-card border-2 border-soft-border text-sm font-extrabold">
+                Passo {currentStepNumber} de {totalSteps}
+              </span>
+            )}
+            <span className="px-3.5 py-1 rounded-full bg-cream border-2 border-soft-border text-sm font-extrabold">
+              {modulo.titulo}
+            </span>
+          </div>
         </header>
 
         {step === 'fase' && (
@@ -147,13 +163,20 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                       <div className="text-sm text-ink-muted font-semibold">{fase.descricao}</div>
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-extrabold shrink-0 border ${
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold shrink-0 border ${
                         isSelected
                           ? 'bg-mint-active text-ink border-mint-active-b'
                           : 'bg-cream text-ink-muted border-soft-border'
                       }`}
                     >
-                      {isSelected ? 'Selecionada ✓' : 'Selecionar'}
+                      {isSelected ? (
+                        <>
+                          <CheckIcon className="w-3.5 h-3.5 shrink-0" />
+                          <span>Selecionada</span>
+                        </>
+                      ) : (
+                        'Selecionar'
+                      )}
                     </span>
                   </button>
                 );
@@ -290,11 +313,16 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                   type="checkbox"
                   checked={vrAceito}
                   onChange={(e) => setVrAceito(e.target.checked)}
-                  className="mt-1 w-5 h-5"
+                  className="mt-1 w-5 h-5 shrink-0"
                 />
-                <span className="text-sm font-bold">
-                  Protocolo de Aceitação VR: confirmei ausência de desconforto sensorial e o adulto acompanhará a criança sem prender o visor na cabeça.
-                </span>
+                <div className="space-y-1.5 text-sm font-bold text-ink">
+                  <div>Protocolo de Aceitação VR (obrigatório):</div>
+                  <ul className="m-0 pl-4 space-y-1 font-semibold">
+                    <li>Confirmei ausência de desconforto sensorial.</li>
+                    <li>O adulto acompanhará a criança durante o uso breve (3 a 5 min).</li>
+                    <li>O visor será usado sem prender alça na cabeça.</li>
+                  </ul>
+                </div>
               </label>
             )}
 
@@ -304,7 +332,8 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
               onClick={() => onStartActivity({ faseId, subetapa, modoVisual })}
               className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Iniciar atividade →
+              <span>Iniciar atividade</span>
+              <ForwardIcon />
             </button>
           </section>
         )}
