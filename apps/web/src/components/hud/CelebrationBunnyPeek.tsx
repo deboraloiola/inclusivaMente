@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { ForwardIcon } from './AppIcons';
 import { MascotSequence } from './MascotSequence';
 
 interface CelebrationBunnyPeekProps {
   visible: boolean;
+  onContinue?: () => void;
 }
 
-export function CelebrationBunnyPeek({ visible }: CelebrationBunnyPeekProps) {
+export function CelebrationBunnyPeek({ visible, onContinue }: CelebrationBunnyPeekProps) {
   const { prefs } = useSensory();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -26,15 +28,32 @@ export function CelebrationBunnyPeek({ visible }: CelebrationBunnyPeekProps) {
   return (
     <div
       aria-hidden={!visible}
-      className={`pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-0 transition-all duration-500 ease-out ${
-        visible ? '-translate-y-[64%] opacity-100' : 'translate-y-6 opacity-0'
+      className={`pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 -mb-8 sm:-mb-10 z-20 flex items-center gap-2 sm:gap-4 transition-all duration-500 ease-out ${
+        visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
       }`}
     >
       <MascotSequence
         animation="celebrating"
         paused={!visible || prefersReducedMotion || prefs.lowSensory}
-        className="w-36 h-36 sm:w-44 sm:h-44"
+        className="w-52 h-52 sm:w-64 sm:h-64 shrink-0"
       />
+      {onContinue && (
+        <button
+          type="button"
+          tabIndex={visible ? 0 : -1}
+          disabled={!visible}
+          onClick={(e) => {
+            e.stopPropagation();
+            onContinue();
+          }}
+          className={`btn-pill bg-mint-active text-ink border-mint-active-b text-base sm:text-lg shadow-lg whitespace-nowrap -ml-4 sm:-ml-6 mb-4 sm:mb-6 ${
+            visible ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
+          <span>Continuar</span>
+          <ForwardIcon />
+        </button>
+      )}
     </div>
   );
 }

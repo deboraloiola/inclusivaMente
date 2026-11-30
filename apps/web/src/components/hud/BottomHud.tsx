@@ -20,6 +20,7 @@ interface BottomHudProps {
   onSelectSlot: (slotId: string) => void;
   floating?: boolean;
   celebrating?: boolean;
+  onContinue?: () => void;
   ariaLabel?: string;
 }
 
@@ -45,6 +46,7 @@ export function BottomHud({
   onSelectSlot,
   floating = true,
   celebrating = false,
+  onContinue,
   ariaLabel = 'Peças disponíveis para selecionar'
 }: BottomHudProps) {
   const wrapperClass = floating
@@ -53,7 +55,7 @@ export function BottomHud({
 
   return (
     <div className={wrapperClass}>
-      <CelebrationBunnyPeek visible={celebrating} />
+      <CelebrationBunnyPeek visible={celebrating} onContinue={onContinue} />
       <nav
         className="relative z-10 hud-deck px-2.5 py-2 sm:px-4 sm:py-3 w-full rounded-2xl shadow-xl"
         aria-label={ariaLabel}

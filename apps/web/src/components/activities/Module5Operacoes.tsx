@@ -35,7 +35,8 @@ const PROBLEMS: Record<string, { a: number; op: string; b: number; ans: number; 
 export function Module5Operacoes({
   subetapa,
   round,
-  onHint
+  onHint,
+  onRoundComplete
 }: Module5OperacoesProps) {
   const list = PROBLEMS[subetapa] ?? PROBLEMS['Adição'];
   const problem = list[round % list.length];
@@ -122,6 +123,7 @@ export function Module5Operacoes({
         slots={hudSlots}
         activeSlotId={activeId}
         celebrating={isSolved}
+        onContinue={onRoundComplete}
         onSelectSlot={(id) => {
           setActiveId((prev) => (prev === id ? null : id));
           onHint('');

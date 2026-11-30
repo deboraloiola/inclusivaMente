@@ -141,6 +141,7 @@ export function ActivityRunner({
 
       {modulo.id === 'contagem-sequencia' && (
         <Module2Sequencia
+          key={`${subetapa}-${round}`}
           subetapa={subetapa}
           round={round}
           onHint={setHint}
@@ -150,6 +151,7 @@ export function ActivityRunner({
 
       {modulo.id === 'associacao-um-para-um' && (
         <Module3Associacao
+          key={`${faseId}-${subetapa}-${round}`}
           faseId={faseId}
           subetapa={subetapa}
           round={round}
@@ -177,6 +179,7 @@ export function ActivityRunner({
 
       {modulo.id === 'operacoes' && (
         <Module5Operacoes
+          key={`${subetapa}-${round}`}
           subetapa={subetapa}
           round={round}
           onHint={setHint}
@@ -186,6 +189,7 @@ export function ActivityRunner({
 
       {modulo.id === 'geometria-espacial' && (
         <Module6Geometria
+          key={`${faseId}-${round}`}
           faseId={faseId}
           round={round}
           modoVisual={modoVisual}

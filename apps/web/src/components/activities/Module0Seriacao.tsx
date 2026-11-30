@@ -74,7 +74,8 @@ export function Module0Seriacao({
   modoVisual,
   onExitAr,
   onExitVr,
-  onHint
+  onHint,
+  onRoundComplete
 }: Module0SeriacaoProps) {
   const heights = ROUNDS[round % ROUNDS.length];
   const [placed, setPlaced] = useState<(number | null)[]>(() => heights.map(() => null));
@@ -150,6 +151,7 @@ export function Module0Seriacao({
       activeSlotId={activeId}
       floating={modoVisual !== 'webar'}
       celebrating={isSolved}
+      onContinue={onRoundComplete}
       onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
     />
   );

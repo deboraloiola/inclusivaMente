@@ -166,7 +166,8 @@ function DeckRepresentationCard({
 export function Module1Numeros({
   faseId,
   round,
-  onHint
+  onHint,
+  onRoundComplete
 }: Module1NumerosProps) {
   const target = TARGETS[round % TARGETS.length];
   const isCombinacoes = faseId === 'numeros-combinacoes';
@@ -295,7 +296,7 @@ export function Module1Numeros({
       </div>
 
       <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-auto overflow-visible">
-        <CelebrationBunnyPeek visible={isSolved} />
+        <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
         <nav
           aria-label="Cartas disponíveis para selecionar"
           onClick={(e) => e.stopPropagation()}

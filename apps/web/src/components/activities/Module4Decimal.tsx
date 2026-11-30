@@ -25,7 +25,8 @@ export function Module4Decimal({
   modoVisual,
   onExitAr,
   onExitVr,
-  onHint
+  onHint,
+  onRoundComplete
 }: Module4DecimalProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dezenasCount, setDezenasCount] = useState(0);
@@ -55,7 +56,7 @@ export function Module4Decimal({
         </SensoryStage3D>
 
         <div className="relative overflow-visible">
-          <CelebrationBunnyPeek visible={isSolved} />
+          <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
           <div className="relative z-10 card-tactile p-4 flex flex-wrap items-center justify-between gap-3">
             <span className="font-extrabold text-lg">
               Meta: {target} · No ábaco: {currentTotal}
@@ -127,6 +128,7 @@ export function Module4Decimal({
         activeSlotId={activeId}
         floating={modoVisual !== 'webar'}
         celebrating={isSolved}
+        onContinue={onRoundComplete}
         onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
       />
     );
@@ -233,6 +235,7 @@ export function Module4Decimal({
         slots={hudSlots}
         activeSlotId={activeId}
         celebrating={isDouradoSolved}
+        onContinue={onRoundComplete}
         onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
       />
     </div>

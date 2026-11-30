@@ -37,7 +37,8 @@ function getSequenceConfig(subetapa: string, round: number) {
 export function Module2Sequencia({
   subetapa,
   round,
-  onHint
+  onHint,
+  onRoundComplete
 }: Module2SequenciaProps) {
   const config = getSequenceConfig(subetapa, round);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -106,6 +107,7 @@ export function Module2Sequencia({
         slots={hudSlots}
         activeSlotId={activeId}
         celebrating={isSolved}
+        onContinue={onRoundComplete}
         onSelectSlot={(id) => {
           setActiveId((prev) => (prev === id ? null : id));
           onHint('');

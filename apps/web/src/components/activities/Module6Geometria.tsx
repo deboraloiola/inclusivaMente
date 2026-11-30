@@ -29,7 +29,8 @@ export function Module6Geometria({
   modoVisual,
   onExitAr,
   onExitVr,
-  onHint
+  onHint,
+  onRoundComplete
 }: Module6GeometriaProps) {
   const [selectedIndex, setSelectedIndex] = useState(round % SOLIDS.length);
   const solid = faseId === 'geometria-planificacao' ? SOLIDS[selectedIndex] : SOLIDS[round % SOLIDS.length];
@@ -122,6 +123,7 @@ export function Module6Geometria({
       activeSlotId={activeId}
       floating={modoVisual !== 'webar'}
       celebrating={isFacesSolved}
+      onContinue={onRoundComplete}
       onSelectSlot={(id) => {
         setActiveId((prev) => (prev === id ? null : id));
         onHint('');

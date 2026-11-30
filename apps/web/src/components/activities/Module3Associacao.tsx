@@ -169,6 +169,7 @@ export function Module3Associacao({
           slots={hudSlots}
           activeSlotId={activeId}
           celebrating={isSolved}
+          onContinue={onRoundComplete}
           onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
         />
       </div>
@@ -243,6 +244,7 @@ export function Module3Associacao({
           slots={hudSlots}
           activeSlotId={activeId}
           celebrating={isSolved}
+          onContinue={onRoundComplete}
           onSelectSlot={(id) => {
             setActiveId((prev) => (prev === id ? null : id));
             onHint('');
@@ -311,6 +313,7 @@ export function Module3Associacao({
         slots={frogSlots}
         activeSlotId={activeId}
         celebrating={isFrogsSolved}
+        onContinue={onRoundComplete}
         onSelectSlot={(id) => {
           setActiveId((prev) => (prev === id ? null : id));
           onHint('');
