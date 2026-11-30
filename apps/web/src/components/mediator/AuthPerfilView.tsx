@@ -153,9 +153,6 @@ export function AuthPerfilView({
           </button>
 
           <div className="flex gap-2">
-            <a href="/configuracoes" className="btn-pill bg-cream text-ink border-soft-border no-underline">
-              Configurações
-            </a>
             {educador && (
               <button
                 type="button"

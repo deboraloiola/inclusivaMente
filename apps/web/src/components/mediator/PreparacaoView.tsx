@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ModoSensorialVisual, ModuloCatalogo } from '@inclusivamente/shared';
 
 interface PreparacaoViewProps {
@@ -12,6 +12,17 @@ interface PreparacaoViewProps {
 }
 
 type PrepStep = 'fase' | 'subetapa' | 'modo';
+
+const PHASES_WITH_3D_AR = new Set([
+  'seriacao-cilindros',
+  'dourado-exploracao',
+  'cachorros-casinha',
+  'decimal-dourado',
+  'decimal-abaco',
+  'decimal-cilindros',
+  'geometria-planificacao',
+  'geometria-faces'
+]);
 
 const MODOS: { id: ModoSensorialVisual; titulo: string; descricao: string }[] = [
   {
@@ -35,24 +46,36 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
   const [faseId, setFaseId] = useState(modulo.fases[0]?.id ?? '');
   const activeFase = modulo.fases.find((f) => f.id === faseId) ?? modulo.fases[0];
   const hasSubetapas = Boolean(activeFase?.subetapas && activeFase.subetapas.length > 0);
+  const supports3dAr = PHASES_WITH_3D_AR.has(activeFase?.id ?? '');
 
   const [subetapa, setSubetapa] = useState(activeFase?.subetapas?.[0] ?? '');
   const [modoVisual, setModoVisual] = useState<ModoSensorialVisual>('mesa-3d');
   const [vrAceito, setVrAceito] = useState(false);
+  const [arSupported, setArSupported] = useState<boolean>(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function checkAr() {
+      if (typeof navigator === 'undefined' || !('xr' in navigator) || !navigator.xr) {
+        if (!cancelled) setArSupported(false);
+        return;
+      }
+      try {
+        const supported = await navigator.xr.isSessionSupported('immersive-ar');
+        if (!cancelled) setArSupported(supported);
+      } catch {
+        if (!cancelled) setArSupported(false);
+      }
+    }
+    void checkAr();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [step, setStep] = useState<PrepStep>(
     modulo.fases.length > 1 ? 'fase' : hasSubetapas ? 'subetapa' : 'modo'
   );
-
-  const totalSteps = (modulo.fases.length > 1 ? 1 : 0) + (hasSubetapas ? 1 : 0) + 1;
-  const currentStepNumber =
-    step === 'fase'
-      ? 1
-      : step === 'subetapa'
-      ? modulo.fases.length > 1
-        ? 2
-        : 1
-      : totalSteps;
 
   function handleBackStep() {
     if (step === 'modo') {
@@ -85,12 +108,8 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
           </button>
 
           <span className="px-3.5 py-1 rounded-full bg-cream border-2 border-soft-border text-sm font-extrabold">
-            {modulo.titulo} · Passo {currentStepNumber} de {totalSteps}
+            {modulo.titulo}
           </span>
-
-          <a href="/configuracoes" className="btn-pill bg-cream text-ink border-soft-border no-underline">
-            Configurações
-          </a>
         </header>
 
         {step === 'fase' && (
@@ -113,6 +132,9 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                     onClick={() => {
                       setFaseId(fase.id);
                       setSubetapa(fase.subetapas?.[0] ?? '');
+                      if (!PHASES_WITH_3D_AR.has(fase.id)) {
+                        setModoVisual('mesa-3d');
+                      }
                     }}
                     className={`card-tactile w-full p-4 text-left cursor-pointer flex items-center justify-between gap-3 transition-colors ${
                       isSelected
@@ -140,10 +162,18 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
 
             <button
               type="button"
-              onClick={() => setStep(hasSubetapas ? 'subetapa' : 'modo')}
+              onClick={() => {
+                if (hasSubetapas) {
+                  setStep('subetapa');
+                } else if (supports3dAr) {
+                  setStep('modo');
+                } else {
+                  onStartActivity({ faseId, subetapa: '', modoVisual: 'mesa-3d' });
+                }
+              }}
               className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
             >
-              Continuar →
+              {hasSubetapas || supports3dAr ? 'Continuar →' : 'Iniciar atividade →'}
             </button>
           </section>
         )}
@@ -189,15 +219,21 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
 
             <button
               type="button"
-              onClick={() => setStep('modo')}
+              onClick={() => {
+                if (supports3dAr) {
+                  setStep('modo');
+                } else {
+                  onStartActivity({ faseId, subetapa, modoVisual: 'mesa-3d' });
+                }
+              }}
               className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
             >
-              Continuar →
+              {supports3dAr ? 'Continuar →' : 'Iniciar atividade →'}
             </button>
           </section>
         )}
 
-        {step === 'modo' && (
+        {step === 'modo' && supports3dAr && (
           <section className="card-tactile p-6 space-y-5">
             <div>
               <h1 className="text-2xl font-extrabold m-0">Escolha o conforto visual</h1>
@@ -209,22 +245,30 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
 
             <div className="space-y-3">
               {MODOS.map((modo) => {
+                const isArUnavailable = modo.id === 'webar' && !arSupported;
                 const isSelected = modoVisual === modo.id;
                 return (
                   <button
                     key={modo.id}
                     type="button"
+                    disabled={isArUnavailable}
                     aria-pressed={isSelected}
                     onClick={() => setModoVisual(modo.id)}
-                    className={`card-tactile w-full p-4 text-left cursor-pointer flex items-center justify-between gap-3 transition-colors ${
-                      isSelected
-                        ? 'bg-mint border-mint-active-b ring-2 ring-mint-active-b'
-                        : 'bg-card border-soft-border'
+                    className={`card-tactile w-full p-4 text-left flex items-center justify-between gap-3 transition-colors ${
+                      isArUnavailable
+                        ? 'bg-card/60 border-soft-border opacity-60 cursor-not-allowed'
+                        : isSelected
+                        ? 'bg-mint border-mint-active-b ring-2 ring-mint-active-b cursor-pointer'
+                        : 'bg-card border-soft-border cursor-pointer'
                     }`}
                   >
                     <div>
                       <div className="font-extrabold text-base">{modo.titulo}</div>
-                      <div className="text-sm text-ink-muted font-semibold">{modo.descricao}</div>
+                      <div className="text-sm text-ink-muted font-semibold">
+                        {isArUnavailable
+                          ? 'WebAR indisponível neste navegador/aparelho. Usando Modo Mesa 3D.'
+                          : modo.descricao}
+                      </div>
                     </div>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-extrabold shrink-0 border ${
@@ -233,7 +277,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                           : 'bg-cream text-ink-muted border-soft-border'
                       }`}
                     >
-                      {isSelected ? 'Selecionado ✓' : 'Selecionar'}
+                      {isArUnavailable ? 'Indisponível' : isSelected ? 'Selecionado ✓' : 'Selecionar'}
                     </span>
                   </button>
                 );
@@ -241,7 +285,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
             </div>
 
             {modoVisual === 'vr-box' && (
-              <label className="flex items-start gap-3 p-4 rounded-xl bg-yellow/40 border-2 border-yellow-b cursor-pointer">
+              <label className="flex items-start gap-3 p-4 rounded-xl bg-yellow border-2 border-yellow-b cursor-pointer">
                 <input
                   type="checkbox"
                   checked={vrAceito}
