@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { DEFAULT_PREFERENCIAS, type PreferenciaSensorialInput } from '@inclusivamente/shared';
 import { api } from '../lib/api';
+import { CartoonBackdrop } from '../components/cartoon/CartoonCanvas';
 
 const STORAGE_KEY = 'inclusivamente_sensory_prefs';
 const PENDING_SYNC_KEY = 'inclusivamente_sensory_pending_sync';
@@ -136,6 +137,7 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
         syncStatus
       }}
     >
+      {prefs.temaVisual === 'cartoon' && !prefs.highContrast && <CartoonBackdrop />}
       {children}
     </SensoryContext.Provider>
   );

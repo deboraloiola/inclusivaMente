@@ -44,23 +44,23 @@
 body.theme-cartoon {
   --bg-studio: #7EB5E4;
   --bg-cream: #FFFDF8;
-  --bg-card: #FAF4E6;
-  --border-soft: #2D2A26;
+  --bg-card: #F8EFE0;
+  --border-soft: #3E3730;
   --text-main: #2D2A26;
   --text-muted: #464039;
   --blue-hud: #2E6F9E;
-  --blue-hud-b: #1F4E70;
+  --blue-hud-b: #1D4B6D;
   --blue-hud-deck: #2E6F9E;
   --blue-hud-slot-top: #5A9FD1;
   --blue-hud-slot-bottom: #3B82B8;
   --blue-deep: #2E6F9E;
   --blue-light: #AED8F5;
   --blue-light-b: #2E6F9E;
-  --green-active: #7FD482;
-  --green-active-top: #9EE2A0;
-  --green-active-bottom: #58BA5C;
-  --green-active-b: #2F7D32;
-  --mint: #C6EBC7;
+  --green-active: #7AD46B;
+  --green-active-top: #9BE08E;
+  --green-active-bottom: #5BB84D;
+  --green-active-b: #2E7A26;
+  --mint: #DDF2D8;
   --mint-b: #45A847;
   --orange-gold: #F8B96B;
   --orange-gold-b: #C85E18;
@@ -70,51 +70,141 @@ body.theme-cartoon {
   --pink-b: #C74C5F;
   --yellow: #FCE896;
   --yellow-b: #C89B22;
-  --purple-onboard: #4E86BC;
-  --purple-onboard-deep: #2E6F9E;
+  --purple-onboard: #7EB5E4;
+  --purple-onboard-deep: #5D9AD0;
   --deck-navy: #2E6F9E;
   --deck-card-lilac: #DFC8F5;
-  --deck-card-mint: #C6EBC7;
+  --deck-card-mint: #DDF2D8;
   --deck-card-sky: #AED8F5;
   --deck-card-peach: #F8D0A8;
-  --font-ui: 'Patrick Hand', 'Gaegu', system-ui, sans-serif;
+  --font-ui: 'Patrick Hand', 'Gaegu', cursive, sans-serif;
+}
+
+.font-crayon {
+  font-family: 'Caveat Brush', 'Gaegu', cursive;
+}
+
+.font-hand {
+  font-family: 'Gaegu', 'Patrick Hand', cursive;
+}
+
+.crayon-title {
+  filter: url(#crayon-text);
+  letter-spacing: 0.015em;
+}
+
+.header-cloud-wrap {
+  position: relative;
+  padding: 2.2rem 2.4rem 2.4rem;
+}
+
+.cartoon-crayon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.1rem;
+  padding: 0.65rem 1.45rem;
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: 1.12rem;
+  transition: transform 180ms ease;
+}
+
+.cartoon-crayon-btn:hover {
+  transform: scale(1.03) rotate(-0.6deg);
+}
+
+.cartoon-crayon-btn:active {
+  transform: scale(0.98) translateY(2px);
+}
+
+.cartoon-crayon-btn:focus-visible {
+  outline: 3px dashed #2E6F9E;
+  outline-offset: 4px;
+}
+
+.cartoon-module-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 215px;
+  padding: 1.55rem 1.55rem 1.35rem;
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: left;
+  cursor: pointer;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cartoon-module-card:hover {
+  transform: rotate(0deg) translateY(-5px) scale(1.015);
+  z-index: 5;
+}
+
+.cartoon-module-card:active {
+  transform: rotate(0deg) translateY(-1px) scale(0.99);
+}
+
+.cartoon-module-card:focus-visible {
+  outline: 3px dashed #2E6F9E;
+  outline-offset: 5px;
+}
+
+@media (max-width: 640px) {
+  .header-cloud-wrap {
+    padding: 1.6rem 1.25rem 1.8rem;
+  }
+  .cartoon-module-card {
+    min-height: 200px;
+  }
 }
 
 body.theme-cartoon:not(.dyslexia-mode) h1,
 body.theme-cartoon:not(.dyslexia-mode) h2,
 body.theme-cartoon:not(.dyslexia-mode) h3 {
   font-family: 'Caveat Brush', 'Gaegu', cursive;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
 }
 
 body.theme-cartoon:not(.dyslexia-mode) .btn-pill {
   font-family: 'Gaegu', 'Patrick Hand', cursive;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
 }
 
-body.theme-cartoon .bg-studio {
-  background-image:
-    radial-gradient(circle at 14% 18%, rgba(255, 253, 248, 0.32) 0%, transparent 26%),
-    radial-gradient(circle at 86% 24%, rgba(255, 253, 248, 0.28) 0%, transparent 28%),
-    linear-gradient(180deg, #7EB5E4 0%, #98C6EC 72%, #A6D19A 72%, #90C084 100%);
+body.theme-cartoon:not(.high-contrast) .bg-studio {
+  background: transparent;
+  position: relative;
+  z-index: 10;
 }
 
-body.theme-cartoon .card-tactile {
+body.theme-cartoon:not(.high-contrast) .card-tactile {
+  background-color: rgba(255, 252, 244, 0.93);
   border-radius: 26px 20px 28px 22px / 20px 26px 22px 28px;
-  border-width: 2.5px;
+  border: 2.5px solid rgba(55, 49, 43, 0.72);
   border-bottom-width: 4px;
-  box-shadow: 4px 5px 0 rgba(45, 42, 38, 0.22);
+  box-shadow: 0 4px 0 rgba(55, 49, 43, 0.16);
 }
 
-body.theme-cartoon .btn-pill {
+body.theme-cartoon:not(.high-contrast) .btn-pill {
   border-radius: 20px 15px 22px 17px / 16px 21px 16px 20px;
   border-width: 2.5px;
   border-bottom-width: 4px;
-  box-shadow: 3px 4px 0 rgba(45, 42, 38, 0.22);
+  border-color: #3E3730;
+  box-shadow: 0 3px 0 rgba(55, 49, 43, 0.18);
 }
 
 body.theme-cartoon .btn-pill:hover {
-  transform: scale(1.02) rotate(-0.5deg);
+  transform: scale(1.03) rotate(-0.6deg);
 }
 
 body.theme-cartoon .btn-pill:active {
@@ -123,14 +213,14 @@ body.theme-cartoon .btn-pill:active {
 
 body.theme-cartoon .hud-deck {
   border-radius: 26px 22px 24px 20px / 20px 24px 22px 26px;
-  border: 3px solid #2D2A26;
-  box-shadow: 0 6px 0 rgba(45, 42, 38, 0.28);
+  border: 3px solid #1D4B6D;
+  box-shadow: 0 6px 0 rgba(29, 75, 109, 0.32);
 }
 
 body.theme-cartoon .hud-slot {
   border-radius: 18px 14px 20px 15px / 15px 19px 14px 18px;
-  border: 2.5px solid #2D2A26;
-  box-shadow: 3px 4px 0 rgba(45, 42, 38, 0.28);
+  border: 2.5px solid #1D4B6D;
+  box-shadow: 3px 4px 0 rgba(29, 75, 109, 0.3);
 }
 
 body.theme-cartoon :focus-visible {

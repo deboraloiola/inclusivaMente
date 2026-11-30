@@ -66,21 +66,40 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
 
   const isAnimationPaused = prefersReducedMotion || prefs.lowSensory;
 
+  const isCartoon = prefs.temaVisual === 'cartoon' && !prefs.highContrast;
+
   return (
     <main
-      className="min-h-screen w-full overflow-x-hidden flex flex-col justify-between px-6 py-8 text-[#FAF7F2]"
-      style={{
-        background: 'linear-gradient(180deg, var(--purple-onboard) 0%, var(--purple-onboard-deep) 100%)'
-      }}
+      className={`relative z-10 min-h-screen w-full overflow-x-hidden flex flex-col justify-between px-6 py-8 ${
+        isCartoon ? 'text-[#2D2A26]' : 'text-[#FAF7F2]'
+      }`}
+      style={
+        isCartoon
+          ? undefined
+          : {
+              background:
+                'linear-gradient(180deg, var(--purple-onboard) 0%, var(--purple-onboard-deep) 100%)'
+            }
+      }
     >
       <header className="w-full max-w-4xl mx-auto flex items-center justify-between gap-4">
-        <span className="px-3 py-1 rounded-full bg-[#FAF7F2]/20 text-sm font-bold">
+        <span
+          className={`px-3 py-1 rounded-full text-sm font-bold ${
+            isCartoon
+              ? 'bg-[#FFFDF8]/90 text-[#2D2A26] border-2 border-[#3E3730]'
+              : 'bg-[#FAF7F2]/20'
+          }`}
+        >
           Passo {current.step} de {STEPS.length}
         </span>
         <button
           type="button"
           onClick={onFinish}
-          className="btn-pill bg-[#FAF7F2]/15 text-[#FAF7F2] border-[#FAF7F2]/40"
+          className={`btn-pill ${
+            isCartoon
+              ? 'bg-[#F8EFE0] text-[#2D2A26] border-[#3E3730]'
+              : 'bg-[#FAF7F2]/15 text-[#FAF7F2] border-[#FAF7F2]/40'
+          }`}
         >
           Pular introdução
         </button>
@@ -94,10 +113,10 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
         }`}
       >
         <div className="text-left space-y-4">
-          <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight m-0">
+          <h1 className={`text-3xl sm:text-4xl font-extrabold leading-tight m-0 ${isCartoon ? 'crayon-title text-[#2B2723]' : ''}`}>
             {current.title}
           </h1>
-          <p className="text-lg sm:text-xl text-[#FAF7F2]/90 max-w-[54ch] m-0">
+          <p className={`text-lg sm:text-xl max-w-[54ch] m-0 ${isCartoon ? 'text-[#2D2A26]' : 'text-[#FAF7F2]/90'}`}>
             {current.description}
           </p>
         </div>
