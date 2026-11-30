@@ -1,29 +1,36 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSensory } from '../../context/SensoryContext';
+import { MascotSequence, type MascotAnimationName } from '../hud/MascotSequence';
 
-const STEPS = [
+const STEPS: Array<{
+  step: number;
+  title: string;
+  description: string;
+  animation: MascotAnimationName;
+}> = [
   {
     step: 1,
     title: 'Matemática no seu ritmo',
     description: 'Cada atividade mostra uma coisa por vez, sem pressa e sem cronômetros.',
-    illustration: '/illustrations/Happy.svg'
+    animation: 'happy'
   },
   {
     step: 2,
     title: 'Toque para selecionar e confirmar',
     description: 'Escolha a peça no painel de baixo e toque onde ela deve ficar.',
-    illustration: '/illustrations/Pointing.svg'
+    animation: 'pointing'
   },
   {
     step: 3,
     title: 'Aprender sem medo de errar',
     description: 'Se precisar tentar de novo, o aplicativo ajuda com dicas visuais calmas.',
-    illustration: '/illustrations/Counting.svg'
+    animation: 'counting'
   },
   {
     step: 4,
     title: 'Conforto para cada criança',
     description: 'Você pode ativar Low-Sensory, Alto Contraste ou fonte OpenDyslexic quando quiser.',
-    illustration: '/illustrations/Celebrate.svg'
+    animation: 'celebrating'
   }
 ];
 
@@ -32,9 +39,28 @@ interface OnboardingViewProps {
 }
 
 export function OnboardingView({ onFinish }: OnboardingViewProps) {
+  const { prefs } = useSensory();
   const [stepIndex, setStepIndex] = useState(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [userPausedOverride, setUserPausedOverride] = useState<boolean | null>(null);
   const current = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mediaQuery.matches);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange);
+    };
+  }, []);
+
+  const isAnimationPaused =
+    userPausedOverride !== null ? userPausedOverride : prefersReducedMotion || prefs.lowSensory;
 
   return (
     <main
@@ -65,12 +91,21 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             {current.description}
           </p>
         </div>
-        <img
-          src={current.illustration}
-          alt=""
-          aria-hidden="true"
-          className="w-40 h-40 sm:w-48 sm:h-48 object-contain mx-auto select-none"
-        />
+        <div className="flex flex-col items-center gap-3 mx-auto">
+          <MascotSequence
+            animation={current.animation}
+            paused={isAnimationPaused}
+            className="w-40 h-40 sm:w-48 sm:h-48"
+          />
+          <button
+            type="button"
+            onClick={() => setUserPausedOverride(!isAnimationPaused)}
+            aria-pressed={isAnimationPaused}
+            className="btn-pill bg-[#FAF7F2]/15 text-[#FAF7F2] border-[#FAF7F2]/40 text-sm"
+          >
+            {isAnimationPaused ? 'Reproduzir animação' : 'Pausar animação'}
+          </button>
+        </div>
       </section>
 
       <footer className="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">
