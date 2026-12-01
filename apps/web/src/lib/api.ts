@@ -83,7 +83,10 @@ export interface ConquistaAlunoDTO {
   desbloqueadaEm: string | null;
 }
 
-const API_BASE = (import.meta.env?.PUBLIC_API_URL ?? 'http://localhost:3001').replace(/\/$/, '');
+const API_BASE = (
+  import.meta.env?.PUBLIC_API_URL ??
+  (import.meta.env?.DEV ? 'http://localhost:3001' : '')
+).replace(/\/$/, '');
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {

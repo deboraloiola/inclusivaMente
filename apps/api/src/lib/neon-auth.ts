@@ -32,9 +32,13 @@ export function isNeonAuthEnabled(): boolean {
 }
 
 function getNeonAuthOrigin(baseUrl: string): string {
-  const configured = (process.env.CORS_ORIGIN ?? '').trim();
+  const configured = (process.env.CORS_ORIGIN ?? '').split(',')[0]?.trim() ?? '';
   if (configured.startsWith('http://') || configured.startsWith('https://')) {
     return configured.replace(/\/+$/, '');
+  }
+  const vercelUrl = (process.env.VERCEL_URL ?? '').trim();
+  if (vercelUrl) {
+    return vercelUrl.startsWith('http') ? vercelUrl : `https://${vercelUrl}`;
   }
   return new URL(baseUrl).origin;
 }

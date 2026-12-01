@@ -12,8 +12,12 @@ import { desempenhoRoutes } from './routes/desempenho.js';
 export function buildServer() {
   const app = Fastify({ logger: true });
 
+  const corsOrigin = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+    : true;
+
   app.register(cors, {
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:4321',
+    origin: corsOrigin,
     credentials: true
   });
   app.register(cookie);
