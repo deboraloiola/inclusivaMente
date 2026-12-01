@@ -1,14 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-
-export interface SlotScreenRect {
-  index: number;
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
 
 export interface CylinderSlot {
   index: number;
@@ -22,8 +14,7 @@ interface ProceduralCylinders3DProps {
   slots: CylinderSlot[];
   onSelectSlot: (index: number) => void;
   hasActiveSelection?: boolean;
-  highlightedSlotIdx?: number | null;
-  slotBoundsRef?: React.MutableRefObject<SlotScreenRect[]>;
+  interactive?: boolean;
   palette?: string[];
 }
 
@@ -113,13 +104,10 @@ export function ProceduralCylinders3D({
   slots,
   onSelectSlot,
   hasActiveSelection = false,
-  highlightedSlotIdx = null,
-  slotBoundsRef,
+  interactive = true,
   palette = DEFAULT_COLORS
 }: ProceduralCylinders3DProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const { camera, gl } = useThree();
-  const projVec = useRef(new THREE.Vector3());
   const spacing = 1.4;
   const startX = -((slots.length - 1) * spacing) / 2;
 
@@ -128,34 +116,6 @@ export function ProceduralCylinders3D({
       document.body.style.cursor = 'auto';
     };
   }, []);
-
-  useFrame(() => {
-    if (!slotBoundsRef) return;
-    const canvasRect = gl.domElement.getBoundingClientRect();
-    if (canvasRect.width === 0 || canvasRect.height === 0) return;
-    const rects: SlotScreenRect[] = slots.map((slot, idx) => {
-      const x = startX + idx * spacing;
-      projVec.current.set(x, 0.29, 0).project(camera);
-      const cx = canvasRect.left + ((projVec.current.x + 1) / 2) * canvasRect.width;
-      const bottomY = canvasRect.top + ((-projVec.current.y + 1) / 2) * canvasRect.height;
-
-      projVec.current.set(x, 2.35, 0).project(camera);
-      const topY = canvasRect.top + ((-projVec.current.y + 1) / 2) * canvasRect.height;
-
-      projVec.current.set(x + spacing * 0.45, 0.29, 0).project(camera);
-      const edgeX = canvasRect.left + ((projVec.current.x + 1) / 2) * canvasRect.width;
-      const halfW = Math.max(44, Math.abs(edgeX - cx));
-
-      return {
-        index: slot.index,
-        left: cx - halfW,
-        right: cx + halfW,
-        top: Math.min(topY, bottomY) - 24,
-        bottom: Math.max(topY, bottomY) + 44
-      };
-    });
-    slotBoundsRef.current = rects;
-  });
 
   return (
     <group position={[0, 0, 0]}>
@@ -167,7 +127,7 @@ export function ProceduralCylinders3D({
       {slots.map((slot, idx) => {
         const x = startX + idx * spacing;
         const height = slot.placedHeight;
-        const isHovered = hoveredIdx === idx || highlightedSlotIdx === idx;
+        const isHovered = interactive && hoveredIdx === idx;
         const ringColor = isHovered && hasActiveSelection
           ? '#4EC58E'
           : height
@@ -181,23 +141,28 @@ export function ProceduralCylinders3D({
             key={slot.index}
             position={[x, 0.29, 0]}
             onPointerOver={(e) => {
+              if (!interactive) return;
               e.stopPropagation();
               setHoveredIdx(idx);
               document.body.style.cursor = 'pointer';
             }}
             onPointerOut={() => {
+              if (!interactive) return;
               setHoveredIdx(null);
               document.body.style.cursor = 'auto';
             }}
             onClick={(e) => {
+              if (!interactive) return;
               e.stopPropagation();
               onSelectSlot(slot.index);
             }}
           >
-            <mesh position={[0, 1.0, 0]}>
-              <cylinderGeometry args={[0.58, 0.58, 2.1, 16]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            </mesh>
+            {interactive && (
+              <mesh position={[0, 1.0, 0]}>
+                <cylinderGeometry args={[0.58, 0.58, 2.1, 16]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            )}
 
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
               <ringGeometry args={[0.34, 0.5, 32]} />
@@ -215,7 +180,7 @@ export function ProceduralCylinders3D({
                 height={height}
                 color={slot.placedColor ?? palette[idx % palette.length]}
                 position={[0, height / 2, 0]}
-                animateFit
+                animateFit={interactive}
               />
             )}
           </group>

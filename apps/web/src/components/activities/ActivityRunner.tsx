@@ -24,8 +24,13 @@ interface ActivityRunnerProps {
   onExit: () => void;
 }
 
-function getPrompt(moduloId: string, faseId: string): string {
-  if (moduloId === 'seriacao') return 'Organize os cilindros do menor para o maior';
+function getPrompt(moduloId: string, faseId: string, subetapa?: string): string {
+  if (moduloId === 'seriacao') {
+    if (subetapa === 'Sim ou Não (2 cilindros)') {
+      return 'Os cilindros estão em ordem do menor para o maior?';
+    }
+    return 'Organize os cilindros do menor para o maior';
+  }
   if (moduloId === 'numeros-associacao') {
     return faseId === 'numeros-combinacoes'
       ? 'Combine cada peça na janela igual'
@@ -162,14 +167,16 @@ export function ActivityRunner({
     );
   }
 
-  const prompt = getPrompt(modulo.id, faseId);
+  const prompt = getPrompt(modulo.id, faseId, subetapa);
+  const seriacaoComCor = currentItem?.comCor ?? true;
 
   return (
     <ActivityShell prompt={prompt} round={round} hint={hint} onExit={onExit}>
       {modulo.id === 'seriacao' && (
         <Module0Seriacao
-          key={`${faseId}-${subetapa}-${round}`}
+          key={`${faseId}-${subetapa}-${seriacaoComCor}-${round}`}
           subetapa={subetapa}
+          comCor={seriacaoComCor}
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}

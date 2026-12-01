@@ -299,6 +299,14 @@ export function ModuleTutorConfigModal({
     commitPlan({ ...activePlan, fases: nextFases });
   }
 
+  function handleSelectComCor(faseId: string, comCor: boolean) {
+    if (!activePlan) return;
+    const nextFases = activePlan.fases.map((item) =>
+      item.faseId === faseId ? { ...item, comCor } : item
+    );
+    commitPlan({ ...activePlan, fases: nextFases });
+  }
+
   function handleChangeModoVisual(modoVisual: ModoSensorialVisual) {
     if (!activePlan) return;
     if (modoVisual === 'webar' && arSupported !== true) return;
@@ -501,6 +509,35 @@ export function ModuleTutorConfigModal({
                                         className="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-colors duration-150"
                                       >
                                         {subetapa}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+
+                              {item.ativa && item.faseId === 'seriacao-cilindros' && (
+                                <div className="mt-2.5 pt-2.5 border-t border-current/10 flex flex-wrap items-center gap-2">
+                                  <span
+                                    className="text-xs font-extrabold mr-1"
+                                    style={{ color: styles.mutedColor }}
+                                  >
+                                    Cores dos cilindros:
+                                  </span>
+                                  {[
+                                    { value: true, label: 'Com cor' },
+                                    { value: false, label: 'Sem cor' }
+                                  ].map((opt) => {
+                                    const isSelected = (item.comCor ?? true) === opt.value;
+                                    return (
+                                      <button
+                                        key={opt.label}
+                                        type="button"
+                                        aria-pressed={isSelected}
+                                        onClick={() => handleSelectComCor(item.faseId, opt.value)}
+                                        style={styles.getSubetapaPillStyle(isSelected)}
+                                        className="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-colors duration-150"
+                                      >
+                                        {opt.label}
                                       </button>
                                     );
                                   })}

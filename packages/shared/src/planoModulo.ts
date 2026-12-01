@@ -6,13 +6,15 @@ export const MODOS_VISUAIS_PLANO = ['mesa-3d', 'webar'] as const;
 export const fasePlanoItemSchema = z.object({
   faseId: z.string().min(1),
   ativa: z.boolean(),
-  subetapa: z.string()
+  subetapa: z.string(),
+  comCor: z.boolean().optional()
 });
 
 export interface FasePlanoItem {
   faseId: string;
   ativa: boolean;
   subetapa: string;
+  comCor?: boolean;
 }
 
 export const moduloPlanoConfigSchema = z.object({
