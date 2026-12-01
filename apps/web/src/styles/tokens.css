@@ -198,16 +198,21 @@ body.theme-cartoon:not(.high-contrast) .cartoon-decorated {
 }
 
 body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile {
-  background-color: #F6EFE2;
-  border: 2px solid rgba(62, 55, 48, 0.25);
-  border-bottom-width: 3px;
-  border-radius: 1rem;
-  box-shadow: none;
+  background-color: #FFF8E6;
+  border: 2px dashed rgba(62, 55, 48, 0.52);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 rgba(62, 55, 48, 0.14);
+}
+
+body.theme-cartoon:not(.dyslexia-mode) .card-tactile .card-tactile {
+  font-family: 'Gaegu', 'Patrick Hand', cursive;
+  font-size: 1.06rem;
 }
 
 body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile.bg-mint {
   background-color: #DDF2D8;
-  border-color: #45A847;
+  border: 2px dashed #2E7A26;
+  box-shadow: 3px 3px 0 rgba(46, 122, 38, 0.22);
 }
 
 .cartoon-auto-canvas {
