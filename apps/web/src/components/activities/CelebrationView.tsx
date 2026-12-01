@@ -14,12 +14,8 @@ export function CelebrationView({
   onRepeat,
   onBackToHub
 }: CelebrationViewProps) {
-  const { prefs, speak } = useSensory();
+  const { prefs } = useSensory();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    speak('Arrasou! Você completou os 3 exemplos.');
-  }, [speak]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;

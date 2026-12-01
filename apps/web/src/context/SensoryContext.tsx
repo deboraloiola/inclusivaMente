@@ -12,8 +12,6 @@ interface SensoryContextValue {
   alunoId: string | null;
   setAlunoId: (id: string | null) => void;
   updatePrefs: (patch: Partial<PreferenciaSensorialInput>) => void;
-  speak: (text: string, force?: boolean) => void;
-  stopSpeech: () => void;
   syncStatus: 'synced' | 'offline-pending' | 'local';
 }
 
@@ -26,6 +24,7 @@ function applyBodyClasses(prefs: PreferenciaSensorialInput) {
   document.body.classList.toggle('dyslexia-mode', prefs.openDyslexic);
   document.body.classList.toggle('theme-cartoon', prefs.temaVisual === 'cartoon');
   document.body.classList.toggle('theme-flat', prefs.temaVisual === 'flat');
+  document.body.classList.toggle('theme-gradient-glow', prefs.temaVisual === 'gradient-glow');
 }
 
 export function normalizeSensoryPatch(
@@ -105,27 +104,6 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
     [alunoId, persistRemote]
   );
 
-  const stopSpeech = useCallback(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-  }, []);
-
-  const speak = useCallback(
-    (text: string, force = false) => {
-      if (!force && !prefs.ttsAtivo) return;
-      if (prefs.volVoz === 0) return;
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'pt-BR';
-      utterance.volume = Math.max(0, Math.min(1, prefs.volVoz / 100));
-      utterance.rate = 0.92;
-      window.speechSynthesis.speak(utterance);
-    },
-    [prefs.ttsAtivo, prefs.volVoz]
-  );
-
   return (
     <SensoryContext.Provider
       value={{
@@ -133,8 +111,6 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
         alunoId,
         setAlunoId,
         updatePrefs,
-        speak,
-        stopSpeech,
         syncStatus
       }}
     >

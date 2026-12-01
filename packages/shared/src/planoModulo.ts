@@ -1,0 +1,28 @@
+import { z } from 'zod';
+import type { ModoSensorialVisual } from './modulos.js';
+
+export const MODOS_VISUAIS_PLANO = ['mesa-3d', 'webar'] as const;
+
+export const fasePlanoItemSchema = z.object({
+  faseId: z.string().min(1),
+  ativa: z.boolean(),
+  subetapa: z.string()
+});
+
+export interface FasePlanoItem {
+  faseId: string;
+  ativa: boolean;
+  subetapa: string;
+}
+
+export const moduloPlanoConfigSchema = z.object({
+  moduloId: z.string().min(1),
+  modoVisual: z.enum(MODOS_VISUAIS_PLANO),
+  fases: z.array(fasePlanoItemSchema).min(1)
+});
+
+export interface ModuloPlanoConfig {
+  moduloId: string;
+  modoVisual: ModoSensorialVisual;
+  fases: FasePlanoItem[];
+}

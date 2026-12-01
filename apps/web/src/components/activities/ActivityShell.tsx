@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { useSensory } from '../../context/SensoryContext';
-import { BackIcon, EyeIcon, VolumeIcon } from '../hud/AppIcons';
+import { BackIcon, EyeIcon } from '../hud/AppIcons';
 
 interface ActivityShellProps {
   prompt: string;
@@ -17,7 +16,6 @@ export function ActivityShell({
   onExit,
   children
 }: ActivityShellProps) {
-  const { speak } = useSensory();
   const [showPrompt, setShowPrompt] = useState(false);
 
   return (
@@ -47,14 +45,6 @@ export function ActivityShell({
         {showPrompt && (
           <div className="card-tactile bg-cream px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
             <h1 className="text-base sm:text-lg font-extrabold m-0 max-w-[54ch]">{prompt}</h1>
-            <button
-              type="button"
-              onClick={() => speak(prompt, true)}
-              className="btn-pill bg-card text-ink border-soft-border !min-h-[2.25rem] !py-0.5 !px-3 text-xs sm:text-sm"
-            >
-              <VolumeIcon />
-              <span>Ouvir enunciado</span>
-            </button>
           </div>
         )}
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const TEMAS_VISUAIS = ['padrao', 'cartoon', 'flat'] as const;
+export const TEMAS_VISUAIS = ['padrao', 'cartoon', 'flat', 'gradient-glow'] as const;
 export type TemaVisual = (typeof TEMAS_VISUAIS)[number];
 
 export const preferenciaSensorialSchema = z
