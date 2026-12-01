@@ -44,13 +44,16 @@ describe('saposLevels progression', () => {
     assert.equal(n4.slots[3].expectedCount, 1);
   });
 
-  it('mantem contagem total de animais nas faixas igual a soma dos slots', () => {
+  it('mantem contagem total de animais nas faixas igual a soma dos slots e maximo de 3 por linha', () => {
     for (let lvl = 1; lvl <= 4; lvl += 1) {
       for (let round = 0; round < 2; round += 1) {
         const ex = buildSaposExercise(`sapos-nivel-${lvl}`, round, 1);
         const totalInRows = ex.animalRows.reduce((sum, row) => sum + row.length, 0);
         const totalExpected = ex.slots.reduce((sum, slot) => sum + slot.expectedCount, 0);
         assert.equal(totalInRows, totalExpected);
+        for (const row of ex.animalRows) {
+          assert.ok(row.length >= 1 && row.length <= 3);
+        }
       }
     }
   });

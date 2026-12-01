@@ -205,16 +205,16 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
 function splitIntoRows(animals: AnimalKind[]): AnimalKind[][] {
   const total = animals.length;
   if (total <= 3) return [animals];
-  if (total <= 8) {
-    const firstRow = Math.ceil(total / 2);
-    return [animals.slice(0, firstRow), animals.slice(firstRow)];
+  if (total === 4) return [animals.slice(0, 2), animals.slice(2)];
+  if (total === 7) return [animals.slice(0, 3), animals.slice(3, 5), animals.slice(5)];
+  if (total === 10) {
+    return [animals.slice(0, 3), animals.slice(3, 6), animals.slice(6, 8), animals.slice(8)];
   }
-  const perRow = Math.ceil(total / 3);
-  return [
-    animals.slice(0, perRow),
-    animals.slice(perRow, perRow * 2),
-    animals.slice(perRow * 2)
-  ].filter((row) => row.length > 0);
+  const rows: AnimalKind[][] = [];
+  for (let i = 0; i < total; i += 3) {
+    rows.push(animals.slice(i, i + 3));
+  }
+  return rows;
 }
 
 export function isSaposPhase(faseId: string): boolean {
