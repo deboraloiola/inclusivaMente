@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { isSaposPhase } from '../../lib/saposLevels';
-import { BottomHud, getDecimalHudSlots, type HudSlotItem } from '../hud/BottomHud';
+import { BottomHud, getDecimalHudSlots } from '../hud/BottomHud';
+import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import {
   CentenaMesh,
@@ -36,9 +37,30 @@ function DogSvg() {
   );
 }
 
-function Dog3D({ position }: { position: [number, number, number] }) {
+interface DogDragState {
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  active: boolean;
+}
+
+function Dog3D({
+  position,
+  onClick
+}: {
+  position: [number, number, number];
+  onClick?: () => void;
+}) {
   return (
-    <group position={position}>
+    <group
+      position={position}
+      onClick={(e) => {
+        if (!onClick) return;
+        e.stopPropagation();
+        onClick();
+      }}
+    >
       <mesh position={[0, 0.28, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.38, 0.26, 0.56]} />
         <meshStandardMaterial color="#E69B42" roughness={0.6} />
@@ -105,6 +127,75 @@ export function Module3Associacao({
   );
   const [placedCount, setPlacedCount] = useState(0);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
+  const [dogDrag, setDogDrag] = useState<DogDragState | null>(null);
+  const [stageHovered, setStageHovered] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const suppressClickRef = useRef(false);
+
+  const targetDogs = [2, 4, 3][round % 3];
+  const isDogSolved = faseId === 'cachorros-casinha' && placedCount === targetDogs;
+
+  useEffect(() => {
+    setPlacedCount(0);
+    setDogDrag(null);
+    setStageHovered(false);
+    setActiveId(faseId === 'dourado-exploracao' ? 'unidade' : null);
+  }, [faseId, round]);
+
+  useEffect(() => {
+    if (!dogDrag || faseId !== 'cachorros-casinha') return;
+
+    function isOverStage(clientX: number, clientY: number): boolean {
+      const rect = stageRef.current?.getBoundingClientRect();
+      if (!rect) return clientY < window.innerHeight - 140;
+      return (
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom - 120
+      );
+    }
+
+    function handlePointerMove(e: PointerEvent) {
+      setDogDrag((prev) => {
+        if (!prev) return null;
+        const moved = Math.hypot(e.clientX - prev.startX, e.clientY - prev.startY) > 8;
+        const active = prev.active || moved;
+        if (active) {
+          setStageHovered(isOverStage(e.clientX, e.clientY));
+        }
+        return { ...prev, x: e.clientX, y: e.clientY, active };
+      });
+    }
+
+    function handlePointerUp(e: PointerEvent) {
+      const current = dogDrag;
+      setDogDrag(null);
+      setStageHovered(false);
+      if (!current || !current.active) return;
+
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 60);
+
+      if (!isDogSolved && isOverStage(e.clientX, e.clientY)) {
+        setPlacedCount((v) => Math.min(targetDogs, v + 1));
+        setActiveId(null);
+        onHint('');
+      }
+    }
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [dogDrag, faseId, isDogSolved, targetDogs, onHint]);
 
   if (isSaposPhase(faseId)) {
     return (
@@ -177,24 +268,26 @@ export function Module3Associacao({
   }
 
   if (faseId === 'cachorros-casinha') {
-    const targetDogs = [2, 4, 3][round % 3];
     const isSolved = placedCount === targetDogs;
-    const hudSlots: HudSlotItem[] = [
-      { id: 'dog', label: 'Cachorro', visual: <DogSvg /> }
-    ];
 
     function handleAddDog() {
       if (isSolved) return;
       if (activeId !== 'dog') {
-        onHint('Passo 1: toque no cachorro no HUD de baixo.');
+        onHint('Arraste o cachorro até a casinha ou toque no cartão e depois na casinha.');
         return;
       }
-      setPlacedCount((v) => v + 1);
+      setPlacedCount((v) => Math.min(targetDogs, v + 1));
+      onHint('');
+    }
+
+    function handleRemoveDog() {
+      if (isSolved || placedCount <= 0) return;
+      setPlacedCount((v) => Math.max(0, v - 1));
       onHint('');
     }
 
     const dogActionBar = (
-      <div className="card-tactile bg-cream px-4 py-3 flex flex-wrap items-center justify-center gap-3 shadow-lg pointer-events-auto">
+      <div className="card-tactile bg-cream px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 shadow-lg pointer-events-auto">
         <span className="font-extrabold text-base sm:text-lg text-ink">
           Na casinha: {placedCount} de {targetDogs}
         </span>
@@ -209,10 +302,7 @@ export function Module3Associacao({
         {placedCount > 0 && !isSolved && (
           <button
             type="button"
-            onClick={() => {
-              setPlacedCount((v) => Math.max(0, v - 1));
-              onHint('');
-            }}
+            onClick={handleRemoveDog}
             className="btn-pill bg-card text-ink border-soft-border"
           >
             Tirar 1 cachorro
@@ -221,22 +311,71 @@ export function Module3Associacao({
       </div>
     );
 
-    const dogHud = (
-      <BottomHud
-        slots={hudSlots}
-        activeSlotId={activeId}
-        floating={modoVisual !== 'webar'}
-        celebrating={isSolved}
-        onContinue={onRoundComplete}
-        onSelectSlot={(id) => {
-          setActiveId((prev) => (prev === id ? null : id));
-          onHint('');
-        }}
-      />
+    const isSelected = activeId === 'dog';
+    const isDraggingDog = Boolean(dogDrag?.active);
+
+    const dogDock = (
+      <div
+        className={
+          modoVisual === 'webar'
+            ? 'relative w-full pointer-events-auto overflow-visible'
+            : 'fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-auto overflow-visible'
+        }
+      >
+        <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
+        <nav
+          aria-label="Cachorro disponível para colocar na casinha"
+          onClick={(e) => e.stopPropagation()}
+          className="relative z-10 rounded-[1.25rem] px-4 pb-3 pt-2 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
+          style={{ backgroundColor: 'var(--deck-navy)' }}
+        >
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              disabled={isSolved}
+              aria-pressed={isSelected}
+              aria-label="Arrastar ou selecionar cachorro"
+              onPointerDown={(e) => {
+                if (isSolved || e.button !== 0) return;
+                setDogDrag({
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  x: e.clientX,
+                  y: e.clientY,
+                  active: false
+                });
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (suppressClickRef.current || isSolved) return;
+                setActiveId((prev) => (prev === 'dog' ? null : 'dog'));
+                onHint('');
+              }}
+              className={`w-[5.75rem] h-[5.75rem] sm:w-[6.75rem] sm:h-[6.75rem] shrink-0 rounded-[1.25rem] p-2 transition-transform touch-none select-none cursor-grab active:cursor-grabbing ${
+                isSelected
+                  ? '-translate-y-2 ring-4 ring-[#80CFF3] shadow-xl'
+                  : 'hover:-translate-y-1 shadow-md'
+              } ${isDraggingDog ? 'opacity-35 scale-95' : ''}`}
+              style={{ backgroundColor: 'var(--deck-card-lilac)' }}
+            >
+              <span className="w-full h-full rounded-[0.875rem] bg-[#FFFDF9] flex items-center justify-center">
+                <DogSvg />
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
     );
 
     return (
-      <div className="flex flex-col justify-between gap-4 flex-1">
+      <div ref={stageRef} className="relative flex flex-col justify-between gap-4 flex-1">
+        {stageHovered && !isSolved && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-4 top-20 bottom-36 z-10 rounded-3xl border-4 border-dashed border-[#53B0DC] bg-[#80CFF3]/10 transition-opacity"
+          />
+        )}
+
         <SensoryStage3D
           modoVisual={modoVisual}
           onExitAr={onExitAr}
@@ -244,7 +383,7 @@ export function Module3Associacao({
           arOverlay={
             <div className="space-y-3">
               {dogActionBar}
-              {dogHud}
+              {dogDock}
             </div>
           }
         >
@@ -269,16 +408,39 @@ export function Module3Associacao({
           </group>
           {Array.from({ length: placedCount }).map((_, idx) => {
             const xOffset = (idx - (placedCount - 1) / 2) * 0.85;
-            return <Dog3D key={idx} position={[xOffset, 0.05, 1.15]} />;
+            return (
+              <Dog3D
+                key={idx}
+                position={[xOffset, 0.05, 1.15]}
+                onClick={handleRemoveDog}
+              />
+            );
           })}
         </SensoryStage3D>
+
+        {dogDrag?.active && (
+          <div
+            aria-hidden="true"
+            className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-1/2"
+            style={{ left: dogDrag.x, top: dogDrag.y }}
+          >
+            <div
+              className="w-[5.75rem] h-[5.75rem] sm:w-[6.75rem] sm:h-[6.75rem] rounded-[1.25rem] p-2 shadow-2xl scale-105"
+              style={{ backgroundColor: 'var(--deck-card-lilac)' }}
+            >
+              <div className="w-full h-full rounded-[0.875rem] bg-[#FFFDF9] flex items-center justify-center">
+                <DogSvg />
+              </div>
+            </div>
+          </div>
+        )}
 
         {arPlaced && modoVisual !== 'webar' && (
           <>
             <div className="fixed bottom-32 sm:bottom-36 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
               {dogActionBar}
             </div>
-            {dogHud}
+            {dogDock}
           </>
         )}
       </div>
