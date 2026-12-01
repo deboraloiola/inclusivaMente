@@ -624,6 +624,22 @@ body {
   transform: translateY(2px);
 }
 
+.btn-cta-action {
+  font-size: 1.15rem;
+}
+
+.badge-choice-state {
+  font-size: 0.96rem;
+}
+
+body.theme-cartoon .btn-cta-action {
+  font-size: 1.42rem !important;
+}
+
+body.theme-cartoon .badge-choice-state {
+  font-size: 1.18rem !important;
+}
+
 .card-tactile {
   background-color: var(--bg-cream);
   border: 2px solid var(--border-soft);

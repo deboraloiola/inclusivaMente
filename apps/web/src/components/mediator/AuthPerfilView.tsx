@@ -303,7 +303,7 @@ export function AuthPerfilView({
                           <div className="text-sm text-ink-muted font-semibold">{item.faixaEtaria} anos</div>
                         </div>
                       </div>
-                      <span className="font-extrabold text-sm">
+                      <span className="badge-choice-state font-extrabold">
                         {isCurrent ? 'Selecionada ✓' : 'Escolher →'}
                       </span>
                     </button>
@@ -357,7 +357,7 @@ export function AuthPerfilView({
                 setStatusError('');
                 setStep('create-age');
               }}
-              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b"
             >
               Continuar →
             </button>
@@ -393,7 +393,7 @@ export function AuthPerfilView({
             <button
               type="button"
               onClick={() => setStep('create-avatar')}
-              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b"
             >
               Continuar →
             </button>
@@ -430,7 +430,7 @@ export function AuthPerfilView({
             <button
               type="button"
               onClick={() => setStep('create-lgpd')}
-              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b"
             >
               Continuar →
             </button>

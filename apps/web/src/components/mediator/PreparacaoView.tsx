@@ -145,7 +145,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                       <div className="text-sm text-ink-muted font-semibold">{fase.descricao}</div>
                     </div>
                     <span
-                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold shrink-0 border ${
+                      className={`badge-choice-state inline-flex items-center gap-1 px-3.5 py-1 rounded-full font-extrabold shrink-0 border ${
                         isSelected
                           ? 'bg-mint-active text-ink border-mint-active-b'
                           : 'bg-cream text-ink-muted border-soft-border'
@@ -153,7 +153,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                     >
                       {isSelected ? (
                         <>
-                          <CheckIcon className="w-3.5 h-3.5 shrink-0" />
+                          <CheckIcon className="w-4 h-4 shrink-0" />
                           <span>Selecionada</span>
                         </>
                       ) : (
@@ -176,7 +176,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                   onStartActivity({ faseId, subetapa: '', modoVisual: 'mesa-3d' });
                 }
               }}
-              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b"
             >
               {hasSubetapas || supports3dAr ? 'Continuar →' : 'Iniciar atividade →'}
             </button>
@@ -209,7 +209,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                   >
                     <span className="font-extrabold text-base">{item}</span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                      className={`badge-choice-state px-3 py-1 rounded-full font-extrabold border ${
                         isSelected
                           ? 'bg-mint-active text-ink border-mint-active-b'
                           : 'bg-cream text-ink-muted border-soft-border'
@@ -231,7 +231,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                   onStartActivity({ faseId, subetapa, modoVisual: 'mesa-3d' });
                 }
               }}
-              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b"
             >
               {supports3dAr ? 'Continuar →' : 'Iniciar atividade →'}
             </button>
@@ -276,7 +276,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
                       </div>
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-extrabold shrink-0 border ${
+                      className={`badge-choice-state px-3.5 py-1 rounded-full font-extrabold shrink-0 border ${
                         isSelected
                           ? 'bg-mint-active text-ink border-mint-active-b'
                           : 'bg-cream text-ink-muted border-soft-border'
@@ -312,7 +312,7 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
               type="button"
               disabled={modoVisual === 'vr-box' && !vrAceito}
               onClick={() => onStartActivity({ faseId, subetapa, modoVisual })}
-              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span>Iniciar atividade</span>
               <ForwardIcon />

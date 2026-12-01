@@ -65,7 +65,7 @@ function SettingsContent() {
                   Letras arredondadas com base reforçada para facilitar a leitura.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 font-extrabold text-sm">
+              <span className="badge-choice-state inline-flex items-center gap-1.5 font-extrabold">
                 {prefs.openDyslexic ? (
                   <>
                     <CheckIcon />
@@ -91,7 +91,7 @@ function SettingsContent() {
                   Cores mais suaves e transições reduzidas. Desativa o Alto Contraste.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 font-extrabold text-sm">
+              <span className="badge-choice-state inline-flex items-center gap-1.5 font-extrabold">
                 {prefs.lowSensory ? (
                   <>
                     <CheckIcon />
@@ -117,7 +117,7 @@ function SettingsContent() {
                   Fundo escuro confortável com letras claras. Desativa o Low-Sensory.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 font-extrabold text-sm">
+              <span className="badge-choice-state inline-flex items-center gap-1.5 font-extrabold">
                 {prefs.highContrast ? (
                   <>
                     <CheckIcon />

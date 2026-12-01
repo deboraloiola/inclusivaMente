@@ -64,7 +64,7 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
         </div>
 
         <span
-          className="inline-flex items-center gap-1.5 font-extrabold text-sm"
+          className="badge-choice-state inline-flex items-center gap-1.5 font-extrabold"
           style={{ color: isPadrao ? '#1D6B49' : '#2D3138' }}
         >
           {isPadrao ? (
@@ -125,9 +125,10 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
         </div>
 
         <span
-          className="relative z-10 inline-flex items-center gap-1.5 font-bold text-[1.05rem]"
+          className="badge-choice-state relative z-10 inline-flex items-center gap-1.5 font-bold"
           style={{
             fontFamily: "'Gaegu', 'Patrick Hand', cursive",
+            fontSize: '1.22rem',
             color: isCartoon ? '#2E7A26' : '#2E6F9E'
           }}
         >
@@ -193,7 +194,7 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
           </div>
 
           <span
-            className="inline-flex items-center gap-1.5 font-bold text-sm"
+            className="badge-choice-state inline-flex items-center gap-1.5 font-bold"
             style={{ color: isFlat ? '#26593D' : '#1E78D8' }}
           >
             {isFlat ? (

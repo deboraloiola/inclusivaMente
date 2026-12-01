@@ -48,7 +48,7 @@ export function CelebrationBunnyPeek({ visible, onContinue }: CelebrationBunnyPe
             e.stopPropagation();
             onContinue();
           }}
-          className={`btn-pill bg-mint-active text-ink border-mint-active-b text-base sm:text-lg whitespace-nowrap -ml-4 sm:-ml-6 mb-8 sm:mb-10 transition-transform duration-300 ease-out ${
+          className={`btn-pill btn-cta-action bg-mint-active text-ink border-mint-active-b whitespace-nowrap -ml-4 sm:-ml-6 mb-8 sm:mb-10 transition-transform duration-300 ease-out ${
             visible
               ? 'pointer-events-auto scale-100 delay-[420ms]'
               : 'pointer-events-none scale-0 delay-0'
