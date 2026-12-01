@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import type {
-  EducadorPublico,
-  FasePlanoItem,
-  ModoSensorialVisual,
-  ModuloCatalogo,
-  ModuloPlanoConfig,
-  PerfilAlunoDTO
+import {
+  MODULOS_CATALOGO,
+  type EducadorPublico,
+  type FasePlanoItem,
+  type ModoSensorialVisual,
+  type ModuloCatalogo,
+  type ModuloPlanoConfig,
+  type PerfilAlunoDTO
 } from '@inclusivamente/shared';
 import { SensoryProvider, useSensory } from '../../context/SensoryContext';
 import { OnboardingView } from './OnboardingView';
@@ -16,7 +17,12 @@ import { ProfileSwitcherModal } from '../modals/ProfileSwitcherModal';
 import { SensorySettingsModal } from '../modals/SensorySettingsModal';
 import { ThemeModal } from '../modals/ThemeModal';
 import { ModuleTutorConfigModal } from '../modals/ModuleTutorConfigModal';
-import { getActiveFasesSequence, loadModuloPlan } from '../../lib/modulePlan';
+import {
+  getActiveFasesSequence,
+  loadModuloPlan,
+  syncModuloPlansFromRemote
+} from '../../lib/modulePlan';
+import { flushPendingProgressSync } from '../../lib/progressSync';
 import { api } from '../../lib/api';
 import {
   getLocalAlunos,
@@ -79,6 +85,20 @@ function MediatorContent() {
 
     void hydrateRemote();
   }, [setAlunoId]);
+
+  useEffect(() => {
+    if (!aluno || aluno.id === 'local-preview') return;
+    let cancelled = false;
+    void syncModuloPlansFromRemote(aluno.id, MODULOS_CATALOGO).then(() => {
+      if (!cancelled) {
+        setPlanVersion((v) => v + 1);
+      }
+    });
+    void flushPendingProgressSync();
+    return () => {
+      cancelled = true;
+    };
+  }, [aluno?.id]);
 
   function handleSelectAluno(perfil: PerfilAlunoDTO) {
     setAluno(perfil);

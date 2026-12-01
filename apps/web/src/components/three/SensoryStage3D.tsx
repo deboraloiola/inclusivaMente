@@ -16,6 +16,7 @@ import { useSensory } from '../../context/SensoryContext';
 interface SensoryStage3DProps {
   modoVisual: ModoSensorialVisual;
   onExitAr?: () => void;
+  onArFallback?: (modo: 'mesa-3d' | 'webar', fallback: boolean) => void;
   onPlacedChange?: (placed: boolean) => void;
   canPlaceInAr?: boolean;
   arOverlay?: React.ReactNode;
@@ -166,6 +167,7 @@ function XrWorld({
 export function SensoryStage3D({
   modoVisual,
   onExitAr,
+  onArFallback,
   onPlacedChange,
   canPlaceInAr = true,
   arOverlay,
@@ -189,6 +191,28 @@ export function SensoryStage3D({
   const [inXrSession, setInXrSession] = useState(false);
   const [surfaceDetected, setSurfaceDetected] = useState(false);
   const [anchorMatrix, setAnchorMatrix] = useState<THREE.Matrix4 | null>(null);
+  const [fallbackToast, setFallbackToast] = useState<string | null>(null);
+
+  function notifyArFallback(modo: 'mesa-3d' | 'webar', fallback: boolean, showToast: boolean) {
+    onArFallback?.(modo, fallback);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent<{ modo: 'mesa-3d' | 'webar'; fallback: boolean }>(
+          'inclusivamente:ar-fallback',
+          { detail: { modo, fallback } }
+        )
+      );
+    }
+    if (showToast) {
+      setFallbackToast('Acesso à câmera não autorizado. Continuando no modo 3D interativo.');
+    }
+  }
+
+  useEffect(() => {
+    if (!fallbackToast) return;
+    const timer = window.setTimeout(() => setFallbackToast(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [fallbackToast]);
 
   useEffect(() => {
     const unsubscribe = xrStore.subscribe((state) => {
@@ -227,6 +251,7 @@ export function SensoryStage3D({
         if (!cancelled) {
           setXrSupported(false);
           onPlacedChange?.(true);
+          notifyArFallback('mesa-3d', true, true);
         }
         return;
       }
@@ -236,12 +261,14 @@ export function SensoryStage3D({
           setXrSupported(supported);
           if (!supported) {
             onPlacedChange?.(true);
+            notifyArFallback('mesa-3d', true, true);
           }
         }
       } catch {
         if (!cancelled) {
           setXrSupported(false);
           onPlacedChange?.(true);
+          notifyArFallback('mesa-3d', true, true);
         }
       }
     }
@@ -254,6 +281,7 @@ export function SensoryStage3D({
 
   async function handleEnterAr() {
     if (!xrSupported) {
+      notifyArFallback('mesa-3d', true, true);
       onExitAr?.();
       return;
     }
@@ -261,7 +289,9 @@ export function SensoryStage3D({
       setAnchorMatrix(null);
       setSurfaceDetected(false);
       await xrStore.enterAR();
+      notifyArFallback('webar', false, false);
     } catch {
+      notifyArFallback('mesa-3d', true, true);
       onExitAr?.();
     }
   }
@@ -313,6 +343,16 @@ export function SensoryStage3D({
       className="fixed inset-0 z-0 w-screen h-screen overflow-hidden"
       style={{ backgroundColor: inXrSession ? 'transparent' : stageBg }}
     >
+      {fallbackToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-40 max-w-md w-[92vw] px-4 py-3 rounded-2xl bg-cream text-ink border-2 border-soft-border shadow-lg text-sm font-bold text-center pointer-events-auto"
+        >
+          {fallbackToast}
+        </div>
+      )}
+
       {modoVisual === 'webar' && xrSupported && !inXrSession && (
         <div className="fixed inset-0 z-30 flex items-center justify-center p-4 pointer-events-auto">
           <div className="card-tactile bg-cream p-6 max-w-sm w-full text-center space-y-4 shadow-xl">

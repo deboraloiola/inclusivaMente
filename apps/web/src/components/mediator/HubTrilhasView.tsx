@@ -2,6 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MODULOS_CATALOGO, type ModuloCatalogo, type PerfilAlunoDTO } from '@inclusivamente/shared';
 import { useSensory } from '../../context/SensoryContext';
 import { getActiveFasesSequence, loadModuloPlan } from '../../lib/modulePlan';
+import {
+  hasPendingProgressSync,
+  loadRemoteProgressCache,
+  readLocalProgressCache,
+  type CachedFaseProgress
+} from '../../lib/progressSync';
 import { AvatarBadge } from '../hud/AvatarBadge';
 import { ForwardIcon, SettingsIcon, ShieldIcon, UserSwitchIcon } from '../hud/AppIcons';
 import {
@@ -96,17 +102,136 @@ export function HubTrilhasView({
 }: HubTrilhasViewProps) {
   const { prefs } = useSensory();
   const [holdProgress, setHoldProgress] = useState(0);
+  const [progressMap, setProgressMap] = useState<Record<string, CachedFaseProgress>>(() =>
+    readLocalProgressCache(aluno.id)
+  );
+  const [isOffline, setIsOffline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
+  const [hasPendingSync, setHasPendingSync] = useState<boolean>(() => hasPendingProgressSync());
   const timerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    setProgressMap(readLocalProgressCache(aluno.id));
+    let cancelled = false;
+    void loadRemoteProgressCache(aluno.id).then((merged) => {
+      if (!cancelled) {
+        setProgressMap(merged);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [aluno.id, planVersion]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleOnline = () => {
+      setIsOffline(false);
+      setHasPendingSync(hasPendingProgressSync());
+    };
+    const handleOffline = () => {
+      setIsOffline(true);
+    };
+    const handleSyncStatus = () => {
+      setHasPendingSync(hasPendingProgressSync());
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('inclusivamente:sync-status', handleSyncStatus);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('inclusivamente:sync-status', handleSyncStatus);
+    };
+  }, []);
+
   const faseCountsByModulo = useMemo(() => {
-    const counts = new Map<string, { active: number; total: number }>();
+    const counts = new Map<
+      string,
+      { active: number; total: number; completed: number; pct: number; isComplete: boolean }
+    >();
     for (const modulo of MODULOS_CATALOGO) {
       const plan = loadModuloPlan(aluno.id, modulo);
-      const active = getActiveFasesSequence(plan).length;
-      counts.set(modulo.id, { active, total: modulo.fases.length });
+      const activeFases = getActiveFasesSequence(plan);
+      const active = activeFases.length;
+      const completed = activeFases.filter(
+        (fase) => progressMap[`${modulo.id}:${fase.faseId}`]?.concluido
+      ).length;
+      const pct = active > 0 ? Math.round((completed / active) * 100) : 0;
+      counts.set(modulo.id, {
+        active,
+        total: modulo.fases.length,
+        completed,
+        pct,
+        isComplete: active > 0 && completed >= active
+      });
     }
     return counts;
-  }, [aluno.id, planVersion]);
+  }, [aluno.id, planVersion, progressMap]);
+
+  const showOfflineBanner = isOffline || hasPendingSync;
+
+  function renderOfflineBanner(tone: 'dark' | 'light') {
+    if (!showOfflineBanner) return null;
+    const style =
+      tone === 'dark'
+        ? {
+            backgroundColor: 'rgba(250, 247, 242, 0.14)',
+            border: '1.5px solid rgba(255, 232, 56, 0.45)',
+            color: '#FAF7F2'
+          }
+        : {
+            backgroundColor: '#FBF3DF',
+            border: '1.5px solid #E2C887',
+            color: '#3D2B1F'
+          };
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        style={style}
+        className="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold"
+      >
+        Modo offline ativo. Suas alterações serão sincronizadas assim que a conexão retornar.
+      </div>
+    );
+  }
+
+  function renderProgressBadge(
+    completed: number,
+    active: number,
+    isComplete: boolean,
+    pct: number,
+    trackColor: string,
+    fillColor: string,
+    textColor: string,
+    badgeBg: string
+  ) {
+    if (completed === 0) return null;
+    return (
+      <div className="space-y-1.5 w-full max-w-[11rem]">
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.72rem] font-extrabold"
+            style={{ backgroundColor: badgeBg, color: textColor }}
+          >
+            {isComplete ? 'Concluído' : `${completed}/${active} fases`}
+          </span>
+        </div>
+        <div
+          className="h-1.5 w-full rounded-full overflow-hidden"
+          style={{ backgroundColor: trackColor }}
+          aria-hidden="true"
+        >
+          <div
+            className="h-full rounded-full transition-all duration-300"
+            style={{ width: `${pct}%`, backgroundColor: fillColor }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   function stopHold() {
     if (timerRef.current !== null) {
@@ -297,6 +422,8 @@ export function HubTrilhasView({
           </div>
         </header>
 
+        {renderOfflineBanner('dark')}
+
         <section className="space-y-4" aria-label="Módulos da Trilha">
           <div className="flex items-center justify-between">
             <h2 className="font-display font-bold text-[1.2rem] text-[#CFC2E8] m-0">
@@ -312,7 +439,10 @@ export function HubTrilhasView({
               const glowStyle = GLOW_MODULE_STYLES[modulo.ordem] ?? GLOW_MODULE_STYLES[0];
               const counts = faseCountsByModulo.get(modulo.id) ?? {
                 active: modulo.fases.length,
-                total: modulo.fases.length
+                total: modulo.fases.length,
+                completed: 0,
+                pct: 0,
+                isComplete: false
               };
               const titleColor = glowStyle.darkText ? '#230A47' : '#FFFFFF';
               const descColor = glowStyle.darkText ? '#3D1A6B' : '#F3ECFF';
@@ -360,7 +490,17 @@ export function HubTrilhasView({
                     </p>
                   </div>
 
-                  <div className="relative z-10 pt-1">
+                  <div className="relative z-10 pt-1 space-y-2">
+                    {renderProgressBadge(
+                      counts.completed,
+                      counts.active,
+                      counts.isComplete,
+                      counts.pct,
+                      badgeBg,
+                      titleColor,
+                      titleColor,
+                      badgeBg
+                    )}
                     <span
                       className="inline-flex items-center gap-1.5 font-extrabold text-[0.92rem]"
                       style={{ color: titleColor }}
@@ -451,6 +591,8 @@ export function HubTrilhasView({
           </div>
         </CartoonCloudBox>
 
+        {renderOfflineBanner('light')}
+
         <section
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-8"
           aria-label="Módulos de Matemática"
@@ -459,7 +601,10 @@ export function HubTrilhasView({
             const style = CARTOON_MODULE_STYLES[modulo.ordem] ?? CARTOON_MODULE_STYLES[0];
             const counts = faseCountsByModulo.get(modulo.id) ?? {
               active: modulo.fases.length,
-              total: modulo.fases.length
+              total: modulo.fases.length,
+              completed: 0,
+              pct: 0,
+              isComplete: false
             };
             return (
               <CartoonPaperCard
@@ -495,7 +640,17 @@ export function HubTrilhasView({
                   </p>
                 </div>
 
-                <div className="relative z-10 pt-1">
+                <div className="relative z-10 pt-1 space-y-2">
+                  {renderProgressBadge(
+                    counts.completed,
+                    counts.active,
+                    counts.isComplete,
+                    counts.pct,
+                    'rgba(43, 39, 35, 0.14)',
+                    '#39A96B',
+                    '#2B2723',
+                    'rgba(250, 244, 230, 0.85)'
+                  )}
                   <span className="font-hand font-bold text-[1.1rem] text-[#2E6F9E] inline-flex items-center gap-1.5">
                     <span>{cardCta}</span>
                     <CartoonArrowIcon />
@@ -591,6 +746,8 @@ export function HubTrilhasView({
           </div>
         </header>
 
+        {renderOfflineBanner('light')}
+
         <section
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           aria-label="Módulos de Matemática"
@@ -599,7 +756,10 @@ export function HubTrilhasView({
             const style = FLAT_MODULE_STYLES[modulo.ordem] ?? FLAT_MODULE_STYLES[0];
             const counts = faseCountsByModulo.get(modulo.id) ?? {
               active: modulo.fases.length,
-              total: modulo.fases.length
+              total: modulo.fases.length,
+              completed: 0,
+              pct: 0,
+              isComplete: false
             };
             return (
               <button
@@ -636,7 +796,17 @@ export function HubTrilhasView({
                     </p>
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-2 space-y-2">
+                    {renderProgressBadge(
+                      counts.completed,
+                      counts.active,
+                      counts.isComplete,
+                      counts.pct,
+                      'rgba(61, 43, 31, 0.12)',
+                      '#39A96B',
+                      '#3D2B1F',
+                      '#EFE7D6'
+                    )}
                     <span className="inline-flex items-center gap-1.5 font-bold text-[0.92rem] text-[#1E78D8]">
                       <span>{cardCta}</span>
                       <ForwardIcon />
@@ -729,12 +899,17 @@ export function HubTrilhasView({
           </div>
         </header>
 
+        {renderOfflineBanner(prefs.highContrast ? 'dark' : 'light')}
+
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {MODULOS_CATALOGO.map((modulo) => {
             const toneClass = MODULE_TONE_CLASSES[modulo.ordem] ?? 'bg-card border-soft-border';
             const counts = faseCountsByModulo.get(modulo.id) ?? {
               active: modulo.fases.length,
-              total: modulo.fases.length
+              total: modulo.fases.length,
+              completed: 0,
+              pct: 0,
+              isComplete: false
             };
             return (
               <button
@@ -759,10 +934,22 @@ export function HubTrilhasView({
                   </h2>
                   <p className="text-sm font-semibold text-ink/85 m-0">{modulo.subtitulo}</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 font-extrabold text-sm text-ink">
-                  <span>{cardCta}</span>
-                  <ForwardIcon />
-                </span>
+                <div className="space-y-2 w-full">
+                  {renderProgressBadge(
+                    counts.completed,
+                    counts.active,
+                    counts.isComplete,
+                    counts.pct,
+                    prefs.highContrast ? 'rgba(250, 247, 242, 0.2)' : 'rgba(30, 41, 59, 0.14)',
+                    prefs.highContrast ? '#FFE838' : '#39A96B',
+                    prefs.highContrast ? '#FAF7F2' : '#242A33',
+                    prefs.highContrast ? '#242A33' : '#FAF7F2'
+                  )}
+                  <span className="inline-flex items-center gap-1.5 font-extrabold text-sm text-ink">
+                    <span>{cardCta}</span>
+                    <ForwardIcon />
+                  </span>
+                </div>
               </button>
             );
           })}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   FasePlanoItem,
   ModoSensorialVisual,
@@ -15,6 +15,7 @@ import { Module4Decimal } from './Module4Decimal';
 import { Module5Operacoes } from './Module5Operacoes';
 import { Module6Geometria } from './Module6Geometria';
 import { api } from '../../lib/api';
+import { enqueueProgressSync, readLocalProgressCache } from '../../lib/progressSync';
 import { getModule1TotalRounds } from '../../lib/module1Levels';
 import { getSaposTotalRounds, isSaposPhase } from '../../lib/saposLevels';
 
@@ -75,6 +76,19 @@ function getPrompt(moduloId: string, faseId: string): string {
   return 'Vamos praticar';
 }
 
+function computeInitialFaseIndex(
+  alunoId: string,
+  moduloId: string,
+  queue: FasePlanoItem[]
+): number {
+  if (queue.length === 0) return 0;
+  const progress = readLocalProgressCache(alunoId);
+  const firstIncomplete = queue.findIndex(
+    (item) => !progress[`${moduloId}:${item.faseId}`]?.concluido
+  );
+  return firstIncomplete >= 0 ? firstIncomplete : 0;
+}
+
 export function ActivityRunner({
   aluno,
   modulo,
@@ -97,27 +111,103 @@ export function ActivityRunner({
   }, [fasesQueue, modulo.fases]);
 
   const queueKey = useMemo(
-    () => `${modulo.id}:${effectiveQueue.map((item) => `${item.faseId}:${item.subetapa}`).join('|')}`,
-    [modulo.id, effectiveQueue]
+    () => `${aluno.id}:${modulo.id}:${effectiveQueue.map((item) => `${item.faseId}:${item.subetapa}`).join('|')}`,
+    [aluno.id, modulo.id, effectiveQueue]
   );
 
-  const [faseIndex, setFaseIndex] = useState(0);
+  const [faseIndex, setFaseIndex] = useState(() =>
+    computeInitialFaseIndex(aluno.id, modulo.id, effectiveQueue)
+  );
   const [round, setRound] = useState(0);
   const [sessionSeed, setSessionSeed] = useState(1);
   const [celebrating, setCelebrating] = useState(false);
   const [hint, setHint] = useState('');
   const [modoVisual, setModoVisual] = useState<ModoSensorialVisual>(initialModoVisual);
 
+  const startedAtRef = useRef<number>(Date.now());
+  const hintsCountRef = useRef<number>(0);
+  const sessaoUsoIdRef = useRef<string | null>(null);
+  const sessionEndedRef = useRef<boolean>(false);
+
   useEffect(() => {
-    setFaseIndex(0);
+    setFaseIndex(computeInitialFaseIndex(aluno.id, modulo.id, effectiveQueue));
     setRound(0);
     setCelebrating(false);
     setHint('');
   }, [queueKey]);
 
   useEffect(() => {
+    startedAtRef.current = Date.now();
+    hintsCountRef.current = 0;
+  }, [faseIndex, round, queueKey]);
+
+  useEffect(() => {
     setModoVisual(initialModoVisual);
   }, [initialModoVisual]);
+
+  const endActiveSession = useCallback(() => {
+    if (sessionEndedRef.current) return;
+    const sessaoId = sessaoUsoIdRef.current;
+    if (!sessaoId) return;
+    sessionEndedRef.current = true;
+    sessaoUsoIdRef.current = null;
+    void api.endSessao(sessaoId).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (aluno.id === 'local-preview') return;
+    let cancelled = false;
+    sessionEndedRef.current = false;
+
+    void api
+      .startSessao(aluno.id)
+      .then((res) => {
+        if (cancelled) {
+          void api.endSessao(res.sessao.id).catch(() => {});
+          return;
+        }
+        sessaoUsoIdRef.current = res.sessao.id;
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      endActiveSession();
+    };
+  }, [aluno.id, endActiveSession]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    function handleArFallbackEvent(event: Event) {
+      const customEvent = event as CustomEvent<{ modo: 'mesa-3d' | 'webar'; fallback: boolean }>;
+      const sessaoUsoId = sessaoUsoIdRef.current;
+      if (!sessaoUsoId || !customEvent.detail) return;
+      void api
+        .logSessaoAr({
+          sessaoUsoId,
+          modoVisual: customEvent.detail.modo,
+          fallbackAcionado: customEvent.detail.fallback
+        })
+        .catch(() => {});
+    }
+
+    window.addEventListener('inclusivamente:ar-fallback', handleArFallbackEvent);
+    return () => {
+      window.removeEventListener('inclusivamente:ar-fallback', handleArFallbackEvent);
+    };
+  }, []);
+
+  const handleHint = useCallback((msg: string) => {
+    setHint(msg);
+    if (msg.trim().length > 0) {
+      hintsCountRef.current += 1;
+    }
+  }, []);
+
+  const handleExit = useCallback(() => {
+    endActiveSession();
+    onExit();
+  }, [endActiveSession, onExit]);
 
   const currentItem = effectiveQueue[faseIndex] ?? effectiveQueue[0];
   const faseId = currentItem?.faseId ?? modulo.fases[0]?.id ?? '';
@@ -148,15 +238,18 @@ export function ActivityRunner({
     } catch {
     }
     if (aluno.id !== 'local-preview') {
-      void api
-        .saveProgresso({
-          alunoId: aluno.id,
-          moduloId: modulo.id,
-          faseId: targetFaseId,
-          exemplosConcluidos: nextRound,
-          concluido: isDone
-        })
-        .catch(() => {});
+      const tempoSegundos = Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000));
+      const dicasUsadas = hintsCountRef.current;
+      void enqueueProgressSync({
+        alunoId: aluno.id,
+        moduloId: modulo.id,
+        faseId: targetFaseId,
+        exemplosConcluidos: nextRound,
+        concluido: isDone,
+        tentativas: 1,
+        tempoSegundos,
+        dicasUsadas
+      });
     }
   }
 
@@ -188,7 +281,7 @@ export function ActivityRunner({
           setCelebrating(false);
           setHint('');
         }}
-        onBackToHub={onExit}
+        onBackToHub={handleExit}
       />
     );
   }
@@ -202,7 +295,7 @@ export function ActivityRunner({
       round={round}
       totalRounds={totalRounds}
       hint={hint}
-      onExit={onExit}
+      onExit={handleExit}
     >
       {modulo.id === 'seriacao' && (
         <Module0Seriacao
@@ -212,7 +305,7 @@ export function ActivityRunner({
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
-          onHint={setHint}
+          onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
       )}
@@ -223,7 +316,7 @@ export function ActivityRunner({
           faseId={faseId}
           round={round}
           sessionSeed={sessionSeed}
-          onHint={setHint}
+          onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
       )}
@@ -234,7 +327,7 @@ export function ActivityRunner({
           faseId={faseId}
           subetapa={subetapa}
           round={round}
-          onHint={setHint}
+          onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
       )}
@@ -248,7 +341,7 @@ export function ActivityRunner({
           sessionSeed={sessionSeed}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
-          onHint={setHint}
+          onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
       )}
@@ -261,7 +354,7 @@ export function ActivityRunner({
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
-          onHint={setHint}
+          onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
       )}
@@ -272,7 +365,7 @@ export function ActivityRunner({
           faseId={faseId}
           subetapa={subetapa}
           round={round}
-          onHint={setHint}
+          onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
       )}
@@ -284,7 +377,7 @@ export function ActivityRunner({
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
-          onHint={setHint}
+          onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
       )}

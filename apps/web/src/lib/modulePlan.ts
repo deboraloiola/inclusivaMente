@@ -2,7 +2,8 @@ import type {
   FasePlanoItem,
   ModoSensorialVisual,
   ModuloCatalogo,
-  ModuloPlanoConfig
+  ModuloPlanoConfig,
+  RitmoAtividade
 } from '@inclusivamente/shared';
 
 function getStorageKey(alunoId: string): string {
@@ -22,6 +23,10 @@ function isValidModoVisual(value: unknown): value is ModoSensorialVisual {
   return value === 'mesa-3d' || value === 'webar';
 }
 
+function isValidRitmo(value: unknown): value is RitmoAtividade {
+  return value === 'padrao' || value === 'lento';
+}
+
 function extractSavedPlan(parsed: unknown, moduloId: string): Partial<ModuloPlanoConfig> | null {
   if (!parsed || typeof parsed !== 'object') return null;
   const record = parsed as Record<string, unknown>;
@@ -35,10 +40,65 @@ function extractSavedPlan(parsed: unknown, moduloId: string): Partial<ModuloPlan
   return null;
 }
 
+function mergeWithCatalog(
+  saved: Partial<ModuloPlanoConfig>,
+  modulo: ModuloCatalogo
+): ModuloPlanoConfig {
+  const catalogById = new Map(modulo.fases.map((fase) => [fase.id, fase]));
+  const seen = new Set<string>();
+  const mergedFases: FasePlanoItem[] = [];
+
+  if (Array.isArray(saved.fases)) {
+    for (const item of saved.fases) {
+      if (!item || typeof item.faseId !== 'string') continue;
+      const catalogFase = catalogById.get(item.faseId);
+      if (!catalogFase || seen.has(item.faseId)) continue;
+      seen.add(item.faseId);
+
+      const subetapas = catalogFase.subetapas;
+      const subetapa =
+        subetapas && subetapas.length > 0
+          ? typeof item.subetapa === 'string' && subetapas.includes(item.subetapa)
+            ? item.subetapa
+            : subetapas[0]
+          : '';
+
+      mergedFases.push({
+        faseId: catalogFase.id,
+        ativa: typeof item.ativa === 'boolean' ? item.ativa : true,
+        subetapa,
+        ...(typeof item.comCor === 'boolean'
+          ? { comCor: item.comCor }
+          : catalogFase.id.startsWith('seriacao-')
+            ? { comCor: true }
+            : {})
+      });
+    }
+  }
+
+  for (const catalogFase of modulo.fases) {
+    if (seen.has(catalogFase.id)) continue;
+    mergedFases.push({
+      faseId: catalogFase.id,
+      ativa: true,
+      subetapa: catalogFase.subetapas?.[0] ?? '',
+      ...(catalogFase.id.startsWith('seriacao-') ? { comCor: true } : {})
+    });
+  }
+
+  return {
+    moduloId: modulo.id,
+    modoVisual: isValidModoVisual(saved.modoVisual) ? saved.modoVisual : 'mesa-3d',
+    ritmo: isValidRitmo(saved.ritmo) ? saved.ritmo : 'padrao',
+    fases: ensureAtLeastOneActive(mergedFases)
+  };
+}
+
 export function getDefaultModuloPlan(modulo: ModuloCatalogo): ModuloPlanoConfig {
   return {
     moduloId: modulo.id,
     modoVisual: 'mesa-3d',
+    ritmo: 'padrao',
     fases: modulo.fases.map((fase) => ({
       faseId: fase.id,
       ativa: true,
@@ -62,53 +122,7 @@ export function loadModuloPlan(alunoId: string, modulo: ModuloCatalogo): ModuloP
     const saved = extractSavedPlan(parsed, modulo.id);
     if (!saved) return defaultPlan;
 
-    const catalogById = new Map(modulo.fases.map((fase) => [fase.id, fase]));
-    const seen = new Set<string>();
-    const mergedFases: FasePlanoItem[] = [];
-
-    if (Array.isArray(saved.fases)) {
-      for (const item of saved.fases) {
-        if (!item || typeof item.faseId !== 'string') continue;
-        const catalogFase = catalogById.get(item.faseId);
-        if (!catalogFase || seen.has(item.faseId)) continue;
-        seen.add(item.faseId);
-
-        const subetapas = catalogFase.subetapas;
-        const subetapa =
-          subetapas && subetapas.length > 0
-            ? typeof item.subetapa === 'string' && subetapas.includes(item.subetapa)
-              ? item.subetapa
-              : subetapas[0]
-            : '';
-
-        mergedFases.push({
-          faseId: catalogFase.id,
-          ativa: typeof item.ativa === 'boolean' ? item.ativa : true,
-          subetapa,
-          ...(typeof item.comCor === 'boolean'
-            ? { comCor: item.comCor }
-            : catalogFase.id.startsWith('seriacao-')
-            ? { comCor: true }
-            : {})
-        });
-      }
-    }
-
-    for (const catalogFase of modulo.fases) {
-      if (seen.has(catalogFase.id)) continue;
-      mergedFases.push({
-        faseId: catalogFase.id,
-        ativa: true,
-        subetapa: catalogFase.subetapas?.[0] ?? '',
-        ...(catalogFase.id.startsWith('seriacao-') ? { comCor: true } : {})
-      });
-    }
-
-    return {
-      moduloId: modulo.id,
-      modoVisual: isValidModoVisual(saved.modoVisual) ? saved.modoVisual : 'mesa-3d',
-      fases: ensureAtLeastOneActive(mergedFases)
-    };
+    return mergeWithCatalog(saved, modulo);
   } catch {
     return defaultPlan;
   }
@@ -140,12 +154,58 @@ export function saveModuloPlan(alunoId: string, plan: ModuloPlanoConfig): void {
   const normalized: ModuloPlanoConfig = {
     moduloId: plan.moduloId,
     modoVisual: isValidModoVisual(plan.modoVisual) ? plan.modoVisual : 'mesa-3d',
+    ritmo: isValidRitmo(plan.ritmo) ? plan.ritmo : 'padrao',
     fases: ensureAtLeastOneActive(plan.fases)
   };
 
   plansByModule[normalized.moduloId] = normalized;
   try {
     localStorage.setItem(key, JSON.stringify(plansByModule));
+  } catch {
+    return;
+  }
+}
+
+export async function syncModuloPlansFromRemote(
+  alunoId: string,
+  modulos: ModuloCatalogo[]
+): Promise<void> {
+  if (!alunoId || alunoId === 'local-preview' || typeof localStorage === 'undefined') return;
+  try {
+    const { api } = await import('./api');
+    const res = await api.getConfiguracoes(alunoId);
+    const moduloById = new Map(modulos.map((m) => [m.id, m]));
+    for (const row of res.configuracoes) {
+      if (row.faseId !== '__plano__') continue;
+      const modulo = moduloById.get(row.moduloId);
+      if (!modulo) continue;
+      const params = row.parametros as Partial<ModuloPlanoConfig>;
+      const merged = mergeWithCatalog(
+        {
+          ...params,
+          moduloId: modulo.id,
+          ritmo: isValidRitmo(row.ritmo) ? row.ritmo : params.ritmo
+        },
+        modulo
+      );
+      saveModuloPlan(alunoId, merged);
+    }
+  } catch {
+    return;
+  }
+}
+
+export async function saveModuloPlanRemote(
+  alunoId: string,
+  modulo: ModuloCatalogo,
+  plan: ModuloPlanoConfig
+): Promise<void> {
+  const normalized = mergeWithCatalog(plan, modulo);
+  saveModuloPlan(alunoId, normalized);
+  if (!alunoId || alunoId === 'local-preview') return;
+  try {
+    const { api } = await import('./api');
+    await api.saveConfiguracaoModulo(alunoId, modulo.id, normalized);
   } catch {
     return;
   }
