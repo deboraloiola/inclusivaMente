@@ -351,36 +351,39 @@ export function SaposContagemActivity({
   }
 
   const isMultiSlot = exercise.slots.length > 1;
+  const hasManyRows = exercise.animalRows.length >= 3;
   const slotBoxClass = isMultiSlot
-    ? 'w-[4.5rem] h-[4.5rem] sm:w-[5.25rem] sm:h-[5.25rem] md:w-[5.75rem] md:h-[5.75rem]'
-    : 'w-[5.5rem] h-[5.5rem] sm:w-[6.75rem] sm:h-[6.75rem] md:w-[7.25rem] md:h-[7.25rem]';
+    ? 'w-[3.75rem] h-[3.75rem] sm:w-[4.5rem] sm:h-[4.5rem] md:w-[4.75rem] md:h-[4.75rem]'
+    : 'w-[5rem] h-[5rem] sm:w-[6rem] sm:h-[6rem] md:w-[6.5rem] md:h-[6.5rem]';
 
   const animalImgClass =
     exercise.animalRows.length >= 4
-      ? 'w-[6.75rem] h-[6.75rem] max-w-[32%] sm:w-32 sm:h-32 sm:max-w-none md:w-36 md:h-36'
-      : 'w-[7.5rem] h-[7.5rem] max-w-[32%] sm:w-36 sm:h-36 sm:max-w-none md:w-40 md:h-40';
+      ? 'w-[4.75rem] h-[4.75rem] max-w-[31%] sm:w-[5.75rem] sm:h-[5.75rem] sm:max-w-none md:w-[6.25rem] md:h-[6.25rem]'
+      : hasManyRows
+        ? 'w-[5.5rem] h-[5.5rem] max-w-[31%] sm:w-[6.5rem] sm:h-[6.5rem] sm:max-w-none md:w-[7rem] md:h-[7rem]'
+        : 'w-[6.75rem] h-[6.75rem] max-w-[32%] sm:w-[7.75rem] sm:h-[7.75rem] sm:max-w-none md:w-[8.5rem] md:h-[8.5rem]';
 
   return (
-    <div className="flex flex-col justify-between gap-3 flex-1">
-      <div className="flex-1 flex flex-col items-center justify-stretch gap-2.5 py-1">
-        <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
+    <div className="flex flex-col justify-between gap-2 flex-1">
+      <div className="flex-1 flex flex-col items-center justify-stretch gap-2 py-0.5">
+        <span className="inline-flex items-center px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
           Nível {exercise.level} · {exercise.exerciseInLevel} de {exercise.totalInLevel}
         </span>
 
         <section
           aria-label="Quadro de contagem de animais"
-          className="w-full max-w-4xl flex-1 flex flex-col justify-between rounded-[1.75rem] p-3.5 sm:p-6 md:p-7 gap-4 sm:gap-6 border-[3px] border-b-[5px] border-yellow-b shadow-md"
+          className="w-full max-w-4xl flex-1 flex flex-col justify-between rounded-[1.75rem] p-3 sm:p-4 md:p-5 gap-2.5 sm:gap-3.5 border-[3px] border-b-[5px] border-yellow-b shadow-md"
           style={{ backgroundColor: 'var(--yellow)' }}
         >
-          <div className="flex-1 flex flex-col justify-center gap-1 sm:gap-4 py-1">
+          <div className="flex-1 flex flex-col justify-center gap-1 sm:gap-2 py-0.5">
             {exercise.animalRows.map((row, rowIdx) => (
               <div
                 key={rowIdx}
-                className="relative flex items-center justify-center gap-0.5 sm:gap-4 md:gap-6 px-1 sm:px-6 min-h-[5.25rem] sm:min-h-[7rem]"
+                className="relative flex items-center justify-center gap-1 sm:gap-4 md:gap-6 px-1 sm:px-6 min-h-[4.5rem] sm:min-h-[5.5rem]"
               >
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-1 sm:inset-x-4 top-1/2 -translate-y-1/2 h-14 sm:h-14 rounded-xl bg-cream/95 shadow-sm"
+                  className="absolute inset-x-1 sm:inset-x-4 top-1/2 -translate-y-1/2 h-11 sm:h-12 rounded-xl bg-cream/95 shadow-sm"
                 />
                 {row.map((animal, colIdx) => {
                   const meta = ANIMAL_META[animal];
@@ -397,8 +400,8 @@ export function SaposContagemActivity({
             ))}
           </div>
 
-          <div className="w-full bg-cream border-[2.5px] border-ink/75 rounded-2xl px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3 gap-y-2.5 shadow-sm">
-            <span className="text-xl sm:text-2xl md:text-3xl font-extrabold text-ink">
+          <div className="w-full bg-cream border-[2.5px] border-ink/75 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-2.5 gap-y-2 shadow-sm">
+            <span className="text-lg sm:text-xl md:text-2xl font-extrabold text-ink">
               Eu vejo
             </span>
 
@@ -484,7 +487,7 @@ export function SaposContagemActivity({
                     </button>
                   )}
 
-                  <span className="text-lg sm:text-2xl md:text-3xl font-extrabold text-ink leading-none">
+                  <span className="text-lg sm:text-xl md:text-2xl font-extrabold text-ink leading-none">
                     {slot.label}
                     {isLast ? '.' : isSecondToLast ? '' : ','}
                   </span>

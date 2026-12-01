@@ -52,7 +52,7 @@ export function ActivityShell({
   }, []);
 
   return (
-    <main className="relative min-h-screen w-full text-ink px-3 pt-3 pb-32 sm:px-4 sm:pt-4 sm:pb-40 flex flex-col justify-between gap-2 pointer-events-none">
+    <main className="relative min-h-screen w-full text-ink px-3 pt-3 pb-36 sm:px-4 sm:pt-4 sm:pb-44 md:pb-48 flex flex-col justify-between gap-2 pointer-events-none">
       <div className="relative z-20 w-full max-w-5xl mx-auto space-y-2 pointer-events-auto">
         <header className="flex flex-wrap items-center justify-between gap-2">
           <button
