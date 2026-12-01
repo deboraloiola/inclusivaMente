@@ -109,15 +109,15 @@ function RepresentationVisual({
   const dotClass =
     variant === 'header'
       ? isThreeRows || maxCols >= 5
-        ? 'w-4.5 h-4.5 sm:w-5 sm:h-5'
+        ? 'w-4 h-4 sm:w-5 sm:h-5'
         : dotRows.length === 2
-          ? 'w-5.5 h-5.5 sm:w-6.5 sm:h-6.5'
-          : 'w-7 h-7 sm:w-8.5 sm:h-8.5'
+          ? 'w-6 h-6 sm:w-7 sm:h-7'
+          : 'w-7 h-7 sm:w-8 sm:h-8'
       : isThreeRows || maxCols >= 5
-        ? 'w-3.5 h-3.5 sm:w-4.5 sm:h-4.5'
+        ? 'w-3.5 h-3.5 sm:w-4 sm:h-4'
         : dotRows.length === 2
-          ? 'w-4.5 h-4.5 sm:w-5.5 sm:h-5.5'
-          : 'w-5.5 h-5.5 sm:w-7 sm:h-7';
+          ? 'w-5 h-5 sm:w-6 sm:h-6'
+          : 'w-6 h-6 sm:w-7 sm:h-7';
   const dotGapClass =
     variant === 'header'
       ? isThreeRows || maxCols >= 5
@@ -460,8 +460,8 @@ export function Module1Numeros({
   const gridColsClass = isThreeCols ? 'grid-cols-3' : 'grid-cols-2';
   const boardMaxWidthClass = isThreeCols ? 'max-w-4xl' : 'max-w-3xl';
   const slotSizeClass = isThreeCols
-    ? 'w-full max-w-[6.75rem] h-[6.75rem] sm:w-[8.25rem] sm:max-w-none sm:h-[8.25rem] md:w-[9.5rem] md:h-[9.25rem]'
-    : 'w-full max-w-[7.5rem] h-[6.75rem] sm:w-[8.5rem] sm:max-w-none sm:h-[8.25rem] md:w-[9.75rem] md:h-[9rem]';
+    ? 'w-[5.75rem] h-[5.75rem] sm:w-[8rem] sm:h-[8rem] md:w-[9rem] md:h-[9rem]'
+    : 'w-[6.5rem] h-[6.5rem] sm:w-[8.25rem] sm:h-[8.25rem] md:w-[9.25rem] md:h-[9.25rem]';
 
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
@@ -597,12 +597,12 @@ export function Module1Numeros({
           ref={toolbarRef}
           aria-label="Cartas disponíveis para arrastar ou selecionar"
           onClick={(e) => e.stopPropagation()}
-          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.5rem] rounded-[1.35rem] px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
+          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-[1.35rem] px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
             hoveredToolbar ? 'ring-4 ring-sky-pastel/80 scale-[1.01]' : ''
           }`}
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >
-          <div className="w-full flex flex-nowrap items-end justify-start gap-2 sm:gap-3.5 overflow-visible">
+          <div className="w-full flex flex-nowrap items-end justify-start gap-2.5 sm:gap-3.5 overflow-visible">
             {unplacedCards.map((card) => {
               const isActive = activeCardId === card.id;
               const isBeingDragged =
@@ -636,7 +636,7 @@ export function Module1Numeros({
                     setActiveCardId((prev) => (prev === card.id ? null : card.id));
                     onHint('');
                   }}
-                  className={`flex-1 min-w-0 max-w-[6.75rem] sm:max-w-[8.25rem] md:max-w-[9rem] h-[6.25rem] sm:h-[7.5rem] md:h-[8.25rem] -mt-3 sm:-mt-4 rounded-2xl p-0 border-0 bg-transparent touch-none select-none transition-all duration-150 ${
+                  className={`w-[6rem] h-[6rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] shrink-0 -mt-3 sm:-mt-4 rounded-2xl p-0 border-0 bg-transparent touch-none select-none transition-all duration-150 ${
                     isBeingDragged
                       ? 'opacity-30 scale-95 cursor-grabbing'
                       : isActive
