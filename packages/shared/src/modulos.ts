@@ -202,10 +202,22 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
         descricao: 'Representar unidade, dezena e centena'
       },
       {
-        id: 'decimal-cilindros',
-        titulo: 'Cilindros de Ordem',
-        descricao: 'Comparar grandezas decimais',
-        subetapas: ['1, 2, 3, 4', '1, 10, 100, 1000', 'Aleatório']
+        id: 'decimal-ordem-1-4',
+        titulo: 'Ordem: 1, 2, 3, 4',
+        descricao: 'Arrastar e ordenar números em sequência crescente',
+        exercicios: 3
+      },
+      {
+        id: 'decimal-ordem-potencias',
+        titulo: 'Ordem: 1, 10, 100, 1000',
+        descricao: 'Arrastar e ordenar potências de 10',
+        exercicios: 3
+      },
+      {
+        id: 'decimal-ordem-aleatorio',
+        titulo: 'Ordem: Números aleatórios',
+        descricao: 'Arrastar e ordenar grandezas variadas',
+        exercicios: 3
       }
     ]
   },

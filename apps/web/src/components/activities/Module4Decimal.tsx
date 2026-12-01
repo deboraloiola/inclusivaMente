@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
-import { BottomHud, getDecimalHudSlots, type HudSlotItem } from '../hud/BottomHud';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
+import { DezenaRod, UnidadeBlock } from '../hud/GoldenBeadVisuals';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import { ProceduralAbacus3D } from '../three/ProceduralAbacus3D';
-import { ProceduralCylinders3D, type CylinderSlot } from '../three/ProceduralCylinders3D';
 import { DezenaMesh, UnidadeMesh } from '../three/ProceduralGoldenBeads3D';
+import { DecimalOrderActivity } from './DecimalOrderActivity';
 
 interface Module4DecimalProps {
   faseId: string;
@@ -17,6 +17,16 @@ interface Module4DecimalProps {
   onRoundComplete: () => void;
 }
 
+interface GoldenDragState {
+  piece: 'dezena' | 'unidade';
+  pointerId: number;
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  isDragging: boolean;
+}
+
 export function Module4Decimal({
   faseId,
   subetapa,
@@ -26,109 +36,153 @@ export function Module4Decimal({
   onHint,
   onRoundComplete
 }: Module4DecimalProps) {
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<'dezena' | 'unidade' | null>(null);
   const [dezenasCount, setDezenasCount] = useState(0);
   const [unidadesCount, setUnidadesCount] = useState(0);
   const [centenasCount, setCentenasCount] = useState(0);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
+  const [dragState, setDragState] = useState<GoldenDragState | null>(null);
+
+  useEffect(() => {
+    if (!dragState) return;
+
+    function handlePointerMove(event: PointerEvent) {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const dx = event.clientX - dragState.startX;
+      const dy = event.clientY - dragState.startY;
+      const movedEnough = dragState.isDragging || Math.hypot(dx, dy) > 8;
+      if (movedEnough) event.preventDefault();
+      setDragState((prev) =>
+        prev
+          ? { ...prev, x: event.clientX, y: event.clientY, isDragging: movedEnough }
+          : null
+      );
+    }
+
+    function handlePointerUp(event: PointerEvent) {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      if (dragState.isDragging) {
+        const droppedOnStage = event.clientY < window.innerHeight - 150;
+        if (droppedOnStage) {
+          if (dragState.piece === 'dezena') {
+            setDezenasCount((v) => Math.min(9, v + 1));
+          } else {
+            setUnidadesCount((v) => Math.min(9, v + 1));
+          }
+          onHint('');
+        }
+      }
+      setDragState(null);
+    }
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: false });
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [dragState, onHint]);
+
+  if (
+    faseId === 'decimal-cilindros' ||
+    faseId.startsWith('decimal-ordem-')
+  ) {
+    return (
+      <DecimalOrderActivity
+        faseId={faseId}
+        subetapa={subetapa}
+        round={round}
+        onHint={onHint}
+        onRoundComplete={onRoundComplete}
+      />
+    );
+  }
 
   if (faseId === 'decimal-abaco') {
     const target = [13, 24, 121][round % 3];
     const currentTotal = centenasCount * 100 + dezenasCount * 10 + unidadesCount;
     const isSolved = currentTotal === target;
 
-    return (
-      <div className="flex flex-col justify-between gap-4 flex-1">
-        <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr}>
-          <ProceduralAbacus3D
-            centenas={centenasCount}
-            dezenas={dezenasCount}
-            unidades={unidadesCount}
-            onToggleRod={(rod) => {
-              if (isSolved) return;
-              if (rod === 'unidade') setUnidadesCount((v) => (v + 1) % 10);
-              if (rod === 'dezena') setDezenasCount((v) => (v + 1) % 10);
-              if (rod === 'centena') setCentenasCount((v) => (v + 1) % 10);
-            }}
-          />
-        </SensoryStage3D>
-
-        <div className="relative overflow-visible">
-          <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
-          <div className="relative z-10 card-tactile p-4 flex flex-wrap items-center justify-between gap-3">
-            <span className="font-extrabold text-lg">
-              Meta: {target} · No ábaco: {currentTotal}
+    const abacusControls = (
+      <div className="relative overflow-visible w-full max-w-2xl mx-auto pointer-events-auto">
+        <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
+        <div className="relative z-10 card-tactile bg-cream p-4 space-y-3 shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-extrabold text-base sm:text-lg text-ink">
+              Meta: <span className="text-deep-blue">{target}</span> · No ábaco:{' '}
+              <span>{currentTotal}</span>
             </span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={isSolved}
-                onClick={() => setCentenasCount((v) => (v + 1) % 10)}
-                className="btn-pill bg-sky-pastel text-ink border-sky-pastel-b"
+            <span className="text-xs font-bold text-ink-muted">
+              Toque nas hastes ou use − / +
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            {(
+              [
+                {
+                  key: 'centena',
+                  label: 'Centena',
+                  value: centenasCount,
+                  tone: 'bg-sky-pastel border-sky-pastel-b',
+                  dec: () => setCentenasCount((v) => Math.max(0, v - 1)),
+                  inc: () => setCentenasCount((v) => Math.min(9, v + 1))
+                },
+                {
+                  key: 'dezena',
+                  label: 'Dezena',
+                  value: dezenasCount,
+                  tone: 'bg-amber border-amber-b',
+                  dec: () => setDezenasCount((v) => Math.max(0, v - 1)),
+                  inc: () => setDezenasCount((v) => Math.min(9, v + 1))
+                },
+                {
+                  key: 'unidade',
+                  label: 'Unidade',
+                  value: unidadesCount,
+                  tone: 'bg-mint border-mint-b',
+                  dec: () => setUnidadesCount((v) => Math.max(0, v - 1)),
+                  inc: () => setUnidadesCount((v) => Math.min(9, v + 1))
+                }
+              ] as const
+            ).map((col) => (
+              <div
+                key={col.key}
+                className={`rounded-2xl border-2 p-2.5 flex flex-col items-center gap-1.5 ${col.tone}`}
               >
-                +1 Centena ({centenasCount})
-              </button>
-              <button
-                type="button"
-                disabled={isSolved}
-                onClick={() => setDezenasCount((v) => (v + 1) % 10)}
-                className="btn-pill bg-amber text-ink border-amber-b"
-              >
-                +1 Dezena ({dezenasCount})
-              </button>
-              <button
-                type="button"
-                disabled={isSolved}
-                onClick={() => setUnidadesCount((v) => (v + 1) % 10)}
-                className="btn-pill bg-mint text-ink border-mint-b"
-              >
-                +1 Unidade ({unidadesCount})
-              </button>
-            </div>
+                <span className="text-xs sm:text-sm font-extrabold text-ink">
+                  {col.label}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isSolved || col.value === 0}
+                    aria-label={`Diminuir ${col.label}`}
+                    onClick={col.dec}
+                    className="w-9 h-9 rounded-xl bg-cream border-2 border-soft-border font-extrabold text-lg text-ink cursor-pointer disabled:opacity-40"
+                  >
+                    −
+                  </button>
+                  <span className="min-w-[1.5rem] text-center font-extrabold text-xl text-ink">
+                    {col.value}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isSolved || col.value === 9}
+                    aria-label={`Aumentar ${col.label}`}
+                    onClick={col.inc}
+                    className="w-9 h-9 rounded-xl bg-cream border-2 border-soft-border font-extrabold text-lg text-ink cursor-pointer disabled:opacity-40"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
-    );
-  }
-
-  if (faseId === 'decimal-cilindros') {
-    const sets: Record<string, number[]> = {
-      '1, 2, 3, 4': [1, 2, 3, 4],
-      '1, 10, 100, 1000': [1, 10, 100, 1000],
-      'Aleatório': [2, 13, 150, 1200]
-    };
-    const values = sets[subetapa] ?? sets['1, 2, 3, 4'];
-    const [placedVals, setPlacedVals] = useState<(number | null)[]>(() => values.map(() => null));
-    const isSolved =
-      placedVals.every((v) => v !== null) &&
-      placedVals.every((v, i) => v === values[i]);
-
-    const cylSlots: CylinderSlot[] = values.map((_, idx) => ({
-      index: idx,
-      expectedHeight: 0.7 + idx * 0.45,
-      placedHeight: placedVals[idx] !== null ? 0.7 + idx * 0.45 : null
-    }));
-
-    const hudSlots: HudSlotItem[] = [...values].reverse().map((val) => ({
-      id: `ord-${val}`,
-      label: String(val),
-      disabled: placedVals.includes(val),
-      visual: (
-        <span className="px-3 py-2 rounded-xl bg-amber border-2 border-amber-b font-extrabold text-ink text-lg">
-          {val}
-        </span>
-      )
-    }));
-
-    const hudElement = (
-      <BottomHud
-        slots={hudSlots}
-        activeSlotId={activeId}
-        floating={modoVisual !== 'webar'}
-        celebrating={isSolved}
-        onContinue={onRoundComplete}
-        onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
-      />
     );
 
     return (
@@ -137,44 +191,34 @@ export function Module4Decimal({
           modoVisual={modoVisual}
           onExitAr={onExitAr}
           onPlacedChange={setArPlaced}
-          arOverlay={hudElement}
+          arOverlay={abacusControls}
+          cameraPosition={[0, 2.8, 7.2]}
+          cameraTarget={[0, 1.3, 0]}
         >
-          <ProceduralCylinders3D
-            slots={cylSlots}
-            hasActiveSelection={Boolean(activeId)}
-            onSelectSlot={(idx) => {
+          <ProceduralAbacus3D
+            centenas={centenasCount}
+            dezenas={dezenasCount}
+            unidades={unidadesCount}
+            onIncrementRod={(rod) => {
               if (isSolved) return;
-              if (placedVals[idx] !== null && !activeId) {
-                const next = [...placedVals];
-                next[idx] = null;
-                setPlacedVals(next);
-                onHint('Peça devolvida. Escolha outro espaço.');
-                return;
-              }
-              if (!activeId) {
-                onHint('Passo 1: escolha um número no HUD de baixo e toque no encaixe na madeira.');
-                return;
-              }
-              const val = Number(activeId.replace('ord-', ''));
-              const next = [...placedVals];
-              next[idx] = val;
-              setPlacedVals(next);
-              setActiveId(null);
-              if (next.every((v) => v !== null)) {
-                const isOrdered = next.every((v, i) => v === values[i]);
-                if (isOrdered) {
-                  onHint('');
-                } else {
-                  onHint('Quase lá! Toque em um cilindro na base para tirar e ordenar do menor para o maior.');
-                }
-              } else {
-                onHint('');
-              }
+              if (rod === 'unidade') setUnidadesCount((v) => Math.min(9, v + 1));
+              if (rod === 'dezena') setDezenasCount((v) => Math.min(9, v + 1));
+              if (rod === 'centena') setCentenasCount((v) => Math.min(9, v + 1));
+            }}
+            onDecrementRod={(rod) => {
+              if (isSolved) return;
+              if (rod === 'unidade') setUnidadesCount((v) => Math.max(0, v - 1));
+              if (rod === 'dezena') setDezenasCount((v) => Math.max(0, v - 1));
+              if (rod === 'centena') setCentenasCount((v) => Math.max(0, v - 1));
             }}
           />
         </SensoryStage3D>
 
-        {arPlaced && modoVisual !== 'webar' && hudElement}
+        {arPlaced && modoVisual !== 'webar' && (
+          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-2xl pointer-events-none">
+            {abacusControls}
+          </div>
+        )}
       </div>
     );
   }
@@ -182,59 +226,175 @@ export function Module4Decimal({
   const target = [13, 24, 31][round % 3];
   const current = dezenasCount * 10 + unidadesCount;
   const isDouradoSolved = current === target;
-  const hudSlots = getDecimalHudSlots(target);
 
-  return (
-    <div className="flex flex-col justify-between gap-4 flex-1">
-      <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr}>
-        {Array.from({ length: dezenasCount }).map((_, idx) => (
-          <DezenaMesh key={`d-${idx}`} position={[-1.8 + idx * 0.65, 1.25, 0]} />
-        ))}
-        {Array.from({ length: unidadesCount }).map((_, idx) => (
-          <UnidadeMesh key={`u-${idx}`} position={[0.8 + (idx % 3) * 0.65, 0.25, Math.floor(idx / 3) * 0.65]} />
-        ))}
-      </SensoryStage3D>
-
-      <div className="card-tactile p-4 flex flex-wrap items-center justify-between gap-3">
-        <span className="font-extrabold text-lg">
-          Monte {target} · Atual: {current} ({dezenasCount}D + {unidadesCount}U)
-        </span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={isDouradoSolved}
-            onClick={() => {
-              if (activeId === 'dezena') setDezenasCount((v) => v + 1);
-              else if (activeId === 'unidade') setUnidadesCount((v) => v + 1);
-              else onHint('Passo 1: toque em "dezena" ou "unidade" no HUD de baixo.');
-            }}
-            className="btn-pill bg-sky-pastel text-ink border-sky-pastel-b"
-          >
-            Adicionar peça na mesa
-          </button>
-          {(dezenasCount > 0 || unidadesCount > 0) && !isDouradoSolved && (
-            <button
-              type="button"
-              onClick={() => {
-                setDezenasCount(0);
-                setUnidadesCount(0);
-                onHint('');
-              }}
-              className="btn-pill bg-card text-ink border-soft-border"
-            >
-              Limpar mesa
-            </button>
-          )}
+  const scoreboard = (
+    <div className="card-tactile bg-cream px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg pointer-events-auto">
+      <div className="space-y-0.5">
+        <div className="font-extrabold text-base sm:text-lg text-ink">
+          Monte <span className="text-deep-blue">{target}</span> · Total na mesa:{' '}
+          <span>{current}</span>
+        </div>
+        <div className="text-xs sm:text-sm font-bold text-ink-muted">
+          {dezenasCount} {dezenasCount === 1 ? 'dezena' : 'dezenas'} ({dezenasCount * 10}) +{' '}
+          {unidadesCount} {unidadesCount === 1 ? 'unidade' : 'unidades'} ({unidadesCount}) ={' '}
+          {current}
         </div>
       </div>
 
-      <BottomHud
-        slots={hudSlots}
-        activeSlotId={activeId}
-        celebrating={isDouradoSolved}
-        onContinue={onRoundComplete}
-        onSelectSlot={(id) => setActiveId((prev) => (prev === id ? null : id))}
-      />
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={isDouradoSolved}
+          onClick={() => {
+            if (activeId === 'dezena') {
+              setDezenasCount((v) => Math.min(9, v + 1));
+              onHint('');
+            } else if (activeId === 'unidade') {
+              setUnidadesCount((v) => Math.min(9, v + 1));
+              onHint('');
+            } else {
+              onHint('Arraste Dezena ou Unidade para a mesa, ou toque na peça e depois aqui.');
+            }
+          }}
+          className="btn-pill bg-sky-pastel text-ink border-sky-pastel-b !min-h-[2.4rem] !py-1 !px-3.5 text-sm"
+        >
+          Adicionar na mesa
+        </button>
+        {(dezenasCount > 0 || unidadesCount > 0) && !isDouradoSolved && (
+          <button
+            type="button"
+            onClick={() => {
+              setDezenasCount(0);
+              setUnidadesCount(0);
+              onHint('');
+            }}
+            className="btn-pill bg-card text-ink border-soft-border !min-h-[2.4rem] !py-1 !px-3.5 text-sm"
+          >
+            Limpar
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  const goldenDock = (
+    <div className="relative overflow-visible pointer-events-auto">
+      <CelebrationBunnyPeek visible={isDouradoSolved} onContinue={onRoundComplete} />
+      <nav
+        aria-label="Peças do Material Dourado para arrastar ou selecionar"
+        onClick={(e) => e.stopPropagation()}
+        className="relative z-10 rounded-[1.35rem] px-4 pb-3 pt-1 sm:px-7 sm:pb-3.5 shadow-xl overflow-visible"
+        style={{ backgroundColor: 'var(--deck-navy)' }}
+      >
+        <div className="flex items-end justify-center gap-3.5 sm:gap-5">
+          {(
+            [
+              { id: 'dezena', label: 'Dezena (10)', icon: <DezenaRod /> },
+              { id: 'unidade', label: 'Unidade (1)', icon: <UnidadeBlock /> }
+            ] as const
+          ).map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={isDouradoSolved}
+                aria-pressed={isActive}
+                onPointerDown={(e) => {
+                  if (isDouradoSolved || e.button !== 0) return;
+                  setDragState({
+                    piece: item.id,
+                    pointerId: e.pointerId,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    x: e.clientX,
+                    y: e.clientY,
+                    isDragging: false
+                  });
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveId((prev) => (prev === item.id ? null : item.id));
+                  onHint('');
+                }}
+                className={`w-[7.5rem] h-[6.25rem] sm:w-[9rem] sm:h-[7rem] -mt-3 sm:-mt-4 rounded-2xl p-2 bg-cream border-[2.5px] border-b-[4px] border-ink/75 flex flex-col items-center justify-between touch-none select-none cursor-grab transition-transform duration-150 ${
+                  isActive
+                    ? '-translate-y-2.5 ring-[3px] ring-mint-active border-mint-active-b shadow-lg'
+                    : 'hover:-translate-y-1 shadow-md'
+                }`}
+              >
+                <div className="flex-1 flex items-center justify-center">{item.icon}</div>
+                <span className="text-xs sm:text-sm font-extrabold text-ink leading-none">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col justify-between gap-4 flex-1">
+      <SensoryStage3D
+        modoVisual={modoVisual}
+        onExitAr={onExitAr}
+        onPlacedChange={setArPlaced}
+        arOverlay={
+          <div className="space-y-3">
+            {scoreboard}
+            {goldenDock}
+          </div>
+        }
+      >
+        {Array.from({ length: dezenasCount }).map((_, idx) => (
+          <DezenaMesh
+            key={`d-${idx}`}
+            position={[-2.1 + idx * 0.55, 1.25, 0]}
+            onClick={() => {
+              if (!isDouradoSolved) setDezenasCount((v) => Math.max(0, v - 1));
+            }}
+          />
+        ))}
+        {Array.from({ length: unidadesCount }).map((_, idx) => (
+          <UnidadeMesh
+            key={`u-${idx}`}
+            position={[0.85 + (idx % 3) * 0.55, 0.2, Math.floor(idx / 3) * 0.55 - 0.5]}
+            onClick={() => {
+              if (!isDouradoSolved) setUnidadesCount((v) => Math.max(0, v - 1));
+            }}
+          />
+        ))}
+      </SensoryStage3D>
+
+      {arPlaced && modoVisual !== 'webar' && (
+        <>
+          <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-2xl pointer-events-none">
+            {scoreboard}
+          </div>
+          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-none">
+            {goldenDock}
+          </div>
+        </>
+      )}
+
+      {dragState?.isDragging && (
+        <div
+          aria-hidden="true"
+          className="fixed z-50 pointer-events-none w-24 h-24 rounded-2xl bg-cream border-[3px] border-mint-active-b shadow-2xl flex flex-col items-center justify-center gap-1"
+          style={{
+            left: dragState.x,
+            top: dragState.y,
+            transform: 'translate(-50%, -50%) scale(1.06)'
+          }}
+        >
+          {dragState.piece === 'dezena' ? <DezenaRod /> : <UnidadeBlock />}
+          <span className="text-xs font-extrabold text-ink">
+            {dragState.piece === 'dezena' ? '+10' : '+1'}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

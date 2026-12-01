@@ -44,7 +44,6 @@ const PHASES_WITH_3D_AR = new Set([
   'cachorros-casinha',
   'decimal-dourado',
   'decimal-abaco',
-  'decimal-cilindros',
   'geometria-planificacao',
   'geometria-faces'
 ]);
