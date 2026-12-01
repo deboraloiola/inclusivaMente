@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
-import { BackIcon, EyeIcon, LightbulbIcon } from '../hud/AppIcons';
+import React, { useEffect, useState } from 'react';
+import { useSensory } from '../../context/SensoryContext';
+import { isTtsSupported, speakText, stopSpeech } from '../../lib/tts';
+import { BackIcon, EyeIcon, LightbulbIcon, VolumeIcon } from '../hud/AppIcons';
 
 interface ActivityShellProps {
   prompt: string;
   round?: number;
   totalRounds?: number;
   hint?: string;
+  ritmo?: 'padrao' | 'lento';
   onExit: () => void;
   children: React.ReactNode;
 }
@@ -13,10 +16,40 @@ interface ActivityShellProps {
 export function ActivityShell({
   prompt,
   hint,
+  ritmo = 'padrao',
   onExit,
   children
 }: ActivityShellProps) {
-  const [showPrompt, setShowPrompt] = useState(false);
+  const { prefs } = useSensory();
+  const [showPrompt, setShowPrompt] = useState(prefs.enunciadoAbertoPorPadrao);
+  const [ttsSupported, setTtsSupported] = useState(false);
+
+  useEffect(() => {
+    setTtsSupported(isTtsSupported());
+  }, []);
+
+  useEffect(() => {
+    setShowPrompt(prefs.enunciadoAbertoPorPadrao);
+  }, [prefs.enunciadoAbertoPorPadrao]);
+
+  useEffect(() => {
+    if (!prefs.ttsAtivo || !prompt.trim()) return;
+    speakText(prompt, { volume: prefs.volVoz, ritmo });
+    return () => {
+      stopSpeech();
+    };
+  }, [prefs.ttsAtivo, prefs.volVoz, prompt, ritmo]);
+
+  useEffect(() => {
+    if (!prefs.ttsAtivo || !hint || !hint.trim()) return;
+    speakText(hint, { volume: prefs.volVoz, ritmo });
+  }, [prefs.ttsAtivo, prefs.volVoz, hint, ritmo]);
+
+  useEffect(() => {
+    return () => {
+      stopSpeech();
+    };
+  }, []);
 
   return (
     <main className="relative min-h-screen w-full text-ink px-3 pt-3 pb-32 sm:px-4 sm:pt-4 sm:pb-40 flex flex-col justify-between gap-2 pointer-events-none">
@@ -43,8 +76,26 @@ export function ActivityShell({
         </header>
 
         {showPrompt && (
-          <div className="card-tactile bg-cream px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-            <h1 className="text-base sm:text-lg font-extrabold m-0 max-w-[54ch]">{prompt}</h1>
+          <div className="card-tactile bg-cream px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <h1 className="text-xl sm:text-2xl font-extrabold leading-snug m-0 max-w-[54ch]">
+              {prompt}
+            </h1>
+            {ttsSupported && (
+              <button
+                type="button"
+                onClick={() =>
+                  speakText(prompt, {
+                    volume: prefs.volVoz > 0 ? prefs.volVoz : 85,
+                    ritmo
+                  })
+                }
+                className="btn-pill bg-card text-ink border-soft-border !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm shrink-0"
+                aria-label="Ouvir enunciado"
+              >
+                <VolumeIcon />
+                <span>Ouvir</span>
+              </button>
+            )}
           </div>
         )}
 

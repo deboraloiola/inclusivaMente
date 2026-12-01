@@ -4,7 +4,8 @@ import {
   FAIXAS_ETARIAS,
   type CreateAlunoInput,
   type EducadorPublico,
-  type PerfilAlunoDTO
+  type PerfilAlunoDTO,
+  type TipoPerfil
 } from '@inclusivamente/shared';
 import { api } from '../../lib/api';
 import { saveLocalAluno } from '../../lib/session';
@@ -52,6 +53,7 @@ export function AuthPerfilView({
   const [alunos, setAlunos] = useState<PerfilAlunoDTO[]>(initialAlunos);
 
   const [nome, setNome] = useState('');
+  const [tipoPerfil, setTipoPerfil] = useState<TipoPerfil>('educador');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -77,7 +79,7 @@ export function AuthPerfilView({
     try {
       const authRes =
         authMode === 'register'
-          ? await api.register({ nome: nome.trim() || 'Mediador', email: email.trim(), senha })
+          ? await api.register({ nome: nome.trim() || 'Mediador', email: email.trim(), senha, tipoPerfil })
           : await api.login({ email: email.trim(), senha });
 
       const { alunos: fetched } = await api.listAlunos();
@@ -201,17 +203,49 @@ export function AuthPerfilView({
             </div>
 
             {authMode === 'register' && (
-              <label className="block space-y-1.5">
-                <span className="font-bold text-sm">Seu nome (obrigatório)</span>
-                <input
-                  type="text"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  autoComplete="name"
-                  placeholder="Exemplo: Prof. Marina"
-                  className="w-full min-h-[3rem] px-3.5 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
-                />
-              </label>
+              <>
+                <label className="block space-y-1.5">
+                  <span className="font-bold text-sm">Seu nome (obrigatório)</span>
+                  <input
+                    type="text"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    autoComplete="name"
+                    placeholder="Exemplo: Prof. Marina"
+                    className="w-full min-h-[3rem] px-3.5 rounded-xl border-2 border-soft-border bg-card text-ink font-semibold"
+                  />
+                </label>
+
+                <div className="space-y-1.5">
+                  <span className="font-bold text-sm block">Tipo de perfil (obrigatório)</span>
+                  <div role="group" aria-label="Tipo de perfil" className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      aria-pressed={tipoPerfil === 'educador'}
+                      onClick={() => setTipoPerfil('educador')}
+                      className={`btn-pill w-full ${
+                        tipoPerfil === 'educador'
+                          ? 'bg-mint-active text-ink border-mint-active-b'
+                          : 'bg-card text-ink border-soft-border'
+                      }`}
+                    >
+                      Educador {tipoPerfil === 'educador' ? '✓' : ''}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={tipoPerfil === 'responsavel'}
+                      onClick={() => setTipoPerfil('responsavel')}
+                      className={`btn-pill w-full ${
+                        tipoPerfil === 'responsavel'
+                          ? 'bg-mint-active text-ink border-mint-active-b'
+                          : 'bg-card text-ink border-soft-border'
+                      }`}
+                    >
+                      Responsável {tipoPerfil === 'responsavel' ? '✓' : ''}
+                    </button>
+                  </div>
+                </div>
+              </>
             )}
 
             <label className="block space-y-1.5">

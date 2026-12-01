@@ -12,7 +12,8 @@ export const preferenciaSensorialSchema = z
     volEfeitos: z.number().int().min(0).max(100).default(70),
     volMusica: z.number().int().min(0).max(100).default(0),
     volVoz: z.number().int().min(0).max(100).default(85),
-    ttsAtivo: z.boolean().default(false)
+    ttsAtivo: z.boolean().default(false),
+    enunciadoAbertoPorPadrao: z.boolean().default(true)
   })
   .refine((data) => !(data.lowSensory && data.highContrast), {
     message: 'Modo Low-Sensory e Alto Contraste não podem ficar ativos juntos',
@@ -29,5 +30,6 @@ export const DEFAULT_PREFERENCIAS: PreferenciaSensorialInput = {
   volEfeitos: 70,
   volMusica: 0,
   volVoz: 85,
-  ttsAtivo: false
+  ttsAtivo: false,
+  enunciadoAbertoPorPadrao: true
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import {
   createXRStore,
@@ -16,6 +16,7 @@ import { useSensory } from '../../context/SensoryContext';
 interface SensoryStage3DProps {
   modoVisual: ModoSensorialVisual;
   onExitAr?: () => void;
+  onArFallback?: (modo: 'mesa-3d' | 'webar', fallback: boolean) => void;
   onPlacedChange?: (placed: boolean) => void;
   canPlaceInAr?: boolean;
   arOverlay?: React.ReactNode;
@@ -28,6 +29,7 @@ interface SensoryStage3DProps {
 interface XrWorldProps {
   isWebArMode: boolean;
   canPlaceInAr: boolean;
+  arScale: number;
   anchorMatrix: THREE.Matrix4 | null;
   onAnchor: (matrix: THREE.Matrix4) => void;
   onSurfaceDetected: (detected: boolean) => void;
@@ -38,9 +40,51 @@ interface XrWorldProps {
   children: React.ReactNode;
 }
 
+function StereoRenderPass() {
+  const { gl, scene, camera, size } = useThree();
+  const stereoRef = useRef<THREE.StereoCamera>(new THREE.StereoCamera());
+
+  useEffect(() => {
+    stereoRef.current.eyeSep = 0.06;
+    stereoRef.current.aspect = 0.5;
+    return () => {
+      gl.setScissorTest(false);
+      gl.setViewport(0, 0, size.width, size.height);
+      gl.setScissor(0, 0, size.width, size.height);
+    };
+  }, [gl, size.width, size.height]);
+
+  useFrame(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    const stereo = stereoRef.current;
+    stereo.eyeSep = 0.06;
+    stereo.aspect = 0.5;
+    camera.updateMatrixWorld();
+    stereo.update(camera);
+
+    const halfWidth = size.width / 2;
+    const height = size.height;
+
+    gl.setScissorTest(true);
+
+    gl.setScissor(0, 0, halfWidth, height);
+    gl.setViewport(0, 0, halfWidth, height);
+    gl.render(scene, stereo.cameraL);
+
+    gl.setScissor(halfWidth, 0, halfWidth, height);
+    gl.setViewport(halfWidth, 0, halfWidth, height);
+    gl.render(scene, stereo.cameraR);
+
+    gl.setScissorTest(false);
+  }, 1);
+
+  return null;
+}
+
 function XrWorld({
   isWebArMode,
   canPlaceInAr,
+  arScale,
   anchorMatrix,
   onAnchor,
   onSurfaceDetected,
@@ -139,7 +183,7 @@ function XrWorld({
 
       {showChildren && (
         <group ref={anchorGroupRef}>
-          <group scale={isInXr ? 0.14 : 1}>
+          <group scale={isInXr ? arScale : 1}>
             {children}
           </group>
         </group>
@@ -166,6 +210,7 @@ function XrWorld({
 export function SensoryStage3D({
   modoVisual,
   onExitAr,
+  onArFallback,
   onPlacedChange,
   canPlaceInAr = true,
   arOverlay,
@@ -189,6 +234,46 @@ export function SensoryStage3D({
   const [inXrSession, setInXrSession] = useState(false);
   const [surfaceDetected, setSurfaceDetected] = useState(false);
   const [anchorMatrix, setAnchorMatrix] = useState<THREE.Matrix4 | null>(null);
+  const [fallbackToast, setFallbackToast] = useState<string | null>(null);
+  const [arScale, setArScale] = useState(0.14);
+  const [vrBoxMode, setVrBoxMode] = useState(false);
+
+  function adjustArScale(delta: number) {
+    setArScale((prev) => Number(Math.min(0.28, Math.max(0.07, prev + delta)).toFixed(2)));
+  }
+
+  function handleRepositionAr() {
+    setAnchorMatrix(null);
+    setSurfaceDetected(false);
+    onPlacedChange?.(false);
+  }
+
+  useEffect(() => {
+    if (inXrSession) {
+      setVrBoxMode(false);
+    }
+  }, [inXrSession]);
+
+  function notifyArFallback(modo: 'mesa-3d' | 'webar', fallback: boolean, showToast: boolean) {
+    onArFallback?.(modo, fallback);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent<{ modo: 'mesa-3d' | 'webar'; fallback: boolean }>(
+          'inclusivamente:ar-fallback',
+          { detail: { modo, fallback } }
+        )
+      );
+    }
+    if (showToast) {
+      setFallbackToast('Acesso à câmera não autorizado. Continuando no modo 3D interativo.');
+    }
+  }
+
+  useEffect(() => {
+    if (!fallbackToast) return;
+    const timer = window.setTimeout(() => setFallbackToast(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [fallbackToast]);
 
   useEffect(() => {
     const unsubscribe = xrStore.subscribe((state) => {
@@ -227,6 +312,7 @@ export function SensoryStage3D({
         if (!cancelled) {
           setXrSupported(false);
           onPlacedChange?.(true);
+          notifyArFallback('mesa-3d', true, true);
         }
         return;
       }
@@ -236,12 +322,14 @@ export function SensoryStage3D({
           setXrSupported(supported);
           if (!supported) {
             onPlacedChange?.(true);
+            notifyArFallback('mesa-3d', true, true);
           }
         }
       } catch {
         if (!cancelled) {
           setXrSupported(false);
           onPlacedChange?.(true);
+          notifyArFallback('mesa-3d', true, true);
         }
       }
     }
@@ -254,6 +342,7 @@ export function SensoryStage3D({
 
   async function handleEnterAr() {
     if (!xrSupported) {
+      notifyArFallback('mesa-3d', true, true);
       onExitAr?.();
       return;
     }
@@ -261,7 +350,9 @@ export function SensoryStage3D({
       setAnchorMatrix(null);
       setSurfaceDetected(false);
       await xrStore.enterAR();
+      notifyArFallback('webar', false, false);
     } catch {
+      notifyArFallback('mesa-3d', true, true);
       onExitAr?.();
     }
   }
@@ -313,6 +404,16 @@ export function SensoryStage3D({
       className="fixed inset-0 z-0 w-screen h-screen overflow-hidden"
       style={{ backgroundColor: inXrSession ? 'transparent' : stageBg }}
     >
+      {fallbackToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-40 max-w-md w-[92vw] px-4 py-3 rounded-2xl bg-cream text-ink border-2 border-soft-border shadow-lg text-sm font-bold text-center pointer-events-auto"
+        >
+          {fallbackToast}
+        </div>
+      )}
+
       {modoVisual === 'webar' && xrSupported && !inXrSession && (
         <div className="fixed inset-0 z-30 flex items-center justify-center p-4 pointer-events-auto">
           <div className="card-tactile bg-cream p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
@@ -331,6 +432,28 @@ export function SensoryStage3D({
         </div>
       )}
 
+      {!inXrSession && (
+        <button
+          type="button"
+          aria-pressed={vrBoxMode}
+          onClick={() => setVrBoxMode((prev) => !prev)}
+          className={`fixed top-[4.25rem] right-3 sm:top-[4.5rem] sm:right-4 z-30 pointer-events-auto btn-pill !min-h-[2.4rem] !py-1 !px-3.5 text-xs sm:text-sm shadow-sm ${
+            vrBoxMode
+              ? 'bg-mint-active text-ink border-mint-active-b'
+              : 'bg-cream text-ink border-soft-border'
+          }`}
+        >
+          {vrBoxMode ? 'Sair do VR' : 'VR Box'}
+        </button>
+      )}
+
+      {vrBoxMode && !inXrSession && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-soft-border/80 z-20 pointer-events-none"
+        />
+      )}
+
       <div className="relative z-10 w-full h-full">
         <Canvas
           dpr={[1, 1.75]}
@@ -343,6 +466,7 @@ export function SensoryStage3D({
             <XrWorld
               isWebArMode={modoVisual === 'webar'}
               canPlaceInAr={canPlaceInAr}
+              arScale={arScale}
               anchorMatrix={anchorMatrix}
               onAnchor={(matrix) => {
                 setAnchorMatrix(matrix);
@@ -357,8 +481,10 @@ export function SensoryStage3D({
               {children}
             </XrWorld>
 
+            {vrBoxMode && !inXrSession && <StereoRenderPass />}
+
             <XRDomOverlay className="fixed inset-0 pointer-events-none flex flex-col justify-between p-4">
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -369,6 +495,48 @@ export function SensoryStage3D({
                 >
                   ← Sair
                 </button>
+
+                {anchorMatrix && (
+                  <div
+                    className="flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Diminuir escala"
+                      disabled={arScale <= 0.07}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        adjustArScale(-0.03);
+                      }}
+                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Aumentar escala"
+                      disabled={arScale >= 0.28}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        adjustArScale(0.03);
+                      }}
+                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRepositionAr();
+                      }}
+                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !py-1 !px-3.5 text-xs sm:text-sm"
+                    >
+                      Reposicionar
+                    </button>
+                  </div>
+                )}
               </div>
 
               {!anchorMatrix && surfaceDetected && (

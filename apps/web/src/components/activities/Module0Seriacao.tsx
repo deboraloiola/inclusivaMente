@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { CheckIcon } from '../hud/AppIcons';
@@ -188,7 +188,32 @@ export function Module0Seriacao({
         }
       }
     }
-    return bestIdx;
+    if (bestIdx !== null) return bestIdx;
+
+    if (typeof window === 'undefined') return null;
+    const isInStageArea = clientY >= 56 && clientY <= window.innerHeight - 140;
+    if (!isInStageArea) return null;
+
+    if (isWebAr) {
+      const bandWidth = Math.min(window.innerWidth * 0.86, cylinderCount * 150);
+      const bandLeft = (window.innerWidth - bandWidth) / 2;
+      const bandRight = bandLeft + bandWidth;
+      if (clientX < bandLeft - 48 || clientX > bandRight + 48) return null;
+      const normalized = Math.max(0, Math.min(0.9999, (clientX - bandLeft) / bandWidth));
+      return Math.floor(normalized * cylinderCount);
+    }
+
+    let nearestIdx: number | null = null;
+    let nearestDist = Infinity;
+    for (const rect of rects) {
+      const cx = (rect.left + rect.right) / 2;
+      const dist = Math.abs(clientX - cx);
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearestIdx = rect.index;
+      }
+    }
+    return nearestDist <= 96 ? nearestIdx : null;
   }
 
   handlersRef.current = {
@@ -329,20 +354,11 @@ export function Module0Seriacao({
       </div>
     );
 
-    const yesNoQuestionBanner = (
-      <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
-        <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
-          <p className="text-base sm:text-xl font-extrabold text-ink m-0">
-            Os cilindros estão do menor para o maior?
-          </p>
-        </div>
-      </div>
-    );
-
     return (
       <>
         <SensoryStage3D
           modoVisual={modoVisual}
+          canPlaceInAr={true}
           onExitAr={onExitAr}
           onPlacedChange={setArPlaced}
           arOverlay={
@@ -367,7 +383,6 @@ export function Module0Seriacao({
           />
         </SensoryStage3D>
 
-        {arPlaced && !isWebAr && yesNoQuestionBanner}
         {arPlaced && !isWebAr && yesNoDeck}
       </>
     );
@@ -433,6 +448,7 @@ export function Module0Seriacao({
                 aria-pressed={isActive}
                 aria-label={`Cilindro carta ${i + 1}`}
                 onPointerDown={(e) => {
+                  e.stopPropagation();
                   if (isSolvedOrdering || e.button !== 0) return;
                   const initial: DragState = {
                     height: h,
@@ -474,20 +490,27 @@ export function Module0Seriacao({
     </div>
   );
 
-  const orderingQuestionBanner = (
-    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
-      <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
-        <p className="text-base sm:text-xl font-extrabold text-ink m-0">
-          Organize os cilindros do menor para o maior
-        </p>
+  const dragPreview = dragState?.active ? (
+    <div
+      aria-hidden="true"
+      className="fixed pointer-events-none z-50 w-[5.25rem] h-[7.75rem] rounded-2xl p-1.5 bg-cream border-[3px] border-mint-active-b shadow-2xl flex items-center justify-center"
+      style={{
+        left: `${dragState.x}px`,
+        top: `${dragState.y}px`,
+        transform: 'translate(-50%, -60%) scale(1.06)'
+      }}
+    >
+      <div className="w-full h-full rounded-xl bg-card/75 overflow-hidden border border-soft-border/60">
+        <Cylinder3DCardVisual height={dragState.height} color={dragState.color} />
       </div>
     </div>
-  );
+  ) : null;
 
   return (
     <>
       <SensoryStage3D
         modoVisual={modoVisual}
+        canPlaceInAr={true}
         onExitAr={onExitAr}
         onPlacedChange={setArPlaced}
         arOverlay={
@@ -498,6 +521,7 @@ export function Module0Seriacao({
               </p>
             </div>
             {cardDeck}
+            {dragPreview}
           </div>
         }
         cameraPosition={[0, 2.45, cylinderCount >= 5 ? 8.2 : cylinderCount === 4 ? 7.4 : 6.6]}
@@ -514,24 +538,8 @@ export function Module0Seriacao({
         />
       </SensoryStage3D>
 
-      {arPlaced && !isWebAr && orderingQuestionBanner}
       {arPlaced && !isWebAr && cardDeck}
-
-      {dragState?.active && (
-        <div
-          aria-hidden="true"
-          className="fixed pointer-events-none z-50 w-[5.25rem] h-[7.75rem] rounded-2xl p-1.5 bg-cream border-[3px] border-mint-active-b shadow-2xl flex items-center justify-center"
-          style={{
-            left: `${dragState.x}px`,
-            top: `${dragState.y}px`,
-            transform: 'translate(-50%, -60%) scale(1.06)'
-          }}
-        >
-          <div className="w-full h-full rounded-xl bg-card/75 overflow-hidden border border-soft-border/60">
-            <Cylinder3DCardVisual height={dragState.height} color={dragState.color} />
-          </div>
-        </div>
-      )}
+      {!isWebAr && dragPreview}
     </>
   );
 }

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { and, eq } from 'drizzle-orm';
 import {
   createAlunoSchema,
+  updateAlunoSchema,
   DEFAULT_PREFERENCIAS,
   preferenciaSensorialSchema
 } from '@inclusivamente/shared';
@@ -78,6 +79,74 @@ export async function alunosRoutes(app: FastifyInstance) {
     });
 
     return reply.status(201).send({ aluno: created });
+  });
+
+  app.patch('/api/alunos/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    if (!(await hasAlunoAccess(request.educadorId!, id))) {
+      return reply.status(403).send({ error: 'Acesso não permitido a este perfil' });
+    }
+
+    const parsed = updateAlunoSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({ error: 'Dados inválidos', details: parsed.error.flatten() });
+    }
+
+    const { nomeApelido, faixaEtaria, avatarId } = parsed.data;
+    const updates: Partial<{
+      nomeApelido: string;
+      faixaEtaria: string;
+      avatarId: string;
+    }> = {};
+
+    if (nomeApelido !== undefined) updates.nomeApelido = nomeApelido;
+    if (faixaEtaria !== undefined) updates.faixaEtaria = faixaEtaria;
+    if (avatarId !== undefined) updates.avatarId = avatarId;
+
+    if (Object.keys(updates).length === 0) {
+      const [current] = await db
+        .select({
+          id: perfisAluno.id,
+          nomeApelido: perfisAluno.nomeApelido,
+          faixaEtaria: perfisAluno.faixaEtaria,
+          avatarId: perfisAluno.avatarId,
+          criadoEm: perfisAluno.criadoEm
+        })
+        .from(perfisAluno)
+        .where(eq(perfisAluno.id, id));
+      if (!current) {
+        return reply.status(404).send({ error: 'Perfil não encontrado' });
+      }
+      return reply.send({ aluno: current });
+    }
+
+    const [updated] = await db
+      .update(perfisAluno)
+      .set(updates)
+      .where(eq(perfisAluno.id, id))
+      .returning({
+        id: perfisAluno.id,
+        nomeApelido: perfisAluno.nomeApelido,
+        faixaEtaria: perfisAluno.faixaEtaria,
+        avatarId: perfisAluno.avatarId,
+        criadoEm: perfisAluno.criadoEm
+      });
+
+    if (!updated) {
+      return reply.status(404).send({ error: 'Perfil não encontrado' });
+    }
+
+    return reply.send({ aluno: updated });
+  });
+
+  app.delete('/api/alunos/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    if (!(await hasAlunoAccess(request.educadorId!, id))) {
+      return reply.status(403).send({ error: 'Acesso não permitido a este perfil' });
+    }
+
+    await db.delete(perfisAluno).where(eq(perfisAluno.id, id));
+    return reply.send({ ok: true });
   });
 
   app.get('/api/alunos/:id/preferencias', async (request, reply) => {

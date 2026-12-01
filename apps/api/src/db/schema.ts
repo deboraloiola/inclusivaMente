@@ -15,6 +15,8 @@ export const educadores = pgTable('educadores', {
   nome: varchar('nome', { length: 100 }).notNull(),
   email: varchar('email', { length: 180 }).notNull().unique(),
   senhaHash: text('senha_hash').notNull(),
+  tipoPerfil: varchar('tipo_perfil', { length: 20 }).notNull().default('educador'),
+  neonAuthUserId: varchar('neon_auth_user_id', { length: 120 }).unique(),
   criadoEm: timestamp('criado_em', { withTimezone: true }).defaultNow().notNull()
 });
 
@@ -66,6 +68,7 @@ export const preferenciasSensoriais = pgTable('preferencias_sensoriais', {
   volMusica: integer('vol_musica').notNull().default(0),
   volVoz: integer('vol_voz').notNull().default(85),
   ttsAtivo: boolean('tts_ativo').notNull().default(false),
+  enunciadoAbertoPorPadrao: boolean('enunciado_aberto_por_padrao').notNull().default(true),
   atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).defaultNow().notNull()
 });
 
@@ -77,6 +80,7 @@ export const configuracoesAtividade = pgTable(
       .references(() => perfisAluno.id, { onDelete: 'cascade' }),
     moduloId: varchar('modulo_id', { length: 50 }).notNull(),
     faseId: varchar('fase_id', { length: 60 }).notNull(),
+    ritmo: varchar('ritmo', { length: 20 }).notNull().default('padrao'),
     parametros: jsonb('parametros').$type<Record<string, unknown>>().notNull().default({}),
     atualizadoEm: timestamp('atualizado_em', { withTimezone: true }).defaultNow().notNull()
   },
@@ -106,6 +110,8 @@ export const resultadosAtividade = pgTable('resultados_atividade', {
   moduloId: varchar('modulo_id', { length: 50 }).notNull(),
   faseId: varchar('fase_id', { length: 60 }).notNull(),
   tentativas: integer('tentativas').notNull().default(1),
+  tempoSegundos: integer('tempo_segundos').notNull().default(0),
+  dicasUsadas: integer('dicas_usadas').notNull().default(0),
   concluido: boolean('concluido').notNull().default(false),
   detalhes: jsonb('detalhes').$type<Record<string, unknown>>().notNull().default({}),
   registradoEm: timestamp('registrado_em', { withTimezone: true }).defaultNow().notNull()

@@ -4,7 +4,7 @@ import { useSensory } from '../../context/SensoryContext';
 import { SwitchToggle } from '../hud/SwitchToggle';
 
 export function SensorySwitchesList() {
-  const { prefs, updatePrefs } = useSensory();
+  const { prefs, updatePrefs, syncStatus } = useSensory();
   const baseId = useId();
   const tema = prefs.temaVisual;
   const isHighContrast = prefs.highContrast;
@@ -55,7 +55,56 @@ export function SensorySwitchesList() {
     ? '#464039'
     : '#525B66';
 
+  const accentColor = isHighContrast
+    ? '#FFE838'
+    : tema === 'gradient-glow'
+    ? '#47C978'
+    : tema === 'flat'
+    ? '#39A96B'
+    : tema === 'cartoon'
+    ? '#2E7A26'
+    : '#218358';
+
+  const statusBannerStyle = (): React.CSSProperties => {
+    if (isHighContrast) {
+      return {
+        backgroundColor: '#1B2027',
+        border: '1.5px solid #FFE838',
+        color: '#FAF7F2'
+      };
+    }
+    if (tema === 'gradient-glow') {
+      return {
+        backgroundColor: 'rgba(71, 201, 120, 0.14)',
+        border: '1px solid rgba(71, 201, 120, 0.36)',
+        color: '#FAF7F2'
+      };
+    }
+    if (syncStatus === 'offline-pending') {
+      return {
+        backgroundColor: '#FBF1D9',
+        border: '1.5px solid #D9B76C',
+        color: '#3D2B1F'
+      };
+    }
+    return {
+      backgroundColor: '#E6F3EC',
+      border: '1.5px solid #9ECAB3',
+      color: '#264436'
+    };
+  };
+
   const rowStyle = getRowStyle();
+
+  const volumeControls: Array<{
+    key: 'volVoz' | 'volEfeitos' | 'volMusica';
+    label: string;
+    value: number;
+  }> = [
+    { key: 'volVoz', label: 'Volume da voz', value: prefs.volVoz },
+    { key: 'volEfeitos', label: 'Volume dos efeitos', value: prefs.volEfeitos },
+    { key: 'volMusica', label: 'Volume da música', value: prefs.volMusica }
+  ];
 
   return (
     <div className="space-y-3">
@@ -118,6 +167,87 @@ export function SensorySwitchesList() {
           ariaLabelledBy={`${baseId}-dyslexia`}
           onChange={(next) => updatePrefs({ openDyslexic: next })}
         />
+      </div>
+
+      <div
+        style={rowStyle}
+        className="flex items-center justify-between gap-4 p-4 rounded-2xl"
+      >
+        <div className="space-y-0.5">
+          <div id={`${baseId}-enunciado`} className="font-extrabold text-[0.95rem]">
+            Enunciados abertos por padrão
+          </div>
+          <p className="text-sm m-0" style={{ color: mutedColor }}>
+            Mostra a pergunta da atividade aberta automaticamente ao entrar na tela.
+          </p>
+        </div>
+        <SwitchToggle
+          checked={prefs.enunciadoAbertoPorPadrao}
+          ariaLabelledBy={`${baseId}-enunciado`}
+          onChange={(next) => updatePrefs({ enunciadoAbertoPorPadrao: next })}
+        />
+      </div>
+
+      <div
+        style={rowStyle}
+        className="flex items-center justify-between gap-4 p-4 rounded-2xl"
+      >
+        <div className="space-y-0.5">
+          <div id={`${baseId}-tts`} className="font-extrabold text-[0.95rem]">
+            Leitura de voz (TTS)
+          </div>
+          <p className="text-sm m-0" style={{ color: mutedColor }}>
+            Lê em voz alta os enunciados e dicas das atividades.
+          </p>
+        </div>
+        <SwitchToggle
+          checked={prefs.ttsAtivo}
+          ariaLabelledBy={`${baseId}-tts`}
+          onChange={(next) => updatePrefs({ ttsAtivo: next })}
+        />
+      </div>
+
+      <div style={rowStyle} className="p-4 rounded-2xl space-y-3.5">
+        <div className="font-extrabold text-[0.95rem]">Controles de áudio</div>
+        <div className="space-y-3">
+          {volumeControls.map(({ key, label, value }) => {
+            const sliderId = `${baseId}-${key}`;
+            return (
+              <div key={key} className="space-y-1">
+                <div className="flex items-center justify-between gap-2 text-sm font-bold">
+                  <label htmlFor={sliderId}>{label}</label>
+                  <span style={{ color: mutedColor }}>{value}%</span>
+                </div>
+                <input
+                  id={sliderId}
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={value}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={value}
+                  aria-valuetext={`${value}%`}
+                  onChange={(event) => updatePrefs({ [key]: Number(event.target.value) })}
+                  style={{ accentColor }}
+                  className="w-full h-2 rounded-lg cursor-pointer"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        role="status"
+        aria-live="polite"
+        style={statusBannerStyle()}
+        className="px-4 py-2.5 rounded-xl text-sm font-bold"
+      >
+        {syncStatus === 'offline-pending'
+          ? 'Modo offline ativo. Suas alterações serão sincronizadas assim que a conexão retornar.'
+          : 'Preferências salvas automaticamente'}
       </div>
     </div>
   );

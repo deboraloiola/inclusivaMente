@@ -293,6 +293,12 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corBorda: '#53B0DC',
     fases: [
       {
+        id: 'geometria-figuras-2d',
+        titulo: 'Fase 0: Figuras planas (2D)',
+        descricao: 'Reconhecer círculo, quadrado, triângulo e retângulo',
+        exercicios: 3
+      },
+      {
         id: 'geometria-planificacao',
         titulo: 'Fase 1: Planificação (Sem erro)',
         descricao: 'Slider contínuo para abrir e fechar sólidos 3D'

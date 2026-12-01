@@ -4,6 +4,9 @@ import cors from '@fastify/cors';
 import { authRoutes } from './routes/auth.js';
 import { alunosRoutes } from './routes/alunos.js';
 import { progressoRoutes } from './routes/progresso.js';
+import { configuracoesRoutes } from './routes/configuracoes.js';
+import { sessoesRoutes } from './routes/sessoes.js';
+import { desempenhoRoutes } from './routes/desempenho.js';
 
 export function buildServer() {
   const app = Fastify({ logger: true });
@@ -18,6 +21,9 @@ export function buildServer() {
   app.register(authRoutes);
   app.register(alunosRoutes);
   app.register(progressoRoutes);
+  app.register(configuracoesRoutes);
+  app.register(sessoesRoutes);
+  app.register(desempenhoRoutes);
 
   return app;
 }

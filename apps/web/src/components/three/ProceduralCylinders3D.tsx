@@ -121,6 +121,7 @@ export function ProceduralCylinders3D({
 }: ProceduralCylinders3DProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const { camera, gl } = useThree();
+  const groupRef = useRef<THREE.Group>(null);
   const projVec = useRef(new THREE.Vector3());
   const spacing = 1.4;
   const startX = -((slots.length - 1) * spacing) / 2;
@@ -132,19 +133,26 @@ export function ProceduralCylinders3D({
   }, []);
 
   useFrame(() => {
-    if (!slotBoundsRef || !interactive) return;
+    if (!slotBoundsRef || !interactive || !groupRef.current) return;
     const canvasRect = gl.domElement.getBoundingClientRect();
     if (canvasRect.width === 0 || canvasRect.height === 0) return;
+    const group = groupRef.current;
     const rects: SlotScreenRect[] = slots.map((slot, idx) => {
       const x = startX + idx * spacing;
-      projVec.current.set(x, 0.29, 0).project(camera);
+      projVec.current.set(x, 0.29, 0);
+      group.localToWorld(projVec.current);
+      projVec.current.project(camera);
       const cx = canvasRect.left + ((projVec.current.x + 1) / 2) * canvasRect.width;
       const bottomY = canvasRect.top + ((-projVec.current.y + 1) / 2) * canvasRect.height;
 
-      projVec.current.set(x, 2.35, 0).project(camera);
+      projVec.current.set(x, 2.35, 0);
+      group.localToWorld(projVec.current);
+      projVec.current.project(camera);
       const topY = canvasRect.top + ((-projVec.current.y + 1) / 2) * canvasRect.height;
 
-      projVec.current.set(x + spacing * 0.45, 0.29, 0).project(camera);
+      projVec.current.set(x + spacing * 0.45, 0.29, 0);
+      group.localToWorld(projVec.current);
+      projVec.current.project(camera);
       const edgeX = canvasRect.left + ((projVec.current.x + 1) / 2) * canvasRect.width;
       const halfW = Math.max(44, Math.abs(edgeX - cx));
 
@@ -160,7 +168,7 @@ export function ProceduralCylinders3D({
   });
 
   return (
-    <group position={[0, 0, 0]}>
+    <group ref={groupRef} position={[0, 0, 0]}>
       <mesh position={[0, 0.14, 0]} receiveShadow castShadow>
         <boxGeometry args={[slots.length * spacing + 1.0, 0.28, 2.0]} />
         <meshStandardMaterial color="#D5BC94" roughness={0.8} />

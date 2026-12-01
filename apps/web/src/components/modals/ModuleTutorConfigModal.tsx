@@ -9,6 +9,7 @@ import type {
   ModoSensorialVisual,
   ModuloCatalogo,
   ModuloPlanoConfig,
+  RitmoAtividade,
   TemaVisual
 } from '@inclusivamente/shared';
 import { useSensory } from '../../context/SensoryContext';
@@ -16,7 +17,7 @@ import {
   getActiveFasesSequence,
   loadModuloPlan,
   reorderFases,
-  saveModuloPlan
+  saveModuloPlanRemote
 } from '../../lib/modulePlan';
 import { CartoonCrayonButton } from '../cartoon/CartoonCanvas';
 import { CheckIcon } from '../hud/AppIcons';
@@ -229,7 +230,7 @@ export function ModuleTutorConfigModal({
         modoVisual: 'mesa-3d'
       };
       setPlan(fallbackPlan);
-      saveModuloPlan(alunoId, fallbackPlan);
+      void saveModuloPlanRemote(alunoId, modulo, fallbackPlan);
     }
   }, [open, modulo, plan, arSupported, alunoId]);
 
@@ -266,7 +267,9 @@ export function ModuleTutorConfigModal({
 
   function commitPlan(nextPlan: ModuloPlanoConfig) {
     setPlan(nextPlan);
-    saveModuloPlan(alunoId, nextPlan);
+    if (modulo) {
+      void saveModuloPlanRemote(alunoId, modulo, nextPlan);
+    }
     setLastActiveWarning(false);
   }
 
@@ -316,6 +319,11 @@ export function ModuleTutorConfigModal({
     if (!activePlan) return;
     if (modoVisual === 'webar' && arSupported !== true) return;
     commitPlan({ ...activePlan, modoVisual });
+  }
+
+  function handleChangeRitmo(ritmo: RitmoAtividade) {
+    if (!activePlan) return;
+    commitPlan({ ...activePlan, ritmo });
   }
 
   function handleTestSequence() {
@@ -562,6 +570,42 @@ export function ModuleTutorConfigModal({
                 )}
               </Droppable>
             </DragDropContext>
+          </div>
+
+          <div
+            style={styles.summaryBar}
+            className="p-4 rounded-2xl space-y-2.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="text-sm font-extrabold">Ritmo da atividade</div>
+                <p className="text-xs font-semibold m-0" style={{ color: styles.mutedColor }}>
+                  Lento usa voz mais pausada e mais tempo nas instruções
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-2" role="group" aria-label="Ritmo da atividade">
+                {(
+                  [
+                    { value: 'padrao', label: 'Padrão' },
+                    { value: 'lento', label: 'Lento' }
+                  ] as const
+                ).map((option) => {
+                  const isSelected = (activePlan.ritmo ?? 'padrao') === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => handleChangeRitmo(option.value)}
+                      style={styles.getSubetapaPillStyle(isSelected)}
+                      className="px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-colors duration-150"
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {hasActive3dPhase && (
