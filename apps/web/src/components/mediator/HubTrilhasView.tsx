@@ -274,17 +274,17 @@ export function HubTrilhasView({
   ) {
     if (completed === 0) return null;
     return (
-      <div className="space-y-1.5 w-full max-w-[11rem]">
+      <div className="space-y-2 w-full">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.72rem] font-extrabold"
+            className="inline-flex items-center px-3.5 py-1 rounded-full text-[0.85rem] leading-tight font-extrabold whitespace-nowrap"
             style={{ backgroundColor: badgeBg, color: textColor }}
           >
             {isComplete ? 'Concluído' : `${completed}/${active} fases`}
           </span>
         </div>
         <div
-          className="h-1.5 w-full rounded-full overflow-hidden"
+          className="h-1.5 w-full max-w-[7rem] rounded-full overflow-hidden"
           style={{ backgroundColor: trackColor }}
           aria-hidden="true"
         >
