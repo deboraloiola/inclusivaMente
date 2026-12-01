@@ -60,7 +60,8 @@ export function ActivityRunner({
   onExit
 }: ActivityRunnerProps) {
   const effectiveQueue = useMemo<FasePlanoItem[]>(() => {
-    if (fasesQueue.length > 0) return fasesQueue;
+    const activeFases = fasesQueue.filter((item) => item.ativa);
+    if (activeFases.length > 0) return activeFases;
     const firstFase = modulo.fases[0];
     if (!firstFase) return [];
     return [
@@ -115,7 +116,6 @@ export function ActivityRunner({
       };
       localStorage.setItem(key, JSON.stringify(existing));
     } catch {
-      return;
     }
     if (aluno.id !== 'local-preview') {
       void api
