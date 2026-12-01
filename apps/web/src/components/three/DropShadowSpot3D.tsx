@@ -4,6 +4,81 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 let cachedShadowTexture: THREE.CanvasTexture | null = null;
+let cachedZoneIdleTexture: THREE.CanvasTexture | null = null;
+let cachedZoneActiveTexture: THREE.CanvasTexture | null = null;
+
+function createDropZoneTexture(active: boolean): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  if (active && cachedZoneActiveTexture) return cachedZoneActiveTexture;
+  if (!active && cachedZoneIdleTexture) return cachedZoneIdleTexture;
+
+  const width = 512;
+  const height = 288;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const pad = 16;
+  const r = 34;
+  const w = width - pad * 2;
+  const h = height - pad * 2;
+
+  ctx.beginPath();
+  ctx.moveTo(pad + r, pad);
+  ctx.lineTo(pad + w - r, pad);
+  ctx.quadraticCurveTo(pad + w, pad, pad + w, pad + r);
+  ctx.lineTo(pad + w, pad + h - r);
+  ctx.quadraticCurveTo(pad + w, pad + h, pad + w - r, pad + h);
+  ctx.lineTo(pad + r, pad + h);
+  ctx.quadraticCurveTo(pad, pad + h, pad, pad + h - r);
+  ctx.lineTo(pad, pad + r);
+  ctx.quadraticCurveTo(pad, pad, pad + r, pad);
+  ctx.closePath();
+
+  ctx.fillStyle = active ? 'rgba(128, 207, 243, 0.24)' : 'rgba(255, 253, 249, 0.14)';
+  ctx.fill();
+
+  ctx.strokeStyle = active ? 'rgba(56, 152, 204, 0.92)' : 'rgba(255, 253, 249, 0.55)';
+  ctx.lineWidth = active ? 8 : 5;
+  ctx.setLineDash([20, 14]);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+
+  if (active) {
+    cachedZoneActiveTexture = tex;
+  } else {
+    cachedZoneIdleTexture = tex;
+  }
+  return tex;
+}
+
+export function GroundDropZone3D({
+  position = [0, 0.01, 1.5],
+  width = 5.4,
+  depth = 2.6,
+  active = false
+}: {
+  position?: [number, number, number];
+  width?: number;
+  depth?: number;
+  active?: boolean;
+}) {
+  const texture = useMemo(() => createDropZoneTexture(active), [active]);
+  if (!texture) return null;
+
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+      <planeGeometry args={[width, depth]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} />
+    </mesh>
+  );
+}
 
 function getDropShadowTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;

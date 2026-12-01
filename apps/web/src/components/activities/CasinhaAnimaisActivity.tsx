@@ -6,6 +6,7 @@ import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import {
   DropShadowSpot3D,
+  GroundDropZone3D,
   SmoothPositionedGroup,
   resolveOverlapPositions
 } from '../three/DropShadowSpot3D';
@@ -138,18 +139,18 @@ function AnimalDropProjector({
         }
         inverseMatrix.copy(group.matrixWorld).invert();
         const localHit = hitPoint.clone().applyMatrix4(inverseMatrix);
-        const clampedX = Math.max(-4.2, Math.min(4.2, localHit.x));
-        const clampedZ = Math.max(-3.2, Math.min(3.6, localHit.z));
+        const clampedX = Math.max(-2.35, Math.min(2.35, localHit.x));
+        const clampedZ = Math.max(0.55, Math.min(2.55, localHit.z));
         return [clampedX, 0.05, clampedZ];
       }
 
       groundPlane.set(planeNormal, -0.05);
       const hit = raycaster.ray.intersectPlane(groundPlane, hitPoint);
       if (!hit) {
-        return [Math.max(-3.2, Math.min(3.2, pointer.x * 2.8)), 0.05, 1.15];
+        return [Math.max(-2.35, Math.min(2.35, pointer.x * 2.2)), 0.05, 1.5];
       }
-      const clampedX = Math.max(-4.2, Math.min(4.2, hitPoint.x));
-      const clampedZ = Math.max(-3.2, Math.min(3.6, hitPoint.z));
+      const clampedX = Math.max(-2.35, Math.min(2.35, hitPoint.x));
+      const clampedZ = Math.max(0.55, Math.min(2.55, hitPoint.z));
       return [clampedX, 0.05, clampedZ];
     };
 
@@ -455,7 +456,7 @@ export function CasinhaAnimaisActivity({
       resolveOverlapPositions(
         [...prev, { id: nextIdRef.current++, kind, position: finalPosition }],
         (item) => (item.kind === 'chicken' ? 0.3 : 0.38),
-        { minX: -4.2, maxX: 4.2, minZ: -3.2, maxZ: 3.6 }
+        { minX: -2.35, maxX: 2.35, minZ: 0.55, maxZ: 2.55 }
       )
     );
   }
@@ -627,13 +628,6 @@ export function CasinhaAnimaisActivity({
 
   return (
     <div ref={stageRef} className="relative flex flex-col justify-between gap-4 flex-1">
-      {stageHovered && !isSolved && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-x-4 top-20 bottom-36 z-10 rounded-3xl border-4 border-dashed border-[#53B0DC] bg-[#80CFF3]/10 transition-opacity"
-        />
-      )}
-
       <SensoryStage3D
         modoVisual={modoVisual}
         onExitAr={onExitAr}
@@ -653,6 +647,12 @@ export function CasinhaAnimaisActivity({
       >
         <AnimalDropProjector sceneGroupRef={sceneGroupRef} projectorRef={projectorRef} />
         <group ref={sceneGroupRef}>
+          <GroundDropZone3D
+            position={[0, 0.01, 1.55]}
+            width={5.4}
+            depth={2.5}
+            active={Boolean(stageHovered && !isSolved)}
+          />
           <DropShadowSpot3D position={dropPreviewPos} radius={0.52} />
           <group
             onClick={(e) => {
