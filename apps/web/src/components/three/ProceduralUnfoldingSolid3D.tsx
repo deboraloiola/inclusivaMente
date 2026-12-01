@@ -172,8 +172,8 @@ function createNormalizedTriangleGeometry(
     0, 0, height + zOffset
   ]);
   const uvs = flipNormal
-    ? new Float32Array([1, 0, 0, 0, 0.5, 1])
-    : new Float32Array([0, 0, 1, 0, 0.5, 1]);
+    ? new Float32Array([0, 0, 1, 0, 0.5, 1])
+    : new Float32Array([1, 0, 0, 0, 0.5, 1]);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
@@ -300,9 +300,13 @@ function DoubleRectFace({
   outsideFlipZ?: number;
   position?: [number, number, number];
 }) {
+  const isQuarterTurn = Math.abs(Math.abs(outsideFlipZ) - Math.PI / 2) < 0.01;
+  const outsideWidth = isQuarterTurn ? height : width;
+  const outsideHeight = isQuarterTurn ? width : height;
+
   return (
     <group position={position}>
-      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} castShadow={showFaces} receiveShadow>
+      <mesh position={[0, 0.0008, 0]} rotation={[-Math.PI / 2, 0, 0]} castShadow={showFaces} receiveShadow>
         <planeGeometry args={[width, height]} />
         <meshStandardMaterial
           map={showFaces ? (texture ?? undefined) : undefined}
@@ -313,8 +317,8 @@ function DoubleRectFace({
           roughness={0.55}
         />
       </mesh>
-      <mesh position={[0, -0.002, 0]} rotation={[Math.PI / 2, 0, outsideFlipZ]} castShadow={showFaces}>
-        <planeGeometry args={[width, height]} />
+      <mesh position={[0, -0.0008, 0]} rotation={[Math.PI / 2, 0, outsideFlipZ]} castShadow={showFaces}>
+        <planeGeometry args={[outsideWidth, outsideHeight]} />
         <meshStandardMaterial
           map={showFaces ? (texture ?? undefined) : undefined}
           color={showFaces ? (texture ? '#FAF7F2' : fallbackColor) : fallbackColor}
@@ -345,7 +349,7 @@ function DoubleTriFace({
 }) {
   return (
     <group rotation={rotation}>
-      <mesh geometry={frontGeo} position={[0, 0.002, 0]} castShadow={showFaces} receiveShadow>
+      <mesh geometry={frontGeo} position={[0, 0.0008, 0]} castShadow={showFaces} receiveShadow>
         <meshStandardMaterial
           map={showFaces ? (texture ?? undefined) : undefined}
           color={showFaces ? (texture ? '#FAF7F2' : fallbackColor) : fallbackColor}
@@ -355,7 +359,7 @@ function DoubleTriFace({
           roughness={0.55}
         />
       </mesh>
-      <mesh geometry={backGeo} position={[0, -0.002, 0]} castShadow={showFaces}>
+      <mesh geometry={backGeo} position={[0, -0.0008, 0]} castShadow={showFaces}>
         <meshStandardMaterial
           map={showFaces ? (texture ?? undefined) : undefined}
           color={showFaces ? (texture ? '#FAF7F2' : fallbackColor) : fallbackColor}
