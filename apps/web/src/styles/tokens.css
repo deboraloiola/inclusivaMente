@@ -1118,6 +1118,218 @@ body {
   transform: translateY(2px);
 }
 
+.btn-pill.btn-geo-inactive {
+  background-color: var(--bg-card);
+  border: 2px dashed var(--border-soft);
+  border-bottom-width: 3px;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+.btn-pill.btn-geo-solid.is-active {
+  background-color: #3A7CC2;
+  border-color: #255791;
+  color: #FAF7F2;
+}
+
+.btn-pill.btn-geo-faces.is-active {
+  background-color: #C5B1EC;
+  border-color: #8D72C8;
+  color: #2D3138;
+}
+
+.btn-pill.btn-geo-edges.is-active {
+  background-color: #FF9E75;
+  border-color: #D95826;
+  color: #2D3138;
+}
+
+.btn-pill.btn-geo-vertices.is-active {
+  background-color: #F5DF78;
+  border-color: #C9A426;
+  color: #2D3138;
+}
+
+body.theme-cartoon:not(.high-contrast) .btn-pill.btn-geo-solid.is-active {
+  background-color: #2E6F9E;
+  border-color: #1D4B6D;
+  color: #FFFDF8;
+}
+
+body.theme-cartoon:not(.high-contrast) .btn-pill.btn-geo-faces.is-active {
+  background-color: #DFC8F5;
+  border-color: #7E43A8;
+  color: #2D2A26;
+}
+
+body.theme-cartoon:not(.high-contrast) .btn-pill.btn-geo-edges.is-active {
+  background-color: #FFB088;
+  border-color: #C8501C;
+  color: #2D2A26;
+}
+
+body.theme-cartoon:not(.high-contrast) .btn-pill.btn-geo-vertices.is-active {
+  background-color: #FCE896;
+  border-color: #C89B22;
+  color: #2D2A26;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill.btn-geo-inactive {
+  background-color: #F4EDE0;
+  border: 2px dashed #C7B9A1;
+  color: #6B5647;
+  box-shadow: 0 3px 0 #DDD2BE;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill.btn-geo-solid.is-active {
+  background-color: #1E78D8;
+  color: #FFFDF5;
+  box-shadow: 0 5px 0 #1355A0;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill.btn-geo-faces.is-active {
+  background-color: #D9C2F5;
+  color: #3D2B1F;
+  box-shadow: 0 5px 0 #9D79CF;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill.btn-geo-edges.is-active {
+  background-color: #FF9C6E;
+  color: #3D2B1F;
+  box-shadow: 0 5px 0 #D95E26;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill.btn-geo-vertices.is-active {
+  background-color: #FFD633;
+  color: #3D2B1F;
+  box-shadow: 0 5px 0 #D9AE14;
+}
+
+body.theme-gradient-glow:not(.high-contrast) .btn-pill.btn-geo-inactive {
+  background-color: rgba(250, 247, 242, 0.07);
+  border: 2px dashed rgba(207, 194, 232, 0.42);
+  color: #D4C8EA;
+  box-shadow: none;
+}
+
+body.theme-gradient-glow:not(.high-contrast) .btn-pill.btn-geo-solid.is-active {
+  background-color: #38BDF8;
+  border-color: #0284C7;
+  color: #140529;
+  box-shadow: 0 4px 0 #0284C7, 0 8px 18px rgba(56, 189, 248, 0.28);
+}
+
+body.theme-gradient-glow:not(.high-contrast) .btn-pill.btn-geo-faces.is-active {
+  background-color: #C084FC;
+  border-color: #9333EA;
+  color: #140529;
+  box-shadow: 0 4px 0 #9333EA, 0 8px 18px rgba(192, 132, 252, 0.28);
+}
+
+body.theme-gradient-glow:not(.high-contrast) .btn-pill.btn-geo-edges.is-active {
+  background-color: #FF8A5B;
+  border-color: #D94F1E;
+  color: #140529;
+  box-shadow: 0 4px 0 #D94F1E, 0 8px 18px rgba(255, 138, 91, 0.28);
+}
+
+body.theme-gradient-glow:not(.high-contrast) .btn-pill.btn-geo-vertices.is-active {
+  background-color: #F7B928;
+  border-color: #D69811;
+  color: #230A47;
+  box-shadow: 0 4px 0 #D69811, 0 8px 18px rgba(247, 185, 40, 0.28);
+}
+
+body.low-sensory .btn-pill.btn-geo-solid.is-active {
+  background-color: #6E93BA;
+  border-color: #4B6B8E;
+  color: #FAF7F2;
+  box-shadow: none;
+}
+
+body.low-sensory .btn-pill.btn-geo-faces.is-active {
+  background-color: #BEB4D4;
+  border-color: #8E82AA;
+  color: #2D3138;
+  box-shadow: none;
+}
+
+body.low-sensory .btn-pill.btn-geo-edges.is-active {
+  background-color: #D9AD96;
+  border-color: #A87B64;
+  color: #2D3138;
+  box-shadow: none;
+}
+
+body.low-sensory .btn-pill.btn-geo-vertices.is-active {
+  background-color: #DFD5A6;
+  border-color: #B0A36E;
+  color: #2D3138;
+  box-shadow: none;
+}
+
+body.high-contrast .btn-pill.btn-geo-inactive {
+  background-color: #1F252E;
+  border: 2.5px dashed #A3B3C6;
+  color: #D4DCE6;
+  box-shadow: none;
+}
+
+body.high-contrast .btn-pill.btn-geo-solid.is-active {
+  background-color: #80CFF3;
+  border: 2.5px solid #FAF7F2;
+  color: #141920;
+}
+
+body.high-contrast .btn-pill.btn-geo-faces.is-active {
+  background-color: #D6B8FF;
+  border: 2.5px solid #FAF7F2;
+  color: #141920;
+}
+
+body.high-contrast .btn-pill.btn-geo-edges.is-active {
+  background-color: #FF9E75;
+  border: 2.5px solid #FAF7F2;
+  color: #141920;
+}
+
+body.high-contrast .btn-pill.btn-geo-vertices.is-active {
+  background-color: #FFE838;
+  border: 2.5px solid #FAF7F2;
+  color: #141920;
+}
+
+body.theme-gradient-glow.high-contrast .btn-pill.btn-geo-inactive {
+  background-color: #1F0B3D;
+  border: 2.5px dashed #C4B0F0;
+  color: #EFE6FF;
+  box-shadow: none;
+}
+
+body.theme-gradient-glow.high-contrast .btn-pill.btn-geo-solid.is-active {
+  background-color: #7DD3FC;
+  border: 2.5px solid #FAF7F2;
+  color: #120624;
+}
+
+body.theme-gradient-glow.high-contrast .btn-pill.btn-geo-faces.is-active {
+  background-color: #D8B4FE;
+  border: 2.5px solid #FAF7F2;
+  color: #120624;
+}
+
+body.theme-gradient-glow.high-contrast .btn-pill.btn-geo-edges.is-active {
+  background-color: #FDA47E;
+  border: 2.5px solid #FAF7F2;
+  color: #120624;
+}
+
+body.theme-gradient-glow.high-contrast .btn-pill.btn-geo-vertices.is-active {
+  background-color: #FFE838;
+  border: 2.5px solid #FAF7F2;
+  color: #120624;
+}
+
 .btn-cta-action {
   font-size: 1.15rem;
 }
