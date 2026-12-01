@@ -237,7 +237,7 @@ export function HubTrilhasView({
   const showOfflineBanner = isOffline || hasPendingSync;
 
   function renderOfflineBanner(tone: 'dark' | 'light') {
-    if (!showOfflineBanner) return null;
+    if (!isTutorMode || !showOfflineBanner) return null;
     const style =
       tone === 'dark'
         ? {
@@ -423,8 +423,8 @@ export function HubTrilhasView({
             <GradientGlowPandaAvatar />
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-display font-bold text-[1.55rem] sm:text-[1.95rem] leading-tight text-white m-0">
-                  Olá, <span className="text-[#FFE838]">{aluno.nomeApelido}</span>!
+                <h1 className="font-display font-bold text-[32px] sm:text-[2.1rem] leading-tight text-white m-0">
+                  Oláaa, <span className="text-[#FFE838]">{aluno.nomeApelido}</span>!
                 </h1>
                 {isTutorMode && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#F7B928] text-[#230A47]">
@@ -643,13 +643,13 @@ export function HubTrilhasView({
 
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-crayon crayon-title text-[2rem] sm:text-[2.55rem] leading-none text-[#2B2723] m-0">
-                    <span className="text-[#E03E36]">T</span>
-                    <span className="text-[#45A847]">r</span>
-                    <span className="text-[#7E43A8]">i</span>
-                    <span className="text-[#F07A28]">l</span>
-                    <span className="text-[#2E6F9E]">h</span>
-                    as de Matemática — <span className="text-[#2E6F9E]">{aluno.nomeApelido}</span>
+                  <h1 className="font-crayon crayon-title text-[32px] sm:text-[2.55rem] leading-none text-[#2B2723] m-0">
+                    <span className="text-[#E03E36]">O</span>
+                    <span className="text-[#45A847]">l</span>
+                    <span className="text-[#7E43A8]">á</span>
+                    <span className="text-[#F07A28]">a</span>
+                    <span className="text-[#2E6F9E]">a</span>,{' '}
+                    <span className="text-[#2E6F9E]">{aluno.nomeApelido}</span>!
                   </h1>
                   {isTutorMode && (
                     <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-[#7AD46B] text-[#1F3B1B] border-2 border-[#2E7A26]">
@@ -804,8 +804,8 @@ export function HubTrilhasView({
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-bold text-[1.65rem] sm:text-[2.05rem] leading-tight m-0 text-[#3D2B1F]">
-                    Trilhas de Matemática — <span className="text-[#1E78D8]">{aluno.nomeApelido}</span>
+                  <h1 className="font-bold text-[32px] sm:text-[2.05rem] leading-tight m-0 text-[#3D2B1F]">
+                    Oláaa, <span className="text-[#1E78D8]">{aluno.nomeApelido}</span>!
                   </h1>
                   {isTutorMode && (
                     <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-[#39A96B] text-[#FFFDF5]">
@@ -974,8 +974,8 @@ export function HubTrilhasView({
             <AvatarBadge avatarId={aluno.avatarId} size={46} />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-extrabold m-0">
-                  Trilhas de Matemática — {aluno.nomeApelido}
+                <h1 className="text-[32px] sm:text-3xl font-extrabold leading-tight m-0">
+                  Oláaa, {aluno.nomeApelido}!
                 </h1>
                 {isTutorMode && (
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-mint-active text-ink">
