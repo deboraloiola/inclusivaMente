@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { DEFAULT_PREFERENCIAS, type PreferenciaSensorialInput } from '@inclusivamente/shared';
 import { api } from '../lib/api';
 import { CartoonBackdrop } from '../components/cartoon/CartoonCanvas';
+import { FlatBackdrop } from '../components/flat/FlatThemeAssets';
 
 const STORAGE_KEY = 'inclusivamente_sensory_prefs';
 const PENDING_SYNC_KEY = 'inclusivamente_sensory_pending_sync';
@@ -138,6 +139,7 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {prefs.temaVisual === 'cartoon' && !prefs.highContrast && <CartoonBackdrop />}
+      {prefs.temaVisual === 'flat' && !prefs.highContrast && <FlatBackdrop />}
       {children}
     </SensoryContext.Provider>
   );

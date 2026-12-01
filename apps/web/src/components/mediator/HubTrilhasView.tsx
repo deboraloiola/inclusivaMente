@@ -19,6 +19,15 @@ import {
   CartoonShieldIcon,
   CartoonSquiggleUnderline
 } from '../cartoon/CartoonDoodles';
+import {
+  FLAT_MODULE_STYLES,
+  FlatBadgeShape,
+  FlatGearIcon,
+  FlatModuleIllustration,
+  FlatPandaAvatar,
+  FlatProfilesIcon,
+  FlatShieldIcon
+} from '../flat/FlatThemeAssets';
 
 const MODULE_TONE_CLASSES: Record<number, string> = {
   0: 'bg-sky-pastel border-sky-pastel-b',
@@ -178,6 +187,123 @@ export function HubTrilhasView({
                   <CartoonModuleDoodle ordem={modulo.ordem} />
                 </div>
               </CartoonPaperCard>
+            );
+          })}
+        </section>
+      </main>
+    );
+  }
+
+  if (prefs.temaVisual === 'flat' && !prefs.highContrast) {
+    return (
+      <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-4 sm:px-7 pt-6 sm:pt-8 pb-24 space-y-7 text-[#3D2B1F]">
+        <header className="club-header">
+          <div className="scout-ribbon" />
+
+          <div className="hidden sm:flex items-center gap-2.5 absolute top-5 right-6" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="w-6 h-6"><polygon points="12,2 22,20 2,20" fill="#FFD633" /></svg>
+            <svg viewBox="0 0 24 24" className="w-6 h-6"><polygon points="12,2 22,12 12,22 2,12" fill="#F47C20" /></svg>
+            <svg viewBox="0 0 24 24" className="w-6 h-6"><circle cx="12" cy="12" r="9.5" fill="#1E78D8" /><circle cx="12" cy="12" r="4" fill="#FFFDF5" /></svg>
+            <svg viewBox="0 0 24 24" className="w-6 h-6"><path d="M12,2 C18,6 20,13 12,22 C4,13 6,6 12,2 Z" fill="#39A96B" /></svg>
+          </div>
+
+          <div className="p-6 sm:p-7 flex flex-col gap-5">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 sm:pr-32">
+              <div className="w-20 h-20 rounded-full bg-[#D9F3FF] flex items-center justify-center shrink-0">
+                <FlatPandaAvatar />
+              </div>
+              <div className="space-y-1">
+                <h1 className="font-bold text-[1.65rem] sm:text-[2.05rem] leading-tight m-0 text-[#3D2B1F]">
+                  Trilhas de Matemática — <span className="text-[#1E78D8]">{aluno.nomeApelido}</span>
+                </h1>
+                <p className="text-[0.98rem] sm:text-[1.04rem] font-bold text-[#6B5647] m-0">
+                  Escolha um módulo abaixo na sequência para preparar a atividade da criança.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3.5">
+              <a href="/configuracoes" className="btn-toy btn-sand no-underline">
+                <FlatGearIcon />
+                <span>Configurações</span>
+              </a>
+
+              <button type="button" onClick={onChangePerfil} className="btn-toy btn-mint">
+                <FlatProfilesIcon />
+                <span>Trocar perfil</span>
+              </button>
+
+              <button
+                type="button"
+                onPointerDown={startHold}
+                onPointerUp={stopHold}
+                onPointerLeave={stopHold}
+                onPointerCancel={stopHold}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && timerRef.current === null) {
+                    startHold();
+                  }
+                }}
+                onKeyUp={stopHold}
+                className="btn-toy btn-tutor"
+              >
+                {holdProgress > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 bg-[#FFD633]/45 pointer-events-none"
+                    style={{ width: `${holdProgress}%` }}
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-2">
+                  <FlatShieldIcon />
+                  <span>{holdProgress > 0 ? `Segurando... ${holdProgress}%` : 'Painel do Tutor (Segure 3s)'}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <section
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          aria-label="Módulos de Matemática"
+        >
+          {MODULOS_CATALOGO.map((modulo) => {
+            const style = FLAT_MODULE_STYLES[modulo.ordem] ?? FLAT_MODULE_STYLES[0];
+            return (
+              <button
+                key={modulo.id}
+                type="button"
+                onClick={() => onSelectModulo(modulo)}
+                style={{ '--mod-shadow': style.shadow } as React.CSSProperties}
+                className="flat-module-card"
+              >
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <FlatBadgeShape num={modulo.ordem + 1} style={style} />
+                  <span className="pill-phase">
+                    {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
+                  </span>
+                </div>
+
+                <div className="relative z-10 my-3 pr-24 space-y-1">
+                  <h2 className="font-bold text-[1.35rem] leading-tight text-[#3D2B1F] m-0">
+                    {stripLeadingOrder(modulo.titulo)}
+                  </h2>
+                  <p className="text-[0.94rem] font-bold leading-snug text-[#6B5647] m-0">
+                    {modulo.subtitulo}
+                  </p>
+                </div>
+
+                <div className="relative z-10 pt-1">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[0.95rem] text-[#1E78D8]">
+                    <span>Preparar atividade</span>
+                    <ForwardIcon />
+                  </span>
+                </div>
+
+                <div className="absolute bottom-2 right-2 z-10 pointer-events-none">
+                  <FlatModuleIllustration ordem={modulo.ordem} />
+                </div>
+              </button>
             );
           })}
         </section>

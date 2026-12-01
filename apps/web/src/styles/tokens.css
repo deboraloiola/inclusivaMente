@@ -77,15 +77,15 @@ body.theme-cartoon {
   --deck-card-mint: #DDF2D8;
   --deck-card-sky: #AED8F5;
   --deck-card-peach: #F8D0A8;
-  --font-ui: 'Patrick Hand', 'Gaegu', cursive, sans-serif;
+  --font-ui: 'Comic Cat', 'Patrick Hand', 'Gaegu', cursive, sans-serif;
 }
 
 .font-crayon {
-  font-family: 'Caveat Brush', 'Gaegu', cursive;
+  font-family: 'Comic Cat', 'Caveat Brush', 'Gaegu', cursive;
 }
 
 .font-hand {
-  font-family: 'Gaegu', 'Patrick Hand', cursive;
+  font-family: 'Comic Cat', 'Gaegu', 'Patrick Hand', cursive;
 }
 
 .crayon-title {
@@ -111,9 +111,9 @@ body.theme-cartoon {
   outline: none;
   cursor: pointer;
   user-select: none;
-  font-family: 'Gaegu', cursive;
+  font-family: 'Comic Cat', 'Gaegu', cursive;
   font-weight: 700;
-  font-size: 1.12rem;
+  font-size: 1.05rem;
   transition: transform 180ms ease;
 }
 
@@ -171,14 +171,10 @@ body.theme-cartoon {
 
 body.theme-cartoon:not(.dyslexia-mode) h1,
 body.theme-cartoon:not(.dyslexia-mode) h2,
-body.theme-cartoon:not(.dyslexia-mode) h3 {
-  font-family: 'Caveat Brush', 'Gaegu', cursive;
-  letter-spacing: 0.015em;
-}
-
+body.theme-cartoon:not(.dyslexia-mode) h3,
 body.theme-cartoon:not(.dyslexia-mode) .btn-pill {
-  font-family: 'Gaegu', 'Patrick Hand', cursive;
-  font-size: 1.08rem;
+  font-family: 'Comic Cat', 'Caveat Brush', 'Gaegu', cursive;
+  letter-spacing: 0.015em;
 }
 
 body.theme-cartoon:not(.high-contrast) .bg-studio {
@@ -187,20 +183,36 @@ body.theme-cartoon:not(.high-contrast) .bg-studio {
   z-index: 10;
 }
 
-body.theme-cartoon:not(.high-contrast) .card-tactile {
-  background-color: rgba(255, 252, 244, 0.93);
-  border-radius: 26px 20px 28px 22px / 20px 26px 22px 28px;
-  border: 2.5px solid rgba(55, 49, 43, 0.72);
-  border-bottom-width: 4px;
-  box-shadow: 0 4px 0 rgba(55, 49, 43, 0.16);
+body.theme-cartoon:not(.high-contrast) .cartoon-decorated {
+  position: relative;
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
 }
 
-body.theme-cartoon:not(.high-contrast) .btn-pill {
-  border-radius: 20px 15px 22px 17px / 16px 21px 16px 20px;
-  border-width: 2.5px;
-  border-bottom-width: 4px;
-  border-color: #3E3730;
-  box-shadow: 0 3px 0 rgba(55, 49, 43, 0.18);
+body.theme-cartoon:not(.high-contrast) .cartoon-decorated > *:not(.cartoon-auto-canvas) {
+  position: relative;
+  z-index: 1;
+}
+
+.cartoon-auto-canvas {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cartoon-auto-card {
+  inset: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+}
+
+.cartoon-auto-btn {
+  inset: -6px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 12px);
 }
 
 body.theme-cartoon .btn-pill:hover {
@@ -209,18 +221,6 @@ body.theme-cartoon .btn-pill:hover {
 
 body.theme-cartoon .btn-pill:active {
   transform: scale(0.98) translateY(2px);
-}
-
-body.theme-cartoon .hud-deck {
-  border-radius: 26px 22px 24px 20px / 20px 24px 22px 26px;
-  border: 3px solid #1D4B6D;
-  box-shadow: 0 6px 0 rgba(29, 75, 109, 0.32);
-}
-
-body.theme-cartoon .hud-slot {
-  border-radius: 18px 14px 20px 15px / 15px 19px 14px 18px;
-  border: 2.5px solid #1D4B6D;
-  box-shadow: 3px 4px 0 rgba(29, 75, 109, 0.3);
 }
 
 body.theme-cartoon :focus-visible {
@@ -264,30 +264,159 @@ body.theme-flat {
   --deck-card-mint: #DFF5E8;
   --deck-card-sky: #C2F0FF;
   --deck-card-peach: #FFE0BA;
-  --font-ui: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Coolvetica', 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
 }
 
 body.theme-flat:not(.dyslexia-mode) h1,
 body.theme-flat:not(.dyslexia-mode) h2,
 body.theme-flat:not(.dyslexia-mode) h3,
-body.theme-flat:not(.dyslexia-mode) .btn-pill {
-  font-family: 'Fredoka', system-ui, sans-serif;
+body.theme-flat:not(.dyslexia-mode) .btn-pill,
+body.theme-flat:not(.dyslexia-mode) .btn-toy {
+  font-family: 'Coolvetica', 'Fredoka', system-ui, sans-serif;
+  letter-spacing: 0.01em;
 }
 
-body.theme-flat .bg-studio {
-  background: linear-gradient(180deg, #C2F0FF 0%, #C2F0FF 52%, #A3C867 52%, #A3C867 100%);
+.club-header {
+  background-color: #FFFDF5;
+  border-radius: 30px;
+  box-shadow: 0 8px 0 #D6CCB8;
+  position: relative;
+  overflow: hidden;
 }
 
-body.theme-flat .card-tactile {
-  border-radius: 28px;
-  border-width: 0;
-  box-shadow: 0 8px 0 var(--border-soft);
+.scout-ribbon {
+  height: 10px;
+  background: linear-gradient(90deg, #FFD633 0%, #FFD633 25%, #39A96B 25%, #39A96B 50%, #1E78D8 50%, #1E78D8 75%, #F47C20 75%, #F47C20 100%);
 }
 
-body.theme-flat .btn-pill {
+.btn-toy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.65rem 1.35rem;
   border-radius: 9999px;
-  border-width: 0;
-  box-shadow: 0 5px 0 rgba(61, 43, 31, 0.2);
+  border: none;
+  font-weight: 600;
+  font-size: 0.98rem;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-toy:hover {
+  transform: translateY(-2px);
+}
+
+.btn-toy:active {
+  transform: translateY(3px);
+}
+
+.btn-sand {
+  background-color: #F4EDE0;
+  color: #3D2B1F;
+  box-shadow: 0 5px 0 #DDD2BE;
+}
+
+.btn-mint {
+  background-color: #DFF5E8;
+  color: #26593D;
+  box-shadow: 0 5px 0 #B6DEC6;
+}
+
+.btn-tutor {
+  background-color: #1E78D8;
+  color: #FFFDF5;
+  box-shadow: 0 5px 0 #1355A0;
+}
+
+.flat-module-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 214px;
+  padding: 1.45rem 1.45rem 1.3rem;
+  border-radius: 28px;
+  background-color: #FFFDF5;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 8px 0 var(--mod-shadow, #D6CCB8);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.flat-module-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 0 var(--mod-shadow, #D6CCB8);
+}
+
+.flat-module-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 5px 0 var(--mod-shadow, #D6CCB8);
+}
+
+.pill-phase {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.78rem;
+  border-radius: 9999px;
+  background-color: #F4EDE0;
+  color: #6B5647;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+body.theme-flat:not(.high-contrast) .bg-studio {
+  background: transparent;
+  position: relative;
+  z-index: 10;
+}
+
+body.theme-flat:not(.high-contrast) .card-tactile {
+  background-color: #FFFDF5;
+  border-radius: 28px;
+  border: none;
+  box-shadow: 0 8px 0 #D6CCB8;
+}
+
+body.theme-flat:not(.high-contrast) .card-tactile.bg-card {
+  background-color: #F4EDE0;
+  box-shadow: 0 5px 0 #DDD2BE;
+}
+
+body.theme-flat:not(.high-contrast) .card-tactile.bg-mint {
+  background-color: #DFF5E8;
+  box-shadow: 0 6px 0 #89C9A5;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill {
+  border-radius: 9999px;
+  border: none;
+  box-shadow: 0 5px 0 #DDD2BE;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill.bg-mint-active {
+  background-color: #39A96B;
+  color: #FFFDF5;
+  box-shadow: 0 5px 0 #24784A;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill.bg-amber {
+  background-color: #FFD633;
+  color: #3D2B1F;
+  box-shadow: 0 5px 0 #D9AE14;
+}
+
+body.theme-flat:not(.high-contrast) .btn-pill.bg-deep-blue,
+body.theme-flat:not(.high-contrast) .btn-pill.bg-hud-blue {
+  background-color: #1E78D8;
+  color: #FFFDF5;
+  box-shadow: 0 5px 0 #1355A0;
 }
 
 body.theme-flat .btn-pill:hover {
@@ -301,14 +430,14 @@ body.theme-flat .btn-pill:active {
 
 body.theme-flat .hud-deck {
   border-radius: 28px;
-  border-width: 0;
-  box-shadow: 0 8px 0 var(--blue-hud-b);
+  border: none;
+  box-shadow: 0 8px 0 #1355A0;
 }
 
 body.theme-flat .hud-slot {
   border-radius: 20px;
-  border-width: 0;
-  box-shadow: 0 5px 0 var(--blue-hud-b);
+  border: none;
+  box-shadow: 0 5px 0 #1355A0;
 }
 
 body.theme-flat :focus-visible {
@@ -317,9 +446,7 @@ body.theme-flat :focus-visible {
 }
 
 body.theme-cartoon.high-contrast .bg-studio,
-body.theme-flat.high-contrast .bg-studio,
-body.theme-cartoon.low-sensory .bg-studio,
-body.theme-flat.low-sensory .bg-studio {
+body.theme-flat.high-contrast .bg-studio {
   background: var(--bg-studio);
 }
 

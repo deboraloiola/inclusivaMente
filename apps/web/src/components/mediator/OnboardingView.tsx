@@ -67,14 +67,16 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
   const isAnimationPaused = prefersReducedMotion || prefs.lowSensory;
 
   const isCartoon = prefs.temaVisual === 'cartoon' && !prefs.highContrast;
+  const isFlat = prefs.temaVisual === 'flat' && !prefs.highContrast;
+  const hasScenicBackdrop = isCartoon || isFlat;
 
   return (
     <main
       className={`relative z-10 min-h-screen w-full overflow-x-hidden flex flex-col justify-between px-6 py-8 ${
-        isCartoon ? 'text-[#2D2A26]' : 'text-[#FAF7F2]'
+        isCartoon ? 'text-[#2D2A26]' : isFlat ? 'text-[#3D2B1F]' : 'text-[#FAF7F2]'
       }`}
       style={
-        isCartoon
+        hasScenicBackdrop
           ? undefined
           : {
               background:
@@ -87,6 +89,8 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
           className={`px-3 py-1 rounded-full text-sm font-bold ${
             isCartoon
               ? 'bg-[#FFFDF8]/90 text-[#2D2A26] border-2 border-[#3E3730]'
+              : isFlat
+              ? 'bg-[#FFFDF5] text-[#3D2B1F] shadow-[0_4px_0_#D6CCB8]'
               : 'bg-[#FAF7F2]/20'
           }`}
         >
@@ -98,6 +102,8 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
           className={`btn-pill ${
             isCartoon
               ? 'bg-[#F8EFE0] text-[#2D2A26] border-[#3E3730]'
+              : isFlat
+              ? 'bg-[#F4EDE0] text-[#3D2B1F]'
               : 'bg-[#FAF7F2]/15 text-[#FAF7F2] border-[#FAF7F2]/40'
           }`}
         >
@@ -113,10 +119,18 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
         }`}
       >
         <div className="text-left space-y-4">
-          <h1 className={`text-3xl sm:text-4xl font-extrabold leading-tight m-0 ${isCartoon ? 'crayon-title text-[#2B2723]' : ''}`}>
+          <h1
+            className={`text-3xl sm:text-4xl font-extrabold leading-tight m-0 ${
+              isCartoon ? 'crayon-title text-[#2B2723]' : isFlat ? 'text-[#3D2B1F]' : ''
+            }`}
+          >
             {current.title}
           </h1>
-          <p className={`text-lg sm:text-xl max-w-[54ch] m-0 ${isCartoon ? 'text-[#2D2A26]' : 'text-[#FAF7F2]/90'}`}>
+          <p
+            className={`text-lg sm:text-xl max-w-[54ch] m-0 ${
+              isCartoon ? 'text-[#2D2A26]' : isFlat ? 'text-[#6B5647] font-bold' : 'text-[#FAF7F2]/90'
+            }`}
+          >
             {current.description}
           </p>
         </div>
