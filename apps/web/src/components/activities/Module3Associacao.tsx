@@ -176,9 +176,10 @@ export function Module3Associacao({
     );
   }
 
-  if (faseId === 'estrelas-ten-frame') {
+  if (faseId === 'estrelas-ten-frame' || faseId.startsWith('estrelas-nivel-')) {
     return (
       <TenFrameActivity
+        faseId={faseId}
         subetapa={subetapa}
         round={round}
         sessionSeed={sessionSeed}

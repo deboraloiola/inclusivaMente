@@ -3,6 +3,7 @@ import { useSensory } from '../../context/SensoryContext';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
 interface TenFrameActivityProps {
+  faseId: string;
   subetapa: string;
   round: number;
   sessionSeed?: number;
@@ -43,7 +44,12 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
   return copy;
 }
 
-function buildOptions(target: number, minVal: number, maxVal: number, seed: number): NumberCardItem[] {
+function buildOptions(
+  target: number,
+  minVal: number,
+  maxVal: number,
+  seed: number
+): NumberCardItem[] {
   const candidates = [target - 2, target - 1, target + 1, target + 2, target - 3, target + 3];
   const distractors: number[] = [];
   for (const c of candidates) {
@@ -69,7 +75,17 @@ function buildOptions(target: number, minVal: number, maxVal: number, seed: numb
   return shuffled;
 }
 
-function NumberDeckCard({ value }: { value: number }) {
+function NumberDeckCard({ value, inSlot = false }: { value: number; inSlot?: boolean }) {
+  if (inSlot) {
+    return (
+      <div className="w-full h-full rounded-[1.25rem] bg-[#FFFDF9] border-[4px] border-[#4E8C5B] flex items-center justify-center shadow-sm select-none">
+        <span className="text-5xl sm:text-6xl md:text-7xl font-extrabold text-[#23272E] leading-none select-none">
+          {value}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
       className="w-full h-full rounded-2xl p-2 sm:p-2.5 flex items-center justify-center select-none"
@@ -96,7 +112,7 @@ function TenFrameGrid({
   showNumbers: boolean;
 }) {
   return (
-    <div className="grid grid-cols-5 border-[2.5px] border-ink/80 bg-cream overflow-visible rounded-lg">
+    <div className="grid grid-cols-5 border-[3px] border-[#262A30] bg-[#FFFDF9] overflow-visible rounded-[4px]">
       {Array.from({ length: 10 }).map((_, idx) => {
         const isFilled = idx < filledCount;
         const isLastCol = idx % 5 === 4;
@@ -105,8 +121,8 @@ function TenFrameGrid({
           <div
             key={idx}
             className={`relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center overflow-visible ${
-              !isLastCol ? 'border-r-[2.5px] border-ink/80' : ''
-            } ${!isBottomRow ? 'border-b-[2.5px] border-ink/80' : ''}`}
+              !isLastCol ? 'border-r-[3px] border-[#262A30]' : ''
+            } ${!isBottomRow ? 'border-b-[3px] border-[#262A30]' : ''}`}
           >
             {isFilled && (
               <>
@@ -117,7 +133,7 @@ function TenFrameGrid({
                   className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[132%] h-[132%] max-w-none object-contain z-10 pointer-events-none select-none drop-shadow-sm"
                 />
                 {showNumbers && (
-                  <span className="relative z-20 text-xs sm:text-sm font-extrabold text-ink bg-cream/90 rounded-full px-1.5 leading-tight shadow-sm select-none pointer-events-none">
+                  <span className="relative z-20 text-xs sm:text-sm font-extrabold text-[#23272E] bg-[#FFFDF9]/92 rounded-full px-1.5 leading-tight shadow-sm select-none pointer-events-none">
                     {startNumber + idx}
                   </span>
                 )}
@@ -131,6 +147,7 @@ function TenFrameGrid({
 }
 
 export function TenFrameActivity({
+  faseId,
   subetapa,
   round,
   sessionSeed = 1,
@@ -138,25 +155,16 @@ export function TenFrameActivity({
   onRoundComplete
 }: TenFrameActivityProps) {
   const { prefs } = useSensory();
-  const isDoubleRange = subetapa === '11 a 20';
-  const isMediado = subetapa === 'Modo Mediado';
+  const level = faseId === 'estrelas-nivel-2' ? 2 : 1;
+  const showNumbers = level === 1;
+  const useDoubleFrame = subetapa === '11 a 20';
 
-  const defaultTarget = useMemo(() => {
-    const pool = isDoubleRange ? TARGETS_11_TO_20 : TARGETS_1_TO_10;
+  const target = useMemo(() => {
+    const pool = useDoubleFrame ? TARGETS_11_TO_20 : TARGETS_1_TO_10;
     const idx = (round + (sessionSeed - 1) * 3) % pool.length;
     return pool[idx];
-  }, [isDoubleRange, round, sessionSeed]);
+  }, [useDoubleFrame, round, sessionSeed]);
 
-  const [mediatedTarget, setMediatedTarget] = useState(defaultTarget);
-  const [showGuidedNumbers, setShowGuidedNumbers] = useState(isMediado);
-
-  useEffect(() => {
-    setMediatedTarget(defaultTarget);
-    setShowGuidedNumbers(isMediado);
-  }, [defaultTarget, isMediado]);
-
-  const target = isMediado ? mediatedTarget : defaultTarget;
-  const useDoubleFrame = target > 10 || isDoubleRange;
   const minOpt = useDoubleFrame ? 11 : 1;
   const maxOpt = useDoubleFrame ? 20 : 10;
 
@@ -165,6 +173,7 @@ export function TenFrameActivity({
     [target, minOpt, maxOpt, round, sessionSeed]
   );
 
+  const [showIntro, setShowIntro] = useState(true);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [placedCardId, setPlacedCardId] = useState<string | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
@@ -174,6 +183,14 @@ export function TenFrameActivity({
   const slotRef = useRef<HTMLButtonElement | null>(null);
   const toolbarRef = useRef<HTMLElement | null>(null);
   const suppressNextClickRef = useRef(false);
+
+  useEffect(() => {
+    setShowIntro(true);
+    const timeout = window.setTimeout(() => {
+      setShowIntro(false);
+    }, 3000);
+    return () => window.clearTimeout(timeout);
+  }, [faseId, subetapa, round, sessionSeed]);
 
   useEffect(() => {
     setActiveCardId(null);
@@ -314,133 +331,129 @@ export function TenFrameActivity({
     };
   }, [dragState, isSolved, target, cardById]);
 
+  if (showIntro) {
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => setShowIntro(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setShowIntro(false);
+          }
+        }}
+        className="flex-1 flex flex-col items-center justify-center px-6 py-10 cursor-pointer select-none"
+      >
+        <div
+          className="w-full max-w-3xl rounded-[2rem] px-8 py-14 sm:py-20 text-center shadow-lg border-[3px] border-soft-border"
+          style={{ backgroundColor: 'var(--lilac)' }}
+        >
+          <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-ink-muted m-0 mb-4">
+            Nível {level} · {round + 1} de 3
+          </p>
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-ink m-0 leading-tight">
+            Quantas estrelas você vê?
+          </h2>
+        </div>
+      </div>
+    );
+  }
+
   const topFrameCount = Math.min(10, target);
   const bottomFrameCount = Math.max(0, target - 10);
 
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
       <div className="flex-1 flex flex-col items-center justify-center gap-3 py-1">
-        {isMediado && (
-          <div className="card-tactile bg-cream px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 shadow-sm">
-            <span className="text-xs sm:text-sm font-extrabold text-ink-muted">
-              Modo Mediado:
-            </span>
-            <div className="inline-flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Diminuir estrelas"
-                onClick={() => setMediatedTarget((v) => Math.max(1, v - 1))}
-                className="w-9 h-9 rounded-xl bg-card border-2 border-soft-border font-extrabold text-lg text-ink cursor-pointer"
-              >
-                −
-              </button>
-              <span className="min-w-[2.5rem] text-center font-extrabold text-base text-ink">
-                {target}
-              </span>
-              <button
-                type="button"
-                aria-label="Aumentar estrelas"
-                onClick={() => setMediatedTarget((v) => Math.min(20, v + 1))}
-                className="w-9 h-9 rounded-xl bg-card border-2 border-soft-border font-extrabold text-lg text-ink cursor-pointer"
-              >
-                +
-              </button>
-            </div>
-            <button
-              type="button"
-              aria-pressed={showGuidedNumbers}
-              onClick={() => setShowGuidedNumbers((v) => !v)}
-              className={`px-3 py-1.5 rounded-full text-xs font-extrabold border-2 cursor-pointer ${
-                showGuidedNumbers
-                  ? 'bg-mint-active text-ink border-mint-active-b'
-                  : 'bg-card text-ink border-soft-border'
-              }`}
-            >
-              {showGuidedNumbers ? 'Contagem guiada: ligada' : 'Contagem guiada: desligada'}
-            </button>
-          </div>
-        )}
+        <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
+          Nível {level} · {round + 1} de 3
+        </span>
 
         <section
           aria-label="Cartão Ten-Frame com estrelas"
-          className="w-full max-w-3xl bg-cream border-[3px] border-b-[5px] border-mint-b rounded-[1.75rem] px-5 py-6 sm:px-8 sm:py-8 shadow-md overflow-visible"
+          className="w-full max-w-3xl bg-[#FFFDF9] rounded-[2rem] p-2.5 sm:p-3.5 shadow-[0_12px_28px_rgba(30,36,46,0.16)] overflow-visible"
         >
-          <div className="flex flex-col-reverse sm:flex-row items-center justify-center gap-6 sm:gap-10 overflow-visible">
-            <div className="flex flex-col items-center gap-2 shrink-0">
-              {placedCard ? (
-                <button
-                  ref={slotRef}
-                  type="button"
-                  disabled={isSolved}
-                  onPointerDown={(e) => {
-                    if (isSolved || e.button !== 0) return;
-                    setDragState({
-                      card: placedCard,
-                      fromSlot: true,
-                      pointerId: e.pointerId,
-                      startX: e.clientX,
-                      startY: e.clientY,
-                      x: e.clientX,
-                      y: e.clientY,
-                      isDragging: false
-                    });
-                  }}
-                  onClick={() => {
-                    if (suppressNextClickRef.current) {
-                      suppressNextClickRef.current = false;
-                      return;
-                    }
-                    handleSlotClick();
-                  }}
-                  aria-label={
-                    isSolved
-                      ? `Resposta ${placedCard.value} estrelas`
-                      : `Devolver ou trocar número ${placedCard.value}`
-                  }
-                  className={`w-[7.25rem] h-[7.25rem] sm:w-[8.75rem] sm:h-[8.75rem] md:w-[9.5rem] md:h-[9.5rem] rounded-2xl p-0 border-0 bg-transparent shadow-sm touch-none select-none transition-transform duration-150 ${
-                    dragState?.isDragging && dragState.fromSlot
-                      ? 'opacity-25 scale-95 cursor-grabbing'
-                      : isSolved
-                        ? 'cursor-default ring-4 ring-mint-active'
-                        : 'cursor-grab hover:scale-[1.02]'
-                  }`}
-                >
-                  <NumberDeckCard value={placedCard.value} />
-                </button>
-              ) : (
-                <button
-                  ref={slotRef}
-                  type="button"
-                  onClick={handleSlotClick}
-                  aria-label="Espaço para colocar a quantidade de estrelas"
-                  className={`w-[7.25rem] h-[7.25rem] sm:w-[8.75rem] sm:h-[8.75rem] md:w-[9.5rem] md:h-[9.5rem] rounded-2xl border-[3px] border-solid flex items-center justify-center cursor-pointer transition-all ${
-                    isHoveringSlot
-                      ? 'bg-sky-pastel/40 border-hud-blue scale-[1.04] shadow-md'
-                      : activeCardId
-                        ? 'bg-sky-pastel/20 border-hud-blue hover:bg-sky-pastel/35'
-                        : 'bg-yellow/45 border-ink/60 hover:border-hud-blue'
-                  }`}
-                >
-                  <span className="sr-only">Colocar quantidade de estrelas aqui</span>
-                </button>
-              )}
-            </div>
+          <div className="w-full rounded-[1.5rem] border-[4px] border-[#DF8B8B] bg-[#FFFDF9] px-5 py-6 sm:px-8 sm:py-7 overflow-visible">
+            <div className="flex flex-col-reverse sm:flex-row items-center justify-center gap-6 sm:gap-8 overflow-visible">
+              <div className="flex flex-col items-center shrink-0">
+                <div className="relative p-1.5 rounded-[1.5rem] border-[3px] border-[#262A30] bg-[#F7F0D4]">
+                  {placedCard ? (
+                    <button
+                      ref={slotRef}
+                      type="button"
+                      disabled={isSolved}
+                      onPointerDown={(e) => {
+                        if (isSolved || e.button !== 0) return;
+                        setDragState({
+                          card: placedCard,
+                          fromSlot: true,
+                          pointerId: e.pointerId,
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          x: e.clientX,
+                          y: e.clientY,
+                          isDragging: false
+                        });
+                      }}
+                      onClick={() => {
+                        if (suppressNextClickRef.current) {
+                          suppressNextClickRef.current = false;
+                          return;
+                        }
+                        handleSlotClick();
+                      }}
+                      aria-label={
+                        isSolved
+                          ? `Resposta ${placedCard.value} estrelas`
+                          : `Devolver ou trocar número ${placedCard.value}`
+                      }
+                      className={`w-[7.5rem] h-[7.5rem] sm:w-[9.5rem] sm:h-[9.5rem] md:w-[10.5rem] md:h-[10.5rem] rounded-[1.25rem] p-0 border-0 bg-transparent touch-none select-none transition-transform duration-150 ${
+                        dragState?.isDragging && dragState.fromSlot
+                          ? 'opacity-25 scale-95 cursor-grabbing'
+                          : isSolved
+                            ? 'cursor-default'
+                            : 'cursor-grab hover:scale-[1.02]'
+                      }`}
+                    >
+                      <NumberDeckCard value={placedCard.value} inSlot />
+                    </button>
+                  ) : (
+                    <button
+                      ref={slotRef}
+                      type="button"
+                      onClick={handleSlotClick}
+                      aria-label="Espaço para colocar a quantidade de estrelas"
+                      className={`w-[7.5rem] h-[7.5rem] sm:w-[9.5rem] sm:h-[9.5rem] md:w-[10.5rem] md:h-[10.5rem] rounded-[1.25rem] border-0 flex items-center justify-center cursor-pointer transition-all ${
+                        isHoveringSlot
+                          ? 'bg-sky-pastel/45 scale-[1.03] shadow-inner'
+                          : activeCardId
+                            ? 'bg-sky-pastel/25 hover:bg-sky-pastel/40'
+                            : 'bg-[#F7F0D4] hover:bg-[#EFE5BF]'
+                      }`}
+                    >
+                      <span className="sr-only">Colocar quantidade de estrelas aqui</span>
+                    </button>
+                  )}
+                </div>
+              </div>
 
-            <div className="flex flex-col items-center gap-5 sm:gap-6 overflow-visible">
-              <TenFrameGrid
-                filledCount={topFrameCount}
-                startNumber={1}
-                starSrc={starSrc}
-                showNumbers={showGuidedNumbers}
-              />
-              {useDoubleFrame && (
+              <div className="flex flex-col items-center gap-4 sm:gap-5 overflow-visible">
                 <TenFrameGrid
-                  filledCount={bottomFrameCount}
-                  startNumber={11}
+                  filledCount={topFrameCount}
+                  startNumber={1}
                   starSrc={starSrc}
-                  showNumbers={showGuidedNumbers}
+                  showNumbers={showNumbers}
                 />
-              )}
+                {useDoubleFrame && (
+                  <TenFrameGrid
+                    filledCount={bottomFrameCount}
+                    startNumber={11}
+                    starSrc={starSrc}
+                    showNumbers={showNumbers}
+                  />
+                )}
+              </div>
             </div>
           </div>
         </section>

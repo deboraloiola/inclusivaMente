@@ -168,10 +168,18 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
         descricao: 'Posicionamento 3D/AR via Bottom HUD'
       },
       {
-        id: 'estrelas-ten-frame',
-        titulo: 'Estrelas no Ten-Frame',
-        descricao: 'Contar estrelas em quadros de 10 (1 a 10, 11 a 20 ou mediado)',
-        subetapas: ['1 a 10', '11 a 20', 'Modo Mediado']
+        id: 'estrelas-nivel-1',
+        titulo: 'Estrelas no Ten-Frame — Nível 1',
+        descricao: 'Com número em cada estrela para apoiar a contagem',
+        subetapas: ['1 a 10', '11 a 20'],
+        exercicios: 3
+      },
+      {
+        id: 'estrelas-nivel-2',
+        titulo: 'Estrelas no Ten-Frame — Nível 2',
+        descricao: 'Sem números nas estrelas para contagem autônoma',
+        subetapas: ['1 a 10', '11 a 20'],
+        exercicios: 3
       }
     ]
   },
