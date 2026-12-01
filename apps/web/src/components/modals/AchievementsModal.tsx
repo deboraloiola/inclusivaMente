@@ -331,7 +331,7 @@ export function AchievementsModal({ open, aluno, onClose }: AchievementsModalPro
                     </div>
 
                     <div className="space-y-1">
-                      <div className="font-extrabold text-base sm:text-lg leading-snug">{item.titulo}</div>
+                      <div className="font-extrabold text-base sm:text-lg leading-snug sm:leading-none">{item.titulo}</div>
                       <div className="text-xs leading-snug" style={{ color: mutedTextColor }}>
                         {item.desbloqueada && item.desbloqueadaEm
                           ? `Em ${formatDatePtBr(item.desbloqueadaEm)}`
