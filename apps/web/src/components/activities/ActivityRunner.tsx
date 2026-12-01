@@ -252,6 +252,7 @@ export function ActivityRunner({
       {modulo.id === 'operacoes' && (
         <Module5Operacoes
           key={`${faseId}-${subetapa}-${round}`}
+          faseId={faseId}
           subetapa={subetapa}
           round={round}
           onHint={setHint}

@@ -230,10 +230,32 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corBorda: '#D58B9D',
     fases: [
       {
-        id: 'operacoes-basicas',
-        titulo: 'Quadro de Operações',
-        descricao: 'Resolver com apoio visual concreto e bloquinhos',
-        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão']
+        id: 'operacoes-nivel-1',
+        titulo: 'Nível 1: Número e Número = Número',
+        descricao: 'Operações com algarismos e resposta numérica',
+        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão'],
+        exercicios: 3
+      },
+      {
+        id: 'operacoes-nivel-2',
+        titulo: 'Nível 2: Número e Símbolo = Número',
+        descricao: 'Mistura algarismo com bolinhas e resposta numérica',
+        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão'],
+        exercicios: 3
+      },
+      {
+        id: 'operacoes-nivel-3',
+        titulo: 'Nível 3: Símbolo e Símbolo = Número',
+        descricao: 'Operação com bolinhas e resposta em algarismo',
+        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão'],
+        exercicios: 3
+      },
+      {
+        id: 'operacoes-nivel-4',
+        titulo: 'Nível 4: Símbolo e Símbolo = Símbolo',
+        descricao: 'Equação e resposta totalmente com símbolos visuais',
+        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão'],
+        exercicios: 3
       }
     ]
   },
