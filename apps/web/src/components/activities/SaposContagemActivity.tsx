@@ -357,8 +357,8 @@ export function SaposContagemActivity({
 
   const animalImgClass =
     exercise.animalRows.length >= 4
-      ? 'w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32'
-      : 'w-[6.75rem] h-[6.75rem] sm:w-32 sm:h-32 md:w-36 md:h-36';
+      ? 'w-[6.75rem] h-[6.75rem] max-w-[32%] sm:w-32 sm:h-32 sm:max-w-none md:w-36 md:h-36'
+      : 'w-[7.5rem] h-[7.5rem] max-w-[32%] sm:w-36 sm:h-36 sm:max-w-none md:w-40 md:h-40';
 
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
