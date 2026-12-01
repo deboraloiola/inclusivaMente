@@ -357,8 +357,8 @@ export function SaposContagemActivity({
 
   const animalImgClass =
     exercise.animalRows.length >= 3
-      ? 'w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28'
-      : 'w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32';
+      ? 'w-24 h-24 sm:w-24 sm:h-24 md:w-28 md:h-28'
+      : 'w-28 h-28 sm:w-28 sm:h-28 md:w-32 md:h-32';
 
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
@@ -372,15 +372,15 @@ export function SaposContagemActivity({
           className="w-full max-w-4xl flex-1 flex flex-col justify-between rounded-[1.75rem] p-3.5 sm:p-6 md:p-7 gap-4 sm:gap-6 border-[3px] border-b-[5px] border-yellow-b shadow-md"
           style={{ backgroundColor: 'var(--yellow)' }}
         >
-          <div className="flex-1 flex flex-col justify-evenly gap-3 sm:gap-5 py-2">
+          <div className="flex-1 flex flex-col justify-center gap-1 sm:gap-4 py-1">
             {exercise.animalRows.map((row, rowIdx) => (
               <div
                 key={rowIdx}
-                className="relative flex items-center justify-center gap-1.5 sm:gap-4 md:gap-6 px-2 sm:px-6 min-h-[5.5rem] sm:min-h-[7rem]"
+                className="relative flex items-center justify-center gap-0.5 sm:gap-4 md:gap-6 px-1 sm:px-6 min-h-[5.25rem] sm:min-h-[7rem]"
               >
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-1 sm:inset-x-4 top-1/2 -translate-y-1/2 h-12 sm:h-14 rounded-xl bg-cream/95 shadow-sm"
+                  className="absolute inset-x-1 sm:inset-x-4 top-1/2 -translate-y-1/2 h-14 sm:h-14 rounded-xl bg-cream/95 shadow-sm"
                 />
                 {row.map((animal, colIdx) => {
                   const meta = ANIMAL_META[animal];
