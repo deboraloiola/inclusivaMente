@@ -33,7 +33,16 @@ export async function progressoRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: 'Dados inválidos', details: parsed.error.flatten() });
     }
 
-    const { alunoId, moduloId, faseId, exemplosConcluidos, concluido } = parsed.data;
+    const {
+      alunoId,
+      moduloId,
+      faseId,
+      exemplosConcluidos,
+      concluido,
+      tentativas,
+      tempoSegundos,
+      dicasUsadas
+    } = parsed.data;
     const [vinculo] = await db
       .select({ alunoId: vinculosAluno.alunoId })
       .from(vinculosAluno)
@@ -68,7 +77,9 @@ export async function progressoRoutes(app: FastifyInstance) {
         alunoId,
         moduloId,
         faseId,
-        tentativas: 1,
+        tentativas,
+        tempoSegundos,
+        dicasUsadas,
         concluido: true,
         detalhes: { exemplosConcluidos }
       });
