@@ -372,6 +372,31 @@ export function SaposContagemActivity({
           className="w-full max-w-4xl flex-1 flex flex-col justify-between rounded-[1.75rem] p-3.5 sm:p-6 md:p-7 gap-4 sm:gap-6 border-[3px] border-b-[5px] border-yellow-b shadow-md"
           style={{ backgroundColor: 'var(--yellow)' }}
         >
+          <div className="flex-1 flex flex-col justify-evenly gap-3 sm:gap-5 py-2">
+            {exercise.animalRows.map((row, rowIdx) => (
+              <div
+                key={rowIdx}
+                className="relative flex items-center justify-center gap-1.5 sm:gap-4 md:gap-6 px-2 sm:px-6 min-h-[5.5rem] sm:min-h-[7rem]"
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-1 sm:inset-x-4 top-1/2 -translate-y-1/2 h-12 sm:h-14 rounded-xl bg-cream/95 shadow-sm"
+                />
+                {row.map((animal, colIdx) => {
+                  const meta = ANIMAL_META[animal];
+                  return (
+                    <img
+                      key={`${rowIdx}-${colIdx}`}
+                      src={meta.image}
+                      alt={meta.singular}
+                      className={`relative z-10 ${animalImgClass} object-contain select-none pointer-events-none drop-shadow-sm shrink-0`}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+
           <div className="w-full bg-cream border-[2.5px] border-ink/75 rounded-2xl px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3 gap-y-2.5 shadow-sm">
             <span className="text-xl sm:text-2xl md:text-3xl font-extrabold text-ink">
               Eu vejo
@@ -472,31 +497,6 @@ export function SaposContagemActivity({
                 </div>
               );
             })}
-          </div>
-
-          <div className="flex-1 flex flex-col justify-evenly gap-3 sm:gap-5 py-2">
-            {exercise.animalRows.map((row, rowIdx) => (
-              <div
-                key={rowIdx}
-                className="relative flex items-center justify-center gap-1.5 sm:gap-4 md:gap-6 px-2 sm:px-6 min-h-[5.5rem] sm:min-h-[7rem]"
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-1 sm:inset-x-4 top-1/2 -translate-y-1/2 h-12 sm:h-14 rounded-xl bg-cream/95 shadow-sm"
-                />
-                {row.map((animal, colIdx) => {
-                  const meta = ANIMAL_META[animal];
-                  return (
-                    <img
-                      key={`${rowIdx}-${colIdx}`}
-                      src={meta.image}
-                      alt={meta.singular}
-                      className={`relative z-10 ${animalImgClass} object-contain select-none pointer-events-none drop-shadow-sm shrink-0`}
-                    />
-                  );
-                })}
-              </div>
-            ))}
           </div>
         </section>
       </div>
