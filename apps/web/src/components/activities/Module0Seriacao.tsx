@@ -417,24 +417,15 @@ export function Module0Seriacao({
         className="relative z-10 rounded-[1.25rem] px-3 pb-3 pt-0 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
         style={{ backgroundColor: 'var(--deck-navy)' }}
       >
-        <div className="flex flex-nowrap items-end justify-center gap-2 sm:gap-3.5 overflow-x-auto sm:overflow-visible pt-1">
-          {deckHeights.map((h, i) => {
-            const alreadyPlaced = placed.some((v) => v !== null && Math.abs(v - h) < 0.01);
-            const isDraggingThis = dragState?.active && Math.abs(dragState.height - h) < 0.01;
-            const isActive = activeHeight !== null && Math.abs(activeHeight - h) < 0.01;
-            const color = getColorForHeight(h, heights);
+        <div className="flex flex-nowrap items-end justify-start gap-2 sm:gap-3.5 overflow-x-auto sm:overflow-visible pt-1 min-h-[6.5rem] sm:min-h-[7.75rem]">
+          {deckHeights
+            .filter((h) => !placed.some((v) => v !== null && Math.abs(v - h) < 0.01))
+            .map((h, i) => {
+              const isDraggingThis = dragState?.active && Math.abs(dragState.height - h) < 0.01;
+              const isActive = activeHeight !== null && Math.abs(activeHeight - h) < 0.01;
+              const color = getColorForHeight(h, heights);
 
-            if (alreadyPlaced) {
               return (
-                <div
-                  key={h}
-                  aria-hidden="true"
-                  className="w-[4.75rem] h-[7.25rem] sm:w-[6rem] sm:h-[8.5rem] shrink-0 -mt-3 sm:-mt-4 pointer-events-none"
-                />
-              );
-            }
-
-            return (
               <button
                 key={h}
                 type="button"

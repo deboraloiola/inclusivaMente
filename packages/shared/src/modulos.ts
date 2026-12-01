@@ -118,10 +118,22 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corBorda: '#D3BA48',
     fases: [
       {
-        id: 'sequencia-lacunas',
-        titulo: 'Completar sequência',
-        descricao: 'Preencher lacunas com bloquinhos Montessori',
-        subetapas: ['1 a 5', '1 a 10', '1 a 20']
+        id: 'sequencia-1-5',
+        titulo: 'Sequência: 1 a 5',
+        descricao: 'Completar a lacuna na sequência numérica de 1 a 5',
+        exercicios: 3
+      },
+      {
+        id: 'sequencia-1-10',
+        titulo: 'Sequência: 1 a 10',
+        descricao: 'Completar a lacuna na sequência numérica de 1 a 10',
+        exercicios: 3
+      },
+      {
+        id: 'sequencia-1-20',
+        titulo: 'Sequência: 1 a 20',
+        descricao: 'Completar a lacuna na sequência numérica de 1 a 20',
+        exercicios: 3
       }
     ]
   },

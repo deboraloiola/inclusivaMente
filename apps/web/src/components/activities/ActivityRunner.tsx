@@ -38,23 +38,31 @@ function getPrompt(moduloId: string, faseId: string): string {
       ? 'Combine cada peça na janela igual'
       : 'Combine o número e as bolinhas na janela igual';
   }
-  if (moduloId === 'contagem-sequencia') return 'Qual bloquinho vem aqui?';
+  if (moduloId === 'contagem-sequencia') return 'Qual número completa a sequência?';
   if (moduloId === 'associacao-um-para-um') {
     if (faseId === 'dourado-exploracao') return 'Toque nas peças para conhecer o Material Dourado';
     if (faseId === 'cachorros-casinha') return 'Coloque os cachorros na casinha';
-    if (faseId === 'estrelas-ten-frame') return 'Quantas estrelas você vê no quadro?';
+    if (
+      faseId === 'estrelas-ten-frame' ||
+      faseId === 'estrelas-nivel-1' ||
+      faseId === 'estrelas-nivel-2'
+    ) {
+      return 'Quantas estrelas você vê?';
+    }
     return 'Quantos sapos você vê?';
   }
   if (moduloId === 'sistema-decimal') {
     if (faseId === 'decimal-abaco') return 'Monte o número no ábaco';
-    if (faseId === 'decimal-cilindros') return 'Ordene os cilindros pelo valor';
+    if (faseId === 'decimal-cilindros' || faseId.startsWith('decimal-ordem-')) {
+      return 'Ordene os números do menor para o maior';
+    }
     return 'Monte o número com o Material Dourado';
   }
   if (moduloId === 'operacoes') return 'Qual é o resultado?';
   if (moduloId === 'geometria-espacial') {
     return faseId === 'geometria-planificacao'
       ? 'Deslize o controle para abrir e fechar o sólido'
-      : 'Quantas faces tem este sólido?';
+      : 'Explore as faces, arestas e vértices do sólido';
   }
   return 'Vamos praticar';
 }
@@ -215,6 +223,7 @@ export function ActivityRunner({
       {modulo.id === 'contagem-sequencia' && (
         <Module2Sequencia
           key={`${faseId}-${subetapa}-${round}`}
+          faseId={faseId}
           subetapa={subetapa}
           round={round}
           onHint={setHint}
