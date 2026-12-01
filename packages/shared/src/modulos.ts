@@ -20,7 +20,7 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
   {
     id: 'seriacao',
     ordem: 0,
-    titulo: '0. Seriação',
+    titulo: '0. Comece por aqui',
     subtitulo: 'Noção de maior e menor',
     corFundo: '#80CFF3',
     corBorda: '#53B0DC',
