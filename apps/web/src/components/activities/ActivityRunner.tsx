@@ -69,6 +69,9 @@ function getPrompt(moduloId: string, faseId: string): string {
   }
   if (moduloId === 'operacoes') return 'Qual é o resultado?';
   if (moduloId === 'geometria-espacial') {
+    if (faseId === 'geometria-figuras-2d') {
+      return 'Qual figura plana é esta?';
+    }
     return faseId === 'geometria-planificacao'
       ? 'Deslize o controle para abrir e fechar o sólido'
       : 'Explore as faces, arestas e vértices do sólido';

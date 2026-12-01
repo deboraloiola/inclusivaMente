@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import {
   createXRStore,
@@ -29,6 +29,7 @@ interface SensoryStage3DProps {
 interface XrWorldProps {
   isWebArMode: boolean;
   canPlaceInAr: boolean;
+  arScale: number;
   anchorMatrix: THREE.Matrix4 | null;
   onAnchor: (matrix: THREE.Matrix4) => void;
   onSurfaceDetected: (detected: boolean) => void;
@@ -39,9 +40,51 @@ interface XrWorldProps {
   children: React.ReactNode;
 }
 
+function StereoRenderPass() {
+  const { gl, scene, camera, size } = useThree();
+  const stereoRef = useRef<THREE.StereoCamera>(new THREE.StereoCamera());
+
+  useEffect(() => {
+    stereoRef.current.eyeSep = 0.06;
+    stereoRef.current.aspect = 0.5;
+    return () => {
+      gl.setScissorTest(false);
+      gl.setViewport(0, 0, size.width, size.height);
+      gl.setScissor(0, 0, size.width, size.height);
+    };
+  }, [gl, size.width, size.height]);
+
+  useFrame(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    const stereo = stereoRef.current;
+    stereo.eyeSep = 0.06;
+    stereo.aspect = 0.5;
+    camera.updateMatrixWorld();
+    stereo.update(camera);
+
+    const halfWidth = size.width / 2;
+    const height = size.height;
+
+    gl.setScissorTest(true);
+
+    gl.setScissor(0, 0, halfWidth, height);
+    gl.setViewport(0, 0, halfWidth, height);
+    gl.render(scene, stereo.cameraL);
+
+    gl.setScissor(halfWidth, 0, halfWidth, height);
+    gl.setViewport(halfWidth, 0, halfWidth, height);
+    gl.render(scene, stereo.cameraR);
+
+    gl.setScissorTest(false);
+  }, 1);
+
+  return null;
+}
+
 function XrWorld({
   isWebArMode,
   canPlaceInAr,
+  arScale,
   anchorMatrix,
   onAnchor,
   onSurfaceDetected,
@@ -140,7 +183,7 @@ function XrWorld({
 
       {showChildren && (
         <group ref={anchorGroupRef}>
-          <group scale={isInXr ? 0.14 : 1}>
+          <group scale={isInXr ? arScale : 1}>
             {children}
           </group>
         </group>
@@ -192,6 +235,24 @@ export function SensoryStage3D({
   const [surfaceDetected, setSurfaceDetected] = useState(false);
   const [anchorMatrix, setAnchorMatrix] = useState<THREE.Matrix4 | null>(null);
   const [fallbackToast, setFallbackToast] = useState<string | null>(null);
+  const [arScale, setArScale] = useState(0.14);
+  const [vrBoxMode, setVrBoxMode] = useState(false);
+
+  function adjustArScale(delta: number) {
+    setArScale((prev) => Number(Math.min(0.28, Math.max(0.07, prev + delta)).toFixed(2)));
+  }
+
+  function handleRepositionAr() {
+    setAnchorMatrix(null);
+    setSurfaceDetected(false);
+    onPlacedChange?.(false);
+  }
+
+  useEffect(() => {
+    if (inXrSession) {
+      setVrBoxMode(false);
+    }
+  }, [inXrSession]);
 
   function notifyArFallback(modo: 'mesa-3d' | 'webar', fallback: boolean, showToast: boolean) {
     onArFallback?.(modo, fallback);
@@ -371,6 +432,28 @@ export function SensoryStage3D({
         </div>
       )}
 
+      {!inXrSession && (
+        <button
+          type="button"
+          aria-pressed={vrBoxMode}
+          onClick={() => setVrBoxMode((prev) => !prev)}
+          className={`fixed top-[4.25rem] right-3 sm:top-[4.5rem] sm:right-4 z-30 pointer-events-auto btn-pill !min-h-[2.4rem] !py-1 !px-3.5 text-xs sm:text-sm shadow-sm ${
+            vrBoxMode
+              ? 'bg-mint-active text-ink border-mint-active-b'
+              : 'bg-cream text-ink border-soft-border'
+          }`}
+        >
+          {vrBoxMode ? 'Sair do VR' : 'VR Box'}
+        </button>
+      )}
+
+      {vrBoxMode && !inXrSession && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-soft-border/80 z-20 pointer-events-none"
+        />
+      )}
+
       <div className="relative z-10 w-full h-full">
         <Canvas
           dpr={[1, 1.75]}
@@ -383,6 +466,7 @@ export function SensoryStage3D({
             <XrWorld
               isWebArMode={modoVisual === 'webar'}
               canPlaceInAr={canPlaceInAr}
+              arScale={arScale}
               anchorMatrix={anchorMatrix}
               onAnchor={(matrix) => {
                 setAnchorMatrix(matrix);
@@ -397,8 +481,10 @@ export function SensoryStage3D({
               {children}
             </XrWorld>
 
+            {vrBoxMode && !inXrSession && <StereoRenderPass />}
+
             <XRDomOverlay className="fixed inset-0 pointer-events-none flex flex-col justify-between p-4">
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -409,6 +495,48 @@ export function SensoryStage3D({
                 >
                   ← Sair
                 </button>
+
+                {anchorMatrix && (
+                  <div
+                    className="flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Diminuir escala"
+                      disabled={arScale <= 0.07}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        adjustArScale(-0.03);
+                      }}
+                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Aumentar escala"
+                      disabled={arScale >= 0.28}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        adjustArScale(0.03);
+                      }}
+                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRepositionAr();
+                      }}
+                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !py-1 !px-3.5 text-xs sm:text-sm"
+                    >
+                      Reposicionar
+                    </button>
+                  </div>
+                )}
               </div>
 
               {!anchorMatrix && surfaceDetected && (

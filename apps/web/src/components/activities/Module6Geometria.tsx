@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
+import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import { ProceduralUnfoldingSolid3D, type SolidKind } from '../three/ProceduralUnfoldingSolid3D';
 
@@ -10,6 +11,150 @@ interface Module6GeometriaProps {
   onExitAr: () => void;
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
+}
+
+type FlatShapeId = 'circulo' | 'quadrado' | 'triangulo' | 'retangulo';
+
+interface FlatShapeDef {
+  id: FlatShapeId;
+  label: string;
+  sidesLabel: string;
+  cornersLabel: string;
+  hint: string;
+  fill: string;
+  stroke: string;
+}
+
+const FLAT_SHAPES: FlatShapeDef[] = [
+  {
+    id: 'circulo',
+    label: 'Círculo',
+    sidesLabel: 'Linha curva fechada',
+    cornersLabel: 'Sem pontas',
+    hint: 'Observe o contorno: esta figura é redonda e não tem pontas.',
+    fill: '#80CFF3',
+    stroke: '#4699C4'
+  },
+  {
+    id: 'quadrado',
+    label: 'Quadrado',
+    sidesLabel: '4 lados iguais',
+    cornersLabel: '4 cantos',
+    hint: 'Conte os lados: esta figura tem 4 lados do mesmo tamanho.',
+    fill: '#B0DDC1',
+    stroke: '#5B9D74'
+  },
+  {
+    id: 'triangulo',
+    label: 'Triângulo',
+    sidesLabel: '3 lados',
+    cornersLabel: '3 cantos',
+    hint: 'Conte as pontas: esta figura tem 3 lados e 3 cantos.',
+    fill: '#F5E07E',
+    stroke: '#C5A83A'
+  },
+  {
+    id: 'retangulo',
+    label: 'Retângulo',
+    sidesLabel: '4 lados (2 maiores e 2 menores)',
+    cornersLabel: '4 cantos',
+    hint: 'Veja o formato: tem 4 cantos, com dois lados mais compridos.',
+    fill: '#F2B8C6',
+    stroke: '#C4778B'
+  }
+];
+
+const FLAT_ROUND_ORDER: FlatShapeId[] = ['circulo', 'triangulo', 'retangulo', 'quadrado'];
+
+function FlatShapeGraphic({ shape, size = 'lg' }: { shape: FlatShapeDef; size?: 'lg' | 'sm' }) {
+  const isLarge = size === 'lg';
+  const svgClass = isLarge ? 'w-44 h-44 sm:w-56 sm:h-56' : 'w-11 h-11 sm:w-14 sm:h-14';
+  const cornerFill = '#FFFDF9';
+
+  return (
+    <svg
+      viewBox="0 0 200 200"
+      className={svgClass}
+      role="img"
+      aria-label={shape.label}
+    >
+      {shape.id === 'circulo' && (
+        <circle
+          cx="100"
+          cy="100"
+          r="66"
+          fill={shape.fill}
+          stroke={shape.stroke}
+          strokeWidth={isLarge ? 7 : 10}
+        />
+      )}
+
+      {shape.id === 'quadrado' && (
+        <>
+          <rect
+            x="40"
+            y="40"
+            width="120"
+            height="120"
+            rx="10"
+            fill={shape.fill}
+            stroke={shape.stroke}
+            strokeWidth={isLarge ? 7 : 10}
+          />
+          {isLarge && (
+            <>
+              <circle cx="40" cy="40" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+              <circle cx="160" cy="40" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+              <circle cx="40" cy="160" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+              <circle cx="160" cy="160" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+            </>
+          )}
+        </>
+      )}
+
+      {shape.id === 'triangulo' && (
+        <>
+          <polygon
+            points="100,32 168,158 32,158"
+            strokeLinejoin="round"
+            fill={shape.fill}
+            stroke={shape.stroke}
+            strokeWidth={isLarge ? 7 : 10}
+          />
+          {isLarge && (
+            <>
+              <circle cx="100" cy="34" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+              <circle cx="166" cy="157" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+              <circle cx="34" cy="157" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+            </>
+          )}
+        </>
+      )}
+
+      {shape.id === 'retangulo' && (
+        <>
+          <rect
+            x="24"
+            y="56"
+            width="152"
+            height="88"
+            rx="10"
+            fill={shape.fill}
+            stroke={shape.stroke}
+            strokeWidth={isLarge ? 7 : 10}
+          />
+          {isLarge && (
+            <>
+              <circle cx="24" cy="56" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+              <circle cx="176" cy="56" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+              <circle cx="24" cy="144" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+              <circle cx="176" cy="144" r="7" fill={cornerFill} stroke={shape.stroke} strokeWidth="4" />
+            </>
+          )}
+        </>
+      )}
+    </svg>
+  );
 }
 
 const SOLIDS: {
@@ -32,6 +177,7 @@ export function Module6Geometria({
   round,
   modoVisual,
   onExitAr,
+  onHint,
   onRoundComplete
 }: Module6GeometriaProps) {
   const [selectedIndex, setSelectedIndex] = useState(round % SOLIDS.length);
@@ -41,6 +187,101 @@ export function Module6Geometria({
   const [showEdges, setShowEdges] = useState(true);
   const [showVertices, setShowVertices] = useState(true);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
+  const [selectedShapeId, setSelectedShapeId] = useState<FlatShapeId | null>(null);
+
+  useEffect(() => {
+    setSelectedShapeId(null);
+  }, [faseId, round]);
+
+  if (faseId === 'geometria-figuras-2d') {
+    const targetId = FLAT_ROUND_ORDER[round % FLAT_ROUND_ORDER.length];
+    const targetShape = FLAT_SHAPES.find((item) => item.id === targetId) ?? FLAT_SHAPES[0];
+    const isSolved = selectedShapeId === targetShape.id;
+
+    function handleSelectShape(shapeId: FlatShapeId) {
+      if (isSolved) return;
+      setSelectedShapeId(shapeId);
+      if (shapeId === targetShape.id) {
+        onHint('');
+      } else {
+        onHint(targetShape.hint);
+      }
+    }
+
+    return (
+      <div className="flex flex-col flex-1 min-h-0">
+        <div className="flex-1 flex flex-col items-center justify-center px-3 pt-2 pb-36 sm:pb-44">
+          <div
+            className={`w-full max-w-[34rem] rounded-[1.75rem] px-6 py-6 sm:px-8 sm:py-8 shadow-md border-2 flex flex-col items-center gap-4 transition-colors ${
+              isSolved ? 'border-[#4E8C5B] bg-[#E8F6EC]' : 'border-[#D9CCB4] bg-[#FFFDF9]'
+            }`}
+          >
+            <FlatShapeGraphic shape={targetShape} size="lg" />
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border-2 border-[#D9CCB4] text-sm sm:text-base font-extrabold text-[#262A30]">
+                {targetShape.sidesLabel}
+              </span>
+              <span className="px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border-2 border-[#D9CCB4] text-sm sm:text-base font-extrabold text-[#262A30]">
+                {targetShape.cornersLabel}
+              </span>
+            </div>
+
+            {isSolved && (
+              <p className="m-0 text-lg sm:text-xl font-extrabold text-[#2B6B3A]">
+                Isso mesmo! É um {targetShape.label.toLowerCase()}.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-auto overflow-visible">
+          <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
+          <nav
+            aria-label="Opções de figuras planas"
+            className="relative z-10 rounded-[1.25rem] px-3 pb-3 pt-2 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
+            style={{ backgroundColor: 'var(--deck-navy)' }}
+          >
+            <div className="flex flex-nowrap items-center justify-start gap-2.5 sm:gap-3.5 overflow-x-auto sm:overflow-visible min-h-[6.25rem] sm:min-h-[7.5rem] md:min-h-[8.25rem]">
+              {FLAT_SHAPES.map((option) => {
+                const isSelected = selectedShapeId === option.id;
+                const isCorrectSelected = isSolved && option.id === targetShape.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    disabled={isSolved}
+                    aria-pressed={isSelected}
+                    aria-label={option.label}
+                    onClick={() => handleSelectShape(option.id)}
+                    className={`w-[6.25rem] h-[6.25rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] shrink-0 rounded-[1.25rem] p-2 sm:p-2.5 transition-transform select-none cursor-pointer ${
+                      isCorrectSelected
+                        ? '-translate-y-2.5 ring-4 ring-[#4E8C5B] shadow-xl'
+                        : isSelected
+                          ? '-translate-y-1.5 ring-4 ring-[#80CFF3] shadow-lg'
+                          : 'hover:-translate-y-1 shadow-md'
+                    }`}
+                    style={{ backgroundColor: 'var(--deck-card-lilac)' }}
+                  >
+                    <span
+                      className={`w-full h-full rounded-[0.875rem] flex flex-col items-center justify-center gap-1 px-1 ${
+                        isCorrectSelected ? 'bg-[#E8F6EC]' : 'bg-[#FFFDF9]'
+                      }`}
+                    >
+                      <FlatShapeGraphic shape={option} size="sm" />
+                      <span className="font-extrabold text-xs sm:text-sm md:text-base leading-tight text-[#262A30]">
+                        {option.label}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      </div>
+    );
+  }
 
   if (faseId === 'geometria-planificacao') {
     const sliderCard = (
