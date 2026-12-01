@@ -188,7 +188,8 @@ body.theme-cartoon:not(.high-contrast) .bg-studio {
   z-index: 10;
 }
 
-body.theme-cartoon:not(.high-contrast) .cartoon-decorated {
+body.theme-cartoon:not(.high-contrast) .cartoon-decorated,
+body.theme-cartoon:not(.high-contrast) [data-cartoon-decorated='true'] {
   position: relative;
   isolation: isolate;
   background: transparent !important;

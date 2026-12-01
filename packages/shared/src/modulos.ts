@@ -12,6 +12,7 @@ export interface ModuloCatalogo {
     titulo: string;
     descricao: string;
     subetapas?: string[];
+    exercicios?: number;
   }[];
 }
 
@@ -47,14 +48,46 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corBorda: '#82BE99',
     fases: [
       {
-        id: 'numeros-bolinhas',
-        titulo: 'Fase 1: Bolinhas',
-        descricao: 'Associar quantidade de bolinhas ao número'
+        id: 'numeros-nivel-1',
+        titulo: 'Nível 1: Apenas números',
+        descricao: '3 espaços com algarismos iguais',
+        exercicios: 2
       },
       {
-        id: 'numeros-combinacoes',
-        titulo: 'Fase 2: Combinações',
-        descricao: 'Linhas, bolinhas, algarismo e palavra'
+        id: 'numeros-nivel-2',
+        titulo: 'Nível 2: Números e bolinhas (3 opções)',
+        descricao: 'Mistura algarismos e bolinhas com 1 carta distratora',
+        exercicios: 2
+      },
+      {
+        id: 'numeros-nivel-3',
+        titulo: 'Nível 3: Números e bolinhas (4 opções)',
+        descricao: '4 espaços com algarismos, bolinhas e distrator',
+        exercicios: 2
+      },
+      {
+        id: 'numeros-nivel-4',
+        titulo: 'Nível 4: Números, bolinhas e linhas',
+        descricao: 'Introduz linhas verticais em 4 espaços',
+        exercicios: 2
+      },
+      {
+        id: 'numeros-nivel-5',
+        titulo: 'Nível 5: Números, bolinhas, linhas e texto',
+        descricao: 'Inclui palavras escritas em 4 espaços',
+        exercicios: 2
+      },
+      {
+        id: 'numeros-nivel-6',
+        titulo: 'Nível 6: Equivalência entre símbolos',
+        descricao: 'Associação cruzada entre representações diferentes',
+        exercicios: 4
+      },
+      {
+        id: 'numeros-nivel-7',
+        titulo: 'Nível 7: Desafio avançado',
+        descricao: 'Quantidades de 5 a 10 com equivalência cruzada e 2 distratores',
+        exercicios: 3
       }
     ]
   },

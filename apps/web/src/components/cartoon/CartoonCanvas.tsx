@@ -681,6 +681,7 @@ function CartoonSurfaceObserver() {
             prev.canvas.remove();
             decorated.delete(el);
             el.classList.remove('cartoon-decorated');
+            el.removeAttribute('data-cartoon-decorated');
             resizeObserver.unobserve(el);
           }
           return;
@@ -688,6 +689,12 @@ function CartoonSurfaceObserver() {
 
         const existing = decorated.get(el);
         if (existing) {
+          if (!el.classList.contains('cartoon-decorated')) {
+            el.classList.add('cartoon-decorated');
+          }
+          if (el.getAttribute('data-cartoon-decorated') !== 'true') {
+            el.setAttribute('data-cartoon-decorated', 'true');
+          }
           if (!el.contains(existing.canvas)) {
             el.prepend(existing.canvas);
           }
@@ -708,6 +715,7 @@ function CartoonSurfaceObserver() {
         canvas.style.height = '0px';
 
         el.classList.add('cartoon-decorated');
+        el.setAttribute('data-cartoon-decorated', 'true');
         el.prepend(canvas);
 
         const meta = {
@@ -746,7 +754,10 @@ function CartoonSurfaceObserver() {
       resizeObserver.disconnect();
       window.removeEventListener('resize', scheduleSync);
       document.querySelectorAll('canvas[data-cartoon-auto="true"]').forEach((c) => c.remove());
-      document.querySelectorAll('.cartoon-decorated').forEach((el) => el.classList.remove('cartoon-decorated'));
+      document.querySelectorAll('.cartoon-decorated, [data-cartoon-decorated="true"]').forEach((el) => {
+        el.classList.remove('cartoon-decorated');
+        el.removeAttribute('data-cartoon-decorated');
+      });
     };
   }, []);
 
