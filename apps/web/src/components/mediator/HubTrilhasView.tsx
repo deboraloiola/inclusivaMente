@@ -238,32 +238,10 @@ export function HubTrilhasView({
     return counts;
   }, [aluno.id, planVersion, progressMap]);
 
-  const showOfflineBanner = isOffline || hasPendingSync;
-
-  function renderOfflineBanner(tone: 'dark' | 'light') {
-    if (!isTutorMode || !showOfflineBanner) return null;
-    const style =
-      tone === 'dark'
-        ? {
-            backgroundColor: 'rgba(250, 247, 242, 0.14)',
-            border: '1.5px solid rgba(255, 232, 56, 0.45)',
-            color: '#FAF7F2'
-          }
-        : {
-            backgroundColor: '#FBF3DF',
-            border: '1.5px solid #E2C887',
-            color: '#3D2B1F'
-          };
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        style={style}
-        className="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold"
-      >
-        Modo offline ativo. Suas alterações serão sincronizadas assim que a conexão retornar.
-      </div>
-    );
+  function renderOfflineBanner(_tone: 'dark' | 'light') {
+    void isOffline;
+    void hasPendingSync;
+    return null;
   }
 
   function renderProgressBadge(
