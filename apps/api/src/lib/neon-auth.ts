@@ -31,6 +31,14 @@ export function isNeonAuthEnabled(): boolean {
   return getNeonAuthBaseUrl().length > 0;
 }
 
+function getNeonAuthOrigin(baseUrl: string): string {
+  const configured = (process.env.CORS_ORIGIN ?? '').trim();
+  if (configured.startsWith('http://') || configured.startsWith('https://')) {
+    return configured.replace(/\/+$/, '');
+  }
+  return new URL(baseUrl).origin;
+}
+
 function getJwks(baseUrl: string): ReturnType<typeof createRemoteJWKSet> {
   const jwksUrl = `${baseUrl}/.well-known/jwks.json`;
   if (!cachedJwks || cachedJwksUrl !== jwksUrl) {
@@ -102,7 +110,10 @@ export async function neonAuthSignUp(input: {
   const baseUrl = getNeonAuthBaseUrl();
   const res = await fetch(`${baseUrl}/sign-up/email`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: getNeonAuthOrigin(baseUrl)
+    },
     body: JSON.stringify(input)
   });
   return parseNeonResponse(res);
@@ -115,7 +126,10 @@ export async function neonAuthSignIn(input: {
   const baseUrl = getNeonAuthBaseUrl();
   const res = await fetch(`${baseUrl}/sign-in/email`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: getNeonAuthOrigin(baseUrl)
+    },
     body: JSON.stringify(input)
   });
   return parseNeonResponse(res);
@@ -125,7 +139,9 @@ export async function neonAuthSignOut(cookieOrBearer?: string): Promise<void> {
   const baseUrl = getNeonAuthBaseUrl();
   if (!baseUrl) return;
 
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = {
+    Origin: getNeonAuthOrigin(baseUrl)
+  };
   if (cookieOrBearer) {
     if (cookieOrBearer.startsWith('Bearer ')) {
       headers.Authorization = cookieOrBearer;

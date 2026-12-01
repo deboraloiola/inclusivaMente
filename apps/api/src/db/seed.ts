@@ -1,3 +1,4 @@
+import '../lib/load-env.js';
 import { db } from './index.js';
 import { conquistas } from './schema.js';
 
