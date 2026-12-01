@@ -1,14 +1,65 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { SensoryProvider, useSensory } from '../../context/SensoryContext';
-import { BackIcon, CheckIcon } from '../hud/AppIcons';
-import { ThemeSelector } from './ThemeSelector';
+import { BackIcon } from '../hud/AppIcons';
+import { SwitchToggle } from '../hud/SwitchToggle';
 
 function SettingsContent() {
   const { prefs, updatePrefs, syncStatus } = useSensory();
+  const baseId = useId();
+  const tema = prefs.temaVisual;
+  const isHighContrast = prefs.highContrast;
+
+  const getRowStyle = (): React.CSSProperties => {
+    if (isHighContrast) {
+      return {
+        backgroundColor: '#242A33',
+        border: '1.5px solid #FFE838',
+        color: '#FAF7F2'
+      };
+    }
+    if (tema === 'gradient-glow') {
+      return {
+        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        border: '1px solid rgba(207, 194, 232, 0.18)',
+        color: '#FAF7F2'
+      };
+    }
+    if (tema === 'flat') {
+      return {
+        backgroundColor: '#F4EDE0',
+        border: 'none',
+        color: '#3D2B1F'
+      };
+    }
+    if (tema === 'cartoon') {
+      return {
+        backgroundColor: '#F8EFE0',
+        border: '1.5px solid #3E3730',
+        color: '#2D2A26'
+      };
+    }
+    return {
+      backgroundColor: '#FAF7F2',
+      border: '1.5px solid #C9BEB0',
+      color: '#2D3138'
+    };
+  };
+
+  const mutedColor = isHighContrast
+    ? '#D4DCE6'
+    : tema === 'gradient-glow'
+    ? '#CFC2E8'
+    : tema === 'flat'
+    ? '#6B5647'
+    : tema === 'cartoon'
+    ? '#464039'
+    : '#525B66';
+
+  const rowStyle = getRowStyle();
 
   return (
     <main className="min-h-screen bg-studio text-ink px-5 py-8 flex flex-col items-center">
-      <div className="w-full max-w-4xl space-y-6">
+      <div className="w-full max-w-3xl space-y-6">
         <nav className="flex flex-wrap items-center justify-between gap-3" aria-label="Navegação">
           <a
             href="/"
@@ -27,114 +78,72 @@ function SettingsContent() {
         </nav>
 
         <header className="space-y-1.5">
-          <h1 className="text-2xl sm:text-3xl font-extrabold m-0">Configurações de Acessibilidade</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold m-0">Configurações</h1>
           <p className="text-ink-muted m-0 max-w-[58ch]">
-            Ajuste fonte, contraste e estilo visual conforme o conforto sensorial da criança.
+            Ajuste o conforto visual e de leitura conforme a preferência da criança.
           </p>
         </header>
 
-        <section className="card-tactile p-6 space-y-5">
-          <div className="space-y-1">
-            <h2 className="text-lg font-extrabold m-0">Estilo visual do aplicativo</h2>
-            <p className="text-sm text-ink-muted m-0 max-w-[58ch]">
-              Escolha a estética mais confortável para a criança entre Padrão, Cartoon e Flat.
-            </p>
-          </div>
-          <ThemeSelector
-            value={prefs.temaVisual}
-            onChange={(temaVisual) => updatePrefs({ temaVisual })}
-            variant="settings"
-          />
-        </section>
-
-        <section className="card-tactile p-6 space-y-5">
-          <h2 className="text-lg font-extrabold m-0">Conforto visual e leitura</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <button
-              type="button"
-              aria-pressed={prefs.openDyslexic}
-              onClick={() => updatePrefs({ openDyslexic: !prefs.openDyslexic })}
-              className={`card-tactile p-5 text-left flex flex-col justify-between gap-4 min-h-[8rem] cursor-pointer ${
-                prefs.openDyslexic ? 'bg-mint border-mint-active-b' : 'bg-card'
-              }`}
-            >
-              <div>
-                <div className="font-extrabold text-base">Fonte OpenDyslexic</div>
-                <p className="text-sm text-ink-muted m-0 mt-1.5">
-                  Letras arredondadas com base reforçada para facilitar a leitura.
-                </p>
+        <section className="card-tactile p-6 space-y-3">
+          <div
+            style={rowStyle}
+            className="flex items-center justify-between gap-4 p-4 rounded-2xl"
+          >
+            <div className="space-y-0.5">
+              <div id={`${baseId}-low`} className="font-extrabold text-[0.95rem]">
+                Modo Low-Sensory
               </div>
-              <span className="badge-choice-state inline-flex items-center gap-1.5 font-extrabold">
-                {prefs.openDyslexic ? (
-                  <>
-                    <CheckIcon />
-                    <span>Ativada</span>
-                  </>
-                ) : (
-                  'Desativada'
-                )}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={prefs.lowSensory}
-              onClick={() => updatePrefs({ lowSensory: !prefs.lowSensory })}
-              className={`card-tactile p-5 text-left flex flex-col justify-between gap-4 min-h-[8rem] cursor-pointer ${
-                prefs.lowSensory ? 'bg-mint border-mint-active-b' : 'bg-card'
-              }`}
-            >
-              <div>
-                <div className="font-extrabold text-base">Modo Low-Sensory</div>
-                <p className="text-sm text-ink-muted m-0 mt-1.5">
-                  Cores mais suaves e transições reduzidas. Desativa o Alto Contraste.
-                </p>
-              </div>
-              <span className="badge-choice-state inline-flex items-center gap-1.5 font-extrabold">
-                {prefs.lowSensory ? (
-                  <>
-                    <CheckIcon />
-                    <span>Ativado</span>
-                  </>
-                ) : (
-                  'Desativado'
-                )}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={prefs.highContrast}
-              onClick={() => updatePrefs({ highContrast: !prefs.highContrast })}
-              className={`card-tactile p-5 text-left flex flex-col justify-between gap-4 min-h-[8rem] cursor-pointer ${
-                prefs.highContrast ? 'bg-mint border-mint-active-b' : 'bg-card'
-              }`}
-            >
-              <div>
-                <div className="font-extrabold text-base">Alto Contraste</div>
-                <p className="text-sm text-ink-muted m-0 mt-1.5">
-                  Fundo escuro confortável com letras claras. Desativa o Low-Sensory.
-                </p>
-              </div>
-              <span className="badge-choice-state inline-flex items-center gap-1.5 font-extrabold">
-                {prefs.highContrast ? (
-                  <>
-                    <CheckIcon />
-                    <span>Ativado</span>
-                  </>
-                ) : (
-                  'Desativado'
-                )}
-              </span>
-            </button>
+              <p className="text-sm m-0" style={{ color: mutedColor }}>
+                Suaviza saturação e reduz animações. Desativa o Alto Contraste.
+              </p>
+            </div>
+            <SwitchToggle
+              checked={prefs.lowSensory}
+              ariaLabelledBy={`${baseId}-low`}
+              onChange={(next) =>
+                updatePrefs(next ? { lowSensory: true, highContrast: false } : { lowSensory: false })
+              }
+            />
           </div>
 
-          <div className="card-tactile bg-card p-5">
-            <div className="text-sm font-bold text-ink-muted mb-1.5">Pré-visualização do texto</div>
-            <p className="m-0 text-lg font-bold max-w-[58ch]">
-              Quanto é 2 + 3? Conte os bloquinhos com calma no seu ritmo.
-            </p>
+          <div
+            style={rowStyle}
+            className="flex items-center justify-between gap-4 p-4 rounded-2xl"
+          >
+            <div className="space-y-0.5">
+              <div id={`${baseId}-contrast`} className="font-extrabold text-[0.95rem]">
+                Alto Contraste
+              </div>
+              <p className="text-sm m-0" style={{ color: mutedColor }}>
+                Fundo escuro confortável com alto contraste. Desativa o Low-Sensory.
+              </p>
+            </div>
+            <SwitchToggle
+              checked={prefs.highContrast}
+              ariaLabelledBy={`${baseId}-contrast`}
+              onChange={(next) =>
+                updatePrefs(next ? { highContrast: true, lowSensory: false } : { highContrast: false })
+              }
+            />
+          </div>
+
+          <div
+            style={rowStyle}
+            className="flex items-center justify-between gap-4 p-4 rounded-2xl"
+          >
+            <div className="space-y-0.5">
+              <div id={`${baseId}-dyslexia`} className="font-extrabold text-[0.95rem]">
+                Fonte OpenDyslexic
+              </div>
+              <p className="text-sm m-0" style={{ color: mutedColor }}>
+                Letras com base reforçada e espaçamento ampliado para leitura.
+              </p>
+            </div>
+            <SwitchToggle
+              checked={prefs.openDyslexic}
+              ariaLabelledBy={`${baseId}-dyslexia`}
+              onChange={(next) => updatePrefs({ openDyslexic: next })}
+            />
           </div>
         </section>
       </div>
