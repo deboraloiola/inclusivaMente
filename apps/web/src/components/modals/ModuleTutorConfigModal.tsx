@@ -364,13 +364,11 @@ export function ModuleTutorConfigModal({
 
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId={`fases-${modulo.id}`}>
-                {(droppableProvided, droppableSnapshot) => (
+                {(droppableProvided) => (
                   <ol
                     ref={droppableProvided.innerRef}
                     {...droppableProvided.droppableProps}
-                    className={`list-none p-0 m-0 space-y-2.5 rounded-2xl transition-colors duration-150 ${
-                      droppableSnapshot.isDraggingOver ? 'p-1 -m-1' : ''
-                    }`}
+                    className="list-none p-0 m-0 -mb-2.5"
                   >
                     {activePlan.fases.map((item, index) => {
                       const fase = faseCatalogMap.get(item.faseId);
@@ -400,7 +398,7 @@ export function ModuleTutorConfigModal({
                                 ),
                                 ...draggableProvided.draggableProps.style
                               }}
-                              className="rounded-2xl p-3.5 sm:p-4"
+                              className="rounded-2xl p-3.5 sm:p-4 mb-2.5"
                             >
                               <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3">
                                 <div className="flex items-center gap-1.5 shrink-0">
