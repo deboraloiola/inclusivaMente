@@ -40,9 +40,9 @@ export function Module6Geometria({
 
   if (faseId === 'geometria-planificacao') {
     const sliderCard = (
-      <div className="w-full max-w-2xl mx-auto card-tactile bg-cream p-3.5 sm:p-4 space-y-3 shadow-xl pointer-events-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
+      <div className="w-full max-w-2xl md:max-w-3xl lg:max-w-4xl mx-auto card-tactile bg-cream p-3.5 sm:p-4 md:p-5 space-y-3 shadow-xl pointer-events-auto">
+        <div className="flex flex-wrap items-center justify-between gap-2 md:gap-3">
+          <div className="flex flex-wrap gap-1.5 md:gap-2.5">
             {SOLIDS.map((item, idx) => {
               const isSelected = idx === selectedIndex;
               return (
@@ -54,7 +54,7 @@ export function Module6Geometria({
                     setSelectedIndex(idx);
                     setUnfold(0);
                   }}
-                  className={`btn-pill !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm ${
+                  className={`btn-pill !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm md:!min-h-[3.1rem] md:!py-2 md:!px-5 md:text-base lg:!min-h-[3.35rem] lg:!px-6 lg:text-[1.06rem] ${
                     isSelected
                       ? 'bg-amber text-ink border-amber-b'
                       : 'bg-card text-ink border-soft-border'
@@ -66,7 +66,7 @@ export function Module6Geometria({
             })}
           </div>
 
-          <span className="font-extrabold text-sm text-ink">
+          <span className="font-extrabold text-sm md:text-base text-ink">
             {Math.round(unfold * 100)}%
           </span>
         </div>
@@ -97,7 +97,7 @@ export function Module6Geometria({
         </SensoryStage3D>
 
         {arPlaced && modoVisual !== 'webar' && (
-          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-2xl">
+          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-2xl md:max-w-3xl lg:max-w-4xl">
             {sliderCard}
           </div>
         )}
