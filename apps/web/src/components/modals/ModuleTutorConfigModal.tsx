@@ -42,10 +42,11 @@ const PHASES_WITH_3D_AR = new Set([
   'seriacao-5-cilindros',
   'dourado-exploracao',
   'cachorros-casinha',
-  'estrelas-ten-frame',
+  'casinha-nivel-1',
+  'casinha-nivel-2',
+  'casinha-nivel-3',
   'decimal-dourado',
   'decimal-abaco',
-  'decimal-cilindros',
   'geometria-planificacao',
   'geometria-faces'
 ]);

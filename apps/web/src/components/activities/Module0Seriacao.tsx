@@ -329,13 +329,32 @@ export function Module0Seriacao({
       </div>
     );
 
+    const yesNoQuestionBanner = (
+      <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
+        <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
+          <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+            Os cilindros estão do menor para o maior?
+          </p>
+        </div>
+      </div>
+    );
+
     return (
       <>
         <SensoryStage3D
           modoVisual={modoVisual}
           onExitAr={onExitAr}
           onPlacedChange={setArPlaced}
-          arOverlay={yesNoDeck}
+          arOverlay={
+            <div className="w-full space-y-3">
+              <div className="card-tactile bg-cream px-4 py-2 text-center shadow-md">
+                <p className="text-sm sm:text-base font-extrabold text-ink m-0">
+                  Os cilindros estão do menor para o maior?
+                </p>
+              </div>
+              {yesNoDeck}
+            </div>
+          }
           cameraPosition={[0, 2.35, 6.4]}
           cameraTarget={[0, 0.85, 0]}
           lockCamera
@@ -348,6 +367,7 @@ export function Module0Seriacao({
           />
         </SensoryStage3D>
 
+        {arPlaced && !isWebAr && yesNoQuestionBanner}
         {arPlaced && !isWebAr && yesNoDeck}
       </>
     );
@@ -397,24 +417,15 @@ export function Module0Seriacao({
         className="relative z-10 rounded-[1.25rem] px-3 pb-3 pt-0 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
         style={{ backgroundColor: 'var(--deck-navy)' }}
       >
-        <div className="flex flex-nowrap items-end justify-center gap-2 sm:gap-3.5 overflow-x-auto sm:overflow-visible pt-1">
-          {deckHeights.map((h, i) => {
-            const alreadyPlaced = placed.some((v) => v !== null && Math.abs(v - h) < 0.01);
-            const isDraggingThis = dragState?.active && Math.abs(dragState.height - h) < 0.01;
-            const isActive = activeHeight !== null && Math.abs(activeHeight - h) < 0.01;
-            const color = getColorForHeight(h, heights);
+        <div className="flex flex-nowrap items-end justify-start gap-2 sm:gap-3.5 overflow-x-auto sm:overflow-visible pt-1 min-h-[6.5rem] sm:min-h-[7.75rem]">
+          {deckHeights
+            .filter((h) => !placed.some((v) => v !== null && Math.abs(v - h) < 0.01))
+            .map((h, i) => {
+              const isDraggingThis = dragState?.active && Math.abs(dragState.height - h) < 0.01;
+              const isActive = activeHeight !== null && Math.abs(activeHeight - h) < 0.01;
+              const color = getColorForHeight(h, heights);
 
-            if (alreadyPlaced) {
               return (
-                <div
-                  key={h}
-                  aria-hidden="true"
-                  className="w-[4.75rem] h-[7.25rem] sm:w-[6rem] sm:h-[8.5rem] shrink-0 -mt-3 sm:-mt-4 pointer-events-none"
-                />
-              );
-            }
-
-            return (
               <button
                 key={h}
                 type="button"
@@ -463,13 +474,32 @@ export function Module0Seriacao({
     </div>
   );
 
+  const orderingQuestionBanner = (
+    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
+      <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
+        <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+          Organize os cilindros do menor para o maior
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <>
       <SensoryStage3D
         modoVisual={modoVisual}
         onExitAr={onExitAr}
         onPlacedChange={setArPlaced}
-        arOverlay={cardDeck}
+        arOverlay={
+          <div className="w-full space-y-3">
+            <div className="card-tactile bg-cream px-4 py-2 text-center shadow-md">
+              <p className="text-sm sm:text-base font-extrabold text-ink m-0">
+                Organize os cilindros do menor para o maior
+              </p>
+            </div>
+            {cardDeck}
+          </div>
+        }
         cameraPosition={[0, 2.45, cylinderCount >= 5 ? 8.2 : cylinderCount === 4 ? 7.4 : 6.6]}
         cameraTarget={[0, 0.85, 0]}
         lockCamera
@@ -484,6 +514,7 @@ export function Module0Seriacao({
         />
       </SensoryStage3D>
 
+      {arPlaced && !isWebAr && orderingQuestionBanner}
       {arPlaced && !isWebAr && cardDeck}
 
       {dragState?.active && (

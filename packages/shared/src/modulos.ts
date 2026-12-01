@@ -20,7 +20,7 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
   {
     id: 'seriacao',
     ordem: 0,
-    titulo: '0. Seriação',
+    titulo: '0. Comece por aqui',
     subtitulo: 'Noção de maior e menor',
     corFundo: '#80CFF3',
     corBorda: '#53B0DC',
@@ -118,10 +118,22 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corBorda: '#D3BA48',
     fases: [
       {
-        id: 'sequencia-lacunas',
-        titulo: 'Completar sequência',
-        descricao: 'Preencher lacunas com bloquinhos Montessori',
-        subetapas: ['1 a 5', '1 a 10', '1 a 20']
+        id: 'sequencia-1-5',
+        titulo: 'Sequência: 1 a 5',
+        descricao: 'Completar a lacuna na sequência numérica de 1 a 5',
+        exercicios: 3
+      },
+      {
+        id: 'sequencia-1-10',
+        titulo: 'Sequência: 1 a 10',
+        descricao: 'Completar a lacuna na sequência numérica de 1 a 10',
+        exercicios: 3
+      },
+      {
+        id: 'sequencia-1-20',
+        titulo: 'Sequência: 1 a 20',
+        descricao: 'Completar a lacuna na sequência numérica de 1 a 20',
+        exercicios: 3
       }
     ]
   },
@@ -139,20 +151,60 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
         descricao: 'Conhecer unidade, dezena, centena e milhar sem operações'
       },
       {
-        id: 'sapos-contagem',
-        titulo: 'Eu vejo X sapos',
-        descricao: 'Contagem associativa com animais'
+        id: 'sapos-nivel-1',
+        titulo: 'Eu vejo X sapos — Nível 1',
+        descricao: 'Apenas sapos com quantidades variadas',
+        exercicios: 2
       },
       {
-        id: 'cachorros-casinha',
-        titulo: 'Cachorros na casinha',
-        descricao: 'Posicionamento 3D/AR via Bottom HUD'
+        id: 'sapos-nivel-2',
+        titulo: 'Eu vejo X sapos — Nível 2',
+        descricao: 'Sapos e gato com dois espaços de resposta',
+        exercicios: 2
       },
       {
-        id: 'estrelas-ten-frame',
-        titulo: 'Estrelas no Ten-Frame',
-        descricao: 'Contar estrelas em grade de 10',
-        subetapas: ['HUD 3D', '2D', 'Mesa 3D', 'Modo Mediado']
+        id: 'sapos-nivel-3',
+        titulo: 'Eu vejo X sapos — Nível 3',
+        descricao: 'Sapos, 2 gatos e cachorro',
+        exercicios: 2
+      },
+      {
+        id: 'sapos-nivel-4',
+        titulo: 'Eu vejo X sapos — Nível 4',
+        descricao: 'Sapos, gatos, cachorro e 1 dinossauro',
+        exercicios: 2
+      },
+      {
+        id: 'casinha-nivel-1',
+        titulo: 'Animais na casinha — Nível 1',
+        descricao: 'Colocar X cachorros na casinha 3D/AR',
+        exercicios: 3
+      },
+      {
+        id: 'casinha-nivel-2',
+        titulo: 'Animais na casinha — Nível 2',
+        descricao: 'Colocar X cachorros e Y gatos na casinha 3D/AR',
+        exercicios: 3
+      },
+      {
+        id: 'casinha-nivel-3',
+        titulo: 'Animais na casinha — Nível 3',
+        descricao: 'Colocar X cachorros, Y gatos e Z galinhas na casinha 3D/AR',
+        exercicios: 3
+      },
+      {
+        id: 'estrelas-nivel-1',
+        titulo: 'Estrelas no Ten-Frame — Nível 1',
+        descricao: 'Com número em cada estrela para apoiar a contagem',
+        subetapas: ['1 a 10', '11 a 20'],
+        exercicios: 3
+      },
+      {
+        id: 'estrelas-nivel-2',
+        titulo: 'Estrelas no Ten-Frame — Nível 2',
+        descricao: 'Sem números nas estrelas para contagem autônoma',
+        subetapas: ['1 a 10', '11 a 20'],
+        exercicios: 3
       }
     ]
   },
@@ -175,10 +227,22 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
         descricao: 'Representar unidade, dezena e centena'
       },
       {
-        id: 'decimal-cilindros',
-        titulo: 'Cilindros de Ordem',
-        descricao: 'Comparar grandezas decimais',
-        subetapas: ['1, 2, 3, 4', '1, 10, 100, 1000', 'Aleatório']
+        id: 'decimal-ordem-1-4',
+        titulo: 'Ordem: 1, 2, 3, 4',
+        descricao: 'Arrastar e ordenar números em sequência crescente',
+        exercicios: 3
+      },
+      {
+        id: 'decimal-ordem-potencias',
+        titulo: 'Ordem: 1, 10, 100, 1000',
+        descricao: 'Arrastar e ordenar potências de 10',
+        exercicios: 3
+      },
+      {
+        id: 'decimal-ordem-aleatorio',
+        titulo: 'Ordem: Números aleatórios',
+        descricao: 'Arrastar e ordenar grandezas variadas',
+        exercicios: 3
       }
     ]
   },
@@ -191,10 +255,32 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corBorda: '#D58B9D',
     fases: [
       {
-        id: 'operacoes-basicas',
-        titulo: 'Quadro de Operações',
-        descricao: 'Resolver com apoio visual concreto e bloquinhos',
-        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão']
+        id: 'operacoes-nivel-1',
+        titulo: 'Nível 1: Número e Número = Número',
+        descricao: 'Operações com algarismos e resposta numérica',
+        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão'],
+        exercicios: 3
+      },
+      {
+        id: 'operacoes-nivel-2',
+        titulo: 'Nível 2: Número e Símbolo = Número',
+        descricao: 'Mistura algarismo com bolinhas e resposta numérica',
+        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão'],
+        exercicios: 3
+      },
+      {
+        id: 'operacoes-nivel-3',
+        titulo: 'Nível 3: Símbolo e Símbolo = Número',
+        descricao: 'Operação com bolinhas e resposta em algarismo',
+        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão'],
+        exercicios: 3
+      },
+      {
+        id: 'operacoes-nivel-4',
+        titulo: 'Nível 4: Símbolo e Símbolo = Símbolo',
+        descricao: 'Equação e resposta totalmente com símbolos visuais',
+        subetapas: ['Adição', 'Subtração', 'Multiplicação', 'Divisão'],
+        exercicios: 3
       }
     ]
   },
