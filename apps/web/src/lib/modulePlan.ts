@@ -43,7 +43,7 @@ export function getDefaultModuloPlan(modulo: ModuloCatalogo): ModuloPlanoConfig 
       faseId: fase.id,
       ativa: true,
       subetapa: fase.subetapas?.[0] ?? '',
-      ...(fase.id === 'seriacao-cilindros' ? { comCor: true } : {})
+      ...(fase.id.startsWith('seriacao-') ? { comCor: true } : {})
     }))
   };
 }
@@ -87,7 +87,7 @@ export function loadModuloPlan(alunoId: string, modulo: ModuloCatalogo): ModuloP
           subetapa,
           ...(typeof item.comCor === 'boolean'
             ? { comCor: item.comCor }
-            : catalogFase.id === 'seriacao-cilindros'
+            : catalogFase.id.startsWith('seriacao-')
             ? { comCor: true }
             : {})
         });
@@ -100,7 +100,7 @@ export function loadModuloPlan(alunoId: string, modulo: ModuloCatalogo): ModuloP
         faseId: catalogFase.id,
         ativa: true,
         subetapa: catalogFase.subetapas?.[0] ?? '',
-        ...(catalogFase.id === 'seriacao-cilindros' ? { comCor: true } : {})
+        ...(catalogFase.id.startsWith('seriacao-') ? { comCor: true } : {})
       });
     }
 

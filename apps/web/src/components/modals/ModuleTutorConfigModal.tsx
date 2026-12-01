@@ -35,7 +35,11 @@ export interface ModuleTutorConfigModalProps {
 type FaseCatalogo = ModuloCatalogo['fases'][number];
 
 const PHASES_WITH_3D_AR = new Set([
-  'seriacao-cilindros',
+  'seriacao-sim-nao',
+  'seriacao-2-cilindros',
+  'seriacao-3-cilindros',
+  'seriacao-4-cilindros',
+  'seriacao-5-cilindros',
   'dourado-exploracao',
   'cachorros-casinha',
   'estrelas-ten-frame',
@@ -519,7 +523,7 @@ export function ModuleTutorConfigModal({
                                 </div>
                               )}
 
-                              {item.ativa && item.faseId === 'seriacao-cilindros' && (
+                              {item.ativa && item.faseId.startsWith('seriacao-') && (
                                 <div className="mt-2.5 pt-2.5 border-t border-current/10 flex flex-wrap items-center gap-2">
                                   <span
                                     className="text-xs font-extrabold mr-1"

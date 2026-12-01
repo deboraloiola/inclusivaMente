@@ -25,9 +25,9 @@ interface ActivityRunnerProps {
   onExit: () => void;
 }
 
-function getPrompt(moduloId: string, faseId: string, subetapa?: string): string {
+function getPrompt(moduloId: string, faseId: string): string {
   if (moduloId === 'seriacao') {
-    if (subetapa === 'Sim ou Não (2 cilindros)') {
+    if (faseId === 'seriacao-sim-nao') {
       return 'Os cilindros estão em ordem do menor para o maior?';
     }
     return 'Organize os cilindros do menor para o maior';
@@ -172,7 +172,7 @@ export function ActivityRunner({
     );
   }
 
-  const prompt = getPrompt(modulo.id, faseId, subetapa);
+  const prompt = getPrompt(modulo.id, faseId);
   const seriacaoComCor = currentItem?.comCor ?? true;
 
   return (
@@ -185,8 +185,8 @@ export function ActivityRunner({
     >
       {modulo.id === 'seriacao' && (
         <Module0Seriacao
-          key={`${faseId}-${subetapa}-${seriacaoComCor}-${round}`}
-          subetapa={subetapa}
+          key={`${faseId}-${seriacaoComCor}-${round}`}
+          faseId={faseId}
           comCor={seriacaoComCor}
           round={round}
           modoVisual={modoVisual}
