@@ -126,13 +126,13 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
       </header>
 
       <section
-        className={`w-full ${containerWidthClass} mx-auto flex-1 flex flex-col justify-between gap-6 pt-8 pb-2 md:pt-14 md:pb-6 ${
+        className={`w-full ${containerWidthClass} mx-auto flex-1 flex flex-col justify-between gap-6 pt-8 pb-2 md:flex-none md:my-auto ${
           current.showThemePicker
-            ? 'md:justify-start md:gap-8'
-            : 'md:grid md:grid-cols-[1fr_auto] md:items-start'
+            ? 'md:py-6'
+            : 'md:grid md:grid-cols-[1fr_auto] md:items-center md:py-8'
         }`}
       >
-        <div className="text-left space-y-4">
+        <div className={`text-left space-y-4 ${current.showThemePicker ? '' : 'md:-translate-y-24'}`}>
           <h1
             className={`text-[48px] md:text-[72px] font-extrabold leading-[1.08] m-0 ${
               isCartoon
@@ -174,7 +174,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             animation={current.animation}
             preloadAnimations={ONBOARDING_ANIMATIONS}
             paused={isAnimationPaused}
-            className="w-[23rem] h-[23rem] sm:w-[25rem] sm:h-[25rem] md:w-96 md:h-96 self-end mt-auto -mr-8 -mb-2 md:self-center md:mt-8 md:mr-0 md:mb-0"
+            className="w-[23rem] h-[23rem] sm:w-[25rem] sm:h-[25rem] md:w-96 md:h-96 self-end mt-auto -mr-8 -mb-2 md:self-auto md:mt-0 md:mr-0 md:mb-0"
           />
         )}
       </section>
