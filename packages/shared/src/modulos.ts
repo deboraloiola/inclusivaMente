@@ -175,9 +175,22 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
         exercicios: 2
       },
       {
-        id: 'cachorros-casinha',
-        titulo: 'Cachorros na casinha',
-        descricao: 'Posicionamento 3D/AR via Bottom HUD'
+        id: 'casinha-nivel-1',
+        titulo: 'Animais na casinha — Nível 1',
+        descricao: 'Colocar X cachorros na casinha 3D/AR',
+        exercicios: 3
+      },
+      {
+        id: 'casinha-nivel-2',
+        titulo: 'Animais na casinha — Nível 2',
+        descricao: 'Colocar X cachorros e Y gatos na casinha 3D/AR',
+        exercicios: 3
+      },
+      {
+        id: 'casinha-nivel-3',
+        titulo: 'Animais na casinha — Nível 3',
+        descricao: 'Colocar X cachorros, Y gatos e Z galinhas na casinha 3D/AR',
+        exercicios: 3
       },
       {
         id: 'estrelas-nivel-1',

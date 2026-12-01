@@ -41,7 +41,15 @@ function getPrompt(moduloId: string, faseId: string): string {
   if (moduloId === 'contagem-sequencia') return 'Qual número completa a sequência?';
   if (moduloId === 'associacao-um-para-um') {
     if (faseId === 'dourado-exploracao') return 'Toque nas peças para conhecer o Material Dourado';
-    if (faseId === 'cachorros-casinha') return 'Coloque os cachorros na casinha';
+    if (faseId === 'cachorros-casinha' || faseId === 'casinha-nivel-1') {
+      return 'Coloque os cachorros na casinha';
+    }
+    if (faseId === 'casinha-nivel-2') {
+      return 'Coloque os cachorros e os gatos na casinha';
+    }
+    if (faseId === 'casinha-nivel-3') {
+      return 'Coloque os cachorros, os gatos e as galinhas na casinha';
+    }
     if (
       faseId === 'estrelas-ten-frame' ||
       faseId === 'estrelas-nivel-1' ||
