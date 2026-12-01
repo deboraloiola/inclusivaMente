@@ -1,4 +1,5 @@
-import React, { useEffect, useId } from 'react';
+import type React from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { BackIcon } from '../hud/AppIcons';
 import { CartoonCloudBox, CartoonCrayonButton } from '../cartoon/CartoonCanvas';
@@ -19,6 +20,9 @@ const MAX_WIDTH_CLASS: Record<NonNullable<ThemedModalProps['maxWidth']>, string>
   '2xl': 'max-w-4xl'
 };
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function ThemedModal({
   open,
   onClose,
@@ -29,19 +33,55 @@ export function ThemedModal({
 }: ThemedModalProps) {
   const { prefs } = useSensory();
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   const tema = prefs.temaVisual;
   const isHighContrast = prefs.highContrast;
+  const isDyslexia = prefs.openDyslexic;
 
   useEffect(() => {
     if (!open) return;
 
+    const previousActive =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    dialogRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+          event.preventDefault();
+          dialogRef.current.focus();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+
+        if (event.shiftKey) {
+          if (active === first || active === dialogRef.current || !dialogRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !dialogRef.current.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -49,8 +89,9 @@ export function ThemedModal({
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      previousActive?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -75,10 +116,12 @@ export function ThemedModal({
         onClick={handleBackdropClick}
       >
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto rounded-[24px] p-6 space-y-5 shadow-2xl`}
+          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto rounded-[24px] p-6 space-y-5 shadow-2xl outline-none`}
           style={{
             backgroundColor: tema === 'gradient-glow' ? '#120624' : '#1B2027',
             border: '2.5px solid #FFE838',
@@ -119,10 +162,12 @@ export function ThemedModal({
         onClick={handleBackdropClick}
       >
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`glow-modal-panel w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 space-y-5`}
+          className={`glow-modal-panel w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 space-y-5 outline-none`}
         >
           <div className="flex items-center gap-3.5">
             <button
@@ -134,7 +179,10 @@ export function ThemedModal({
               <BackIcon className="w-5 h-5" strokeWidth={2.4} />
             </button>
             <div className="space-y-0.5 min-w-0">
-              <h2 id={titleId} className="font-display font-bold text-[1.35rem] text-[#FAF7F2] m-0">
+              <h2
+                id={titleId}
+                className={`${isDyslexia ? '' : 'font-display '}font-bold text-[1.35rem] text-[#FAF7F2] m-0`}
+              >
                 {title}
               </h2>
               {subtitle && <p className="text-sm m-0 text-[#CFC2E8]">{subtitle}</p>}
@@ -154,16 +202,21 @@ export function ThemedModal({
         onClick={handleBackdropClick}
       >
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto p-5`}
+          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 outline-none`}
         >
           <CartoonCloudBox seed={888} className="p-6 sm:p-7 text-[#2D2A26]">
             <div className="space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <h2 id={titleId} className="font-crayon text-2xl sm:text-3xl m-0 text-[#2B2723]">
+                  <h2
+                    id={titleId}
+                    className={`${isDyslexia ? 'font-extrabold ' : 'font-crayon '}text-2xl sm:text-3xl m-0 text-[#2B2723]`}
+                  >
                     {title}
                   </h2>
                   {subtitle && <p className="text-base m-0 text-[#464039]">{subtitle}</p>}
@@ -193,16 +246,21 @@ export function ThemedModal({
         onClick={handleBackdropClick}
       >
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#FFFDF5] border-2 border-[#E8DEC8] shadow-[0_8px_0_#D6CCB8] text-[#3D2B1F]`}
+          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#FFFDF5] border-2 border-[#E8DEC8] shadow-[0_8px_0_#D6CCB8] text-[#3D2B1F] outline-none`}
         >
           <div className="scout-ribbon w-full" aria-hidden="true" />
           <div className="p-6 space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
-                <h2 id={titleId} className="font-display font-bold text-xl sm:text-2xl m-0 text-[#3D2B1F]">
+                <h2
+                  id={titleId}
+                  className={`${isDyslexia ? '' : 'font-display '}font-bold text-xl sm:text-2xl m-0 text-[#3D2B1F]`}
+                >
                   {title}
                 </h2>
                 {subtitle && <p className="text-sm m-0 text-[#6B5647]">{subtitle}</p>}
@@ -229,10 +287,12 @@ export function ThemedModal({
       onClick={handleBackdropClick}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`card-tactile w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 space-y-5 text-ink`}
+        className={`card-tactile w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 space-y-5 text-ink outline-none`}
         style={{ backgroundColor: 'var(--bg-card)' }}
       >
         <div className="flex items-start justify-between gap-4">
