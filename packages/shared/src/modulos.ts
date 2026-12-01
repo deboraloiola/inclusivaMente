@@ -41,13 +41,13 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     fases: [
       {
         id: 'numeros-bolinhas',
-        titulo: 'Fase 1: Bolinhas',
-        descricao: 'Associar quantidade de bolinhas ao número'
+        titulo: 'Fase 1: Bolinhas (Níveis 1 a 3)',
+        descricao: 'Progressão de números e bolinhas com 3 e 4 opções'
       },
       {
         id: 'numeros-combinacoes',
-        titulo: 'Fase 2: Combinações',
-        descricao: 'Linhas, bolinhas, algarismo e palavra'
+        titulo: 'Fase 2: Combinações (Níveis 4 a 6)',
+        descricao: 'Linhas verticais, palavras e equivalência entre símbolos'
       }
     ]
   },

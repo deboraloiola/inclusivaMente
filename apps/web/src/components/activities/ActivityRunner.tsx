@@ -15,6 +15,7 @@ import { Module4Decimal } from './Module4Decimal';
 import { Module5Operacoes } from './Module5Operacoes';
 import { Module6Geometria } from './Module6Geometria';
 import { api } from '../../lib/api';
+import { getModule1TotalRounds } from '../../lib/module1Levels';
 
 interface ActivityRunnerProps {
   aluno: PerfilAlunoDTO;
@@ -80,6 +81,7 @@ export function ActivityRunner({
 
   const [faseIndex, setFaseIndex] = useState(0);
   const [round, setRound] = useState(0);
+  const [sessionSeed, setSessionSeed] = useState(1);
   const [celebrating, setCelebrating] = useState(false);
   const [hint, setHint] = useState('');
   const [modoVisual, setModoVisual] = useState<ModoSensorialVisual>(initialModoVisual);
@@ -98,6 +100,8 @@ export function ActivityRunner({
   const currentItem = effectiveQueue[faseIndex] ?? effectiveQueue[0];
   const faseId = currentItem?.faseId ?? modulo.fases[0]?.id ?? '';
   const subetapa = currentItem?.subetapa ?? modulo.fases[0]?.subetapas?.[0] ?? '';
+  const totalRounds =
+    modulo.id === 'numeros-associacao' ? getModule1TotalRounds(faseId) : 3;
 
   function persistProgress(
     targetFaseId: string,
@@ -133,8 +137,8 @@ export function ActivityRunner({
   function handleRoundComplete() {
     const next = round + 1;
     setHint('');
-    if (next >= 3) {
-      persistProgress(faseId, subetapa, 3, true);
+    if (next >= totalRounds) {
+      persistProgress(faseId, subetapa, totalRounds, true);
       if (faseIndex + 1 < effectiveQueue.length) {
         setFaseIndex((prev) => prev + 1);
         setRound(0);
@@ -154,6 +158,7 @@ export function ActivityRunner({
         onRepeat={() => {
           setFaseIndex(0);
           setRound(0);
+          setSessionSeed((prev) => prev + 1);
           setCelebrating(false);
           setHint('');
         }}
@@ -165,7 +170,13 @@ export function ActivityRunner({
   const prompt = getPrompt(modulo.id, faseId);
 
   return (
-    <ActivityShell prompt={prompt} round={round} hint={hint} onExit={onExit}>
+    <ActivityShell
+      prompt={prompt}
+      round={round}
+      totalRounds={totalRounds}
+      hint={hint}
+      onExit={onExit}
+    >
       {modulo.id === 'seriacao' && (
         <Module0Seriacao
           key={`${faseId}-${round}`}
@@ -179,9 +190,10 @@ export function ActivityRunner({
 
       {modulo.id === 'numeros-associacao' && (
         <Module1Numeros
-          key={`${faseId}-${round}`}
+          key={`${faseId}-${sessionSeed}-${round}`}
           faseId={faseId}
           round={round}
+          sessionSeed={sessionSeed}
           onHint={setHint}
           onRoundComplete={handleRoundComplete}
         />
