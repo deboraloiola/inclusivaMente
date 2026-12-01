@@ -17,6 +17,9 @@ import { ProfileSwitcherModal } from '../modals/ProfileSwitcherModal';
 import { SensorySettingsModal } from '../modals/SensorySettingsModal';
 import { ThemeModal } from '../modals/ThemeModal';
 import { ModuleTutorConfigModal } from '../modals/ModuleTutorConfigModal';
+import { PerformanceDashboardModal } from '../modals/PerformanceDashboardModal';
+import { AchievementsModal } from '../modals/AchievementsModal';
+import { AccountSettingsModal } from '../modals/AccountSettingsModal';
 import {
   getActiveFasesSequence,
   loadModuloPlan,
@@ -29,6 +32,8 @@ import {
   getSavedAluno,
   isOnboardingDone,
   markOnboardingDone,
+  removeLocalAluno,
+  saveLocalAluno,
   saveSelectedAluno
 } from '../../lib/session';
 
@@ -44,6 +49,9 @@ function MediatorContent() {
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
+  const [showPerformanceModal, setShowPerformanceModal] = useState(false);
+  const [showAchievementsModal, setShowAchievementsModal] = useState(false);
+  const [showAccountModal, setShowAccountModal] = useState(false);
   const [configModulo, setConfigModulo] = useState<ModuloCatalogo | null>(null);
   const [planVersion, setPlanVersion] = useState(0);
   const [activityConfig, setActivityConfig] = useState<{
@@ -122,8 +130,37 @@ function MediatorContent() {
       setShowProfileModal(false);
       setShowSettingsModal(false);
       setShowThemeModal(false);
+      setShowPerformanceModal(false);
+      setShowAccountModal(false);
       setConfigModulo(null);
     }
+  }
+
+  function handleUpdateAluno(updated: PerfilAlunoDTO) {
+    setAlunos((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    saveLocalAluno(updated);
+    if (aluno?.id === updated.id) {
+      setAluno(updated);
+      saveSelectedAluno(updated);
+    }
+  }
+
+  function handleDeleteAluno(deletedId: string) {
+    removeLocalAluno(deletedId);
+    setAlunos((prev) => {
+      const remaining = prev.filter((item) => item.id !== deletedId);
+      if (aluno?.id === deletedId) {
+        const nextAluno = remaining[0] ?? null;
+        setAluno(nextAluno);
+        setAlunoId(nextAluno?.id ?? null);
+        saveSelectedAluno(nextAluno);
+        if (!nextAluno) {
+          setShowProfileModal(false);
+          setScreen('auth-perfil');
+        }
+      }
+      return remaining;
+    });
   }
 
   function handleSelectModulo(modulo: ModuloCatalogo) {
@@ -189,6 +226,7 @@ function MediatorContent() {
           <HubTrilhasView
             aluno={aluno}
             isTutorMode={isTutorMode}
+            hasEducador={educador !== null}
             planVersion={planVersion}
             onSelectModulo={handleSelectModulo}
             onOpenProfileSwitcher={() => {
@@ -199,6 +237,15 @@ function MediatorContent() {
             }}
             onOpenThemeModal={() => {
               if (isTutorMode) setShowThemeModal(true);
+            }}
+            onOpenPerformance={() => {
+              if (isTutorMode) setShowPerformanceModal(true);
+            }}
+            onOpenAchievements={() => {
+              setShowAchievementsModal(true);
+            }}
+            onOpenAccountSettings={() => {
+              if (isTutorMode && educador) setShowAccountModal(true);
             }}
             onToggleTutorMode={handleToggleTutorMode}
           />
@@ -213,6 +260,8 @@ function MediatorContent() {
               setShowProfileModal(false);
               setScreen('auth-perfil');
             }}
+            onUpdateAluno={handleUpdateAluno}
+            onDeleteAluno={handleDeleteAluno}
           />
 
           <SensorySettingsModal
@@ -223,6 +272,25 @@ function MediatorContent() {
           <ThemeModal
             open={isTutorMode && showThemeModal}
             onClose={() => setShowThemeModal(false)}
+          />
+
+          <PerformanceDashboardModal
+            open={isTutorMode && showPerformanceModal}
+            aluno={aluno}
+            onClose={() => setShowPerformanceModal(false)}
+          />
+
+          <AchievementsModal
+            open={showAchievementsModal}
+            aluno={aluno}
+            onClose={() => setShowAchievementsModal(false)}
+          />
+
+          <AccountSettingsModal
+            open={isTutorMode && showAccountModal}
+            educador={educador}
+            onUpdated={(updatedEducador) => setEducador(updatedEducador)}
+            onClose={() => setShowAccountModal(false)}
           />
 
           <ModuleTutorConfigModal

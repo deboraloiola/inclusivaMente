@@ -42,6 +42,14 @@ export function saveLocalAluno(aluno: PerfilAlunoDTO): PerfilAlunoDTO[] {
   return updated;
 }
 
+export function removeLocalAluno(alunoId: string): PerfilAlunoDTO[] {
+  const updated = getLocalAlunos().filter((a) => a.id !== alunoId);
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(LOCAL_ALUNOS_KEY, JSON.stringify(updated));
+  }
+  return updated;
+}
+
 export function isOnboardingDone(): boolean {
   if (typeof window === 'undefined') return false;
   return localStorage.getItem(ONBOARDING_DONE_KEY) === 'true';

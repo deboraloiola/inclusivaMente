@@ -79,25 +79,89 @@ function PaletteIcon({ className = 'w-4 h-4 shrink-0' }: { className?: string })
   );
 }
 
+function ChartIcon({ className = 'w-4 h-4 shrink-0' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4 19h16" />
+      <rect x="6" y="11" width="3" height="8" rx="1" />
+      <rect x="11" y="7" width="3" height="12" rx="1" />
+      <rect x="16" y="4" width="3" height="15" rx="1" />
+    </svg>
+  );
+}
+
+function AccountIcon({ className = 'w-4 h-4 shrink-0' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </svg>
+  );
+}
+
+function TrophyBadgeIcon({ className = 'w-4 h-4 shrink-0' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="9" r="5.5" />
+      <path d="M9.5 14 8 21l4-2 4 2-1.5-7" />
+    </svg>
+  );
+}
+
 interface HubTrilhasViewProps {
   aluno: PerfilAlunoDTO;
   isTutorMode: boolean;
+  hasEducador?: boolean;
   planVersion?: number;
   onSelectModulo: (modulo: ModuloCatalogo) => void;
   onOpenProfileSwitcher: () => void;
   onOpenSettings: () => void;
   onOpenThemeModal: () => void;
+  onOpenPerformance: () => void;
+  onOpenAchievements: () => void;
+  onOpenAccountSettings: () => void;
   onToggleTutorMode: () => void;
 }
 
 export function HubTrilhasView({
   aluno,
   isTutorMode,
+  hasEducador = false,
   planVersion = 0,
   onSelectModulo,
   onOpenProfileSwitcher,
   onOpenSettings,
   onOpenThemeModal,
+  onOpenPerformance,
+  onOpenAchievements,
+  onOpenAccountSettings,
   onToggleTutorMode
 }: HubTrilhasViewProps) {
   const { prefs } = useSensory();
@@ -392,6 +456,18 @@ export function HubTrilhasView({
                   <span>Tema</span>
                 </button>
 
+                <button type="button" onClick={onOpenPerformance} className="glow-top-btn">
+                  <ChartIcon className="w-5 h-5 text-[#47C978] shrink-0" />
+                  <span>Desempenho</span>
+                </button>
+
+                {hasEducador && (
+                  <button type="button" onClick={onOpenAccountSettings} className="glow-top-btn">
+                    <AccountIcon className="w-5 h-5 text-[#CFC2E8] shrink-0" />
+                    <span>Minha Conta</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   {...holdButtonProps}
@@ -417,7 +493,22 @@ export function HubTrilhasView({
                 </button>
               </>
             ) : (
-              renderDiscreetTutorTrigger('dark')
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onOpenAchievements}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-opacity opacity-90 hover:opacity-100"
+                  style={{
+                    backgroundColor: 'rgba(247, 185, 40, 0.18)',
+                    border: '1.5px solid rgba(247, 185, 40, 0.5)',
+                    color: '#FFE89E'
+                  }}
+                >
+                  <TrophyBadgeIcon className="w-4 h-4 shrink-0" />
+                  <span>Conquistas</span>
+                </button>
+                {renderDiscreetTutorTrigger('dark')}
+              </div>
             )}
           </div>
         </header>
@@ -528,7 +619,20 @@ export function HubTrilhasView({
         <CartoonCloudBox seed={777} className="header-cloud-wrap">
           <div className="relative flex flex-col gap-5">
             {!isTutorMode && (
-              <div className="absolute top-0 right-0 z-20">
+              <div className="absolute top-0 right-0 z-20 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onOpenAchievements}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer"
+                  style={{
+                    backgroundColor: '#FBF3DF',
+                    border: '1.5px solid #D9BC73',
+                    color: '#3D2B1F'
+                  }}
+                >
+                  <TrophyBadgeIcon className="w-4 h-4 shrink-0" />
+                  <span>Conquistas</span>
+                </button>
                 {renderDiscreetTutorTrigger('light')}
               </div>
             )}
@@ -576,6 +680,18 @@ export function HubTrilhasView({
                   <PaletteIcon />
                   <span>Tema</span>
                 </CartoonCrayonButton>
+
+                <CartoonCrayonButton seed={275} variant="cream" onClick={onOpenPerformance}>
+                  <ChartIcon />
+                  <span>Desempenho</span>
+                </CartoonCrayonButton>
+
+                {hasEducador && (
+                  <CartoonCrayonButton seed={289} variant="cream" onClick={onOpenAccountSettings}>
+                    <AccountIcon />
+                    <span>Minha Conta</span>
+                  </CartoonCrayonButton>
+                )}
 
                 <CartoonCrayonButton
                   seed={303}
@@ -720,6 +836,18 @@ export function HubTrilhasView({
                   <span>Tema</span>
                 </button>
 
+                <button type="button" onClick={onOpenPerformance} className="btn-toy btn-mint">
+                  <ChartIcon />
+                  <span>Desempenho</span>
+                </button>
+
+                {hasEducador && (
+                  <button type="button" onClick={onOpenAccountSettings} className="btn-toy btn-sand">
+                    <AccountIcon />
+                    <span>Minha Conta</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   {...holdButtonProps}
@@ -739,7 +867,20 @@ export function HubTrilhasView({
                 </button>
               </div>
             ) : (
-              <div className="flex justify-end">
+              <div className="flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={onOpenAchievements}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer"
+                  style={{
+                    backgroundColor: '#FBF3DF',
+                    border: '1.5px solid #D9BC73',
+                    color: '#3D2B1F'
+                  }}
+                >
+                  <TrophyBadgeIcon className="w-4 h-4 shrink-0" />
+                  <span>Conquistas</span>
+                </button>
                 {renderDiscreetTutorTrigger('light')}
               </div>
             )}
@@ -877,6 +1018,24 @@ export function HubTrilhasView({
                 </button>
                 <button
                   type="button"
+                  onClick={onOpenPerformance}
+                  className="btn-pill bg-mint text-ink border-mint-b"
+                >
+                  <ChartIcon />
+                  <span>Desempenho</span>
+                </button>
+                {hasEducador && (
+                  <button
+                    type="button"
+                    onClick={onOpenAccountSettings}
+                    className="btn-pill bg-card text-ink border-soft-border"
+                  >
+                    <AccountIcon />
+                    <span>Minha Conta</span>
+                  </button>
+                )}
+                <button
+                  type="button"
                   {...holdButtonProps}
                   className="btn-pill relative overflow-hidden bg-deep-blue text-[#FAF7F2] border-[#254961]"
                 >
@@ -894,7 +1053,30 @@ export function HubTrilhasView({
                 </button>
               </>
             ) : (
-              renderDiscreetTutorTrigger(prefs.highContrast ? 'dark' : 'light')
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onOpenAchievements}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer"
+                  style={
+                    prefs.highContrast
+                      ? {
+                          backgroundColor: '#242A33',
+                          border: '2px solid #FFE838',
+                          color: '#FFE838'
+                        }
+                      : {
+                          backgroundColor: '#FBF3DF',
+                          border: '1.5px solid #D9BC73',
+                          color: '#2D3138'
+                        }
+                  }
+                >
+                  <TrophyBadgeIcon className="w-4 h-4 shrink-0" />
+                  <span>Conquistas</span>
+                </button>
+                {renderDiscreetTutorTrigger(prefs.highContrast ? 'dark' : 'light')}
+              </div>
             )}
           </div>
         </header>
