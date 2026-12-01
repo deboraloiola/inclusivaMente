@@ -128,25 +128,25 @@ export function ThemedModal({
             color: '#FAF7F2'
           }}
         >
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-4">
               <h2 id={titleId} className="text-xl sm:text-2xl font-extrabold m-0 text-[#FAF7F2]">
                 {title}
               </h2>
-              {subtitle && <p className="text-sm m-0 text-[#D4DCE6]">{subtitle}</p>}
+              <button
+                type="button"
+                onClick={onClose}
+                className="shrink-0 px-4 py-2 rounded-xl font-extrabold text-sm cursor-pointer"
+                style={{
+                  backgroundColor: '#FFE838',
+                  color: '#120624',
+                  border: '2px solid #FAF7F2'
+                }}
+              >
+                Fechar
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="shrink-0 px-4 py-2 rounded-xl font-extrabold text-sm cursor-pointer"
-              style={{
-                backgroundColor: '#FFE838',
-                color: '#120624',
-                border: '2px solid #FAF7F2'
-              }}
-            >
-              Fechar
-            </button>
+            {subtitle && <p className="text-sm m-0 text-[#D4DCE6] w-full">{subtitle}</p>}
           </div>
           <div>{children}</div>
         </div>
@@ -169,24 +169,24 @@ export function ThemedModal({
           aria-labelledby={titleId}
           className={`glow-modal-panel w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 space-y-5 outline-none`}
         >
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="glow-back-square"
-              aria-label={`Fechar ${title}`}
-            >
-              <BackIcon className="w-5 h-5" strokeWidth={2.4} />
-            </button>
-            <div className="space-y-0.5 min-w-0">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-3.5">
+              <button
+                type="button"
+                onClick={onClose}
+                className="glow-back-square"
+                aria-label={`Fechar ${title}`}
+              >
+                <BackIcon className="w-5 h-5" strokeWidth={2.4} />
+              </button>
               <h2
                 id={titleId}
-                className={`${isDyslexia ? '' : 'font-display '}font-bold text-[1.35rem] text-[#FAF7F2] m-0`}
+                className={`${isDyslexia ? '' : 'font-display '}font-bold text-[1.35rem] text-[#FAF7F2] m-0 min-w-0`}
               >
                 {title}
               </h2>
-              {subtitle && <p className="text-sm m-0 text-[#CFC2E8]">{subtitle}</p>}
             </div>
+            {subtitle && <p className="text-sm m-0 text-[#CFC2E8] w-full">{subtitle}</p>}
           </div>
           <div>{children}</div>
         </div>
@@ -211,24 +211,24 @@ export function ThemedModal({
         >
           <CartoonCloudBox seed={888} className="p-6 sm:p-7 text-[#2D2A26]">
             <div className="space-y-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1">
+              <div className="space-y-1.5">
+                <div className="flex items-start justify-between gap-4">
                   <h2
                     id={titleId}
                     className={`${isDyslexia ? 'font-extrabold ' : 'font-crayon '}text-2xl sm:text-3xl m-0 text-[#2B2723]`}
                   >
                     {title}
                   </h2>
-                  {subtitle && <p className="text-base m-0 text-[#464039]">{subtitle}</p>}
+                  <CartoonCrayonButton
+                    seed={889}
+                    variant="cream"
+                    onClick={onClose}
+                    className="!min-h-[2.6rem] !px-4 !py-1.5 shrink-0"
+                  >
+                    Fechar
+                  </CartoonCrayonButton>
                 </div>
-                <CartoonCrayonButton
-                  seed={889}
-                  variant="cream"
-                  onClick={onClose}
-                  className="!min-h-[2.6rem] !px-4 !py-1.5 shrink-0"
-                >
-                  Fechar
-                </CartoonCrayonButton>
+                {subtitle && <p className="text-base m-0 text-[#464039] w-full">{subtitle}</p>}
               </div>
               <div>{children}</div>
             </div>
@@ -255,23 +255,23 @@ export function ThemedModal({
         >
           <div className="scout-ribbon w-full" aria-hidden="true" />
           <div className="p-6 space-y-5">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
+            <div className="space-y-1.5">
+              <div className="flex items-start justify-between gap-4">
                 <h2
                   id={titleId}
                   className={`${isDyslexia ? '' : 'font-display '}font-bold text-xl sm:text-2xl m-0 text-[#3D2B1F]`}
                 >
                   {title}
                 </h2>
-                {subtitle && <p className="text-sm m-0 text-[#6B5647]">{subtitle}</p>}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="btn-toy btn-sand !min-h-[2.6rem] !px-4 !py-1.5 text-sm shrink-0"
+                >
+                  Fechar
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="btn-toy btn-sand !min-h-[2.6rem] !px-4 !py-1.5 text-sm shrink-0"
-              >
-                Fechar
-              </button>
+              {subtitle && <p className="text-sm m-0 text-[#6B5647] w-full">{subtitle}</p>}
             </div>
             <div>{children}</div>
           </div>
@@ -295,20 +295,20 @@ export function ThemedModal({
         className={`card-tactile w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 space-y-5 text-ink outline-none`}
         style={{ backgroundColor: 'var(--bg-card)' }}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
+        <div className="space-y-1.5">
+          <div className="flex items-start justify-between gap-4">
             <h2 id={titleId} className="text-xl sm:text-2xl font-extrabold m-0">
               {title}
             </h2>
-            {subtitle && <p className="text-sm text-ink-muted m-0">{subtitle}</p>}
+            <button
+              type="button"
+              onClick={onClose}
+              className="btn-pill bg-cream text-ink border-soft-border !min-h-[2.5rem] !px-4 !py-1.5 text-sm shrink-0"
+            >
+              Fechar
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-pill bg-cream text-ink border-soft-border !min-h-[2.5rem] !px-4 !py-1.5 text-sm shrink-0"
-          >
-            Fechar
-          </button>
+          {subtitle && <p className="text-sm text-ink-muted m-0 w-full">{subtitle}</p>}
         </div>
         <div>{children}</div>
       </div>

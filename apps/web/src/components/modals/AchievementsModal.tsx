@@ -259,7 +259,7 @@ export function AchievementsModal({ open, aluno, onClose }: AchievementsModalPro
     <ThemedModal
       open={open}
       onClose={onClose}
-      title={aluno ? `Mural de Conquistas — ${aluno.nomeApelido}` : 'Mural de Conquistas'}
+      title={aluno ? `${aluno.nomeApelido}, essas são as suas medalhas` : 'Essas são as suas medalhas'}
       subtitle="Cada trilha concluída desbloqueia uma medalha especial."
       maxWidth="2xl"
     >
@@ -316,7 +316,7 @@ export function AchievementsModal({ open, aluno, onClose }: AchievementsModalPro
                     <div className="flex items-center justify-between gap-2">
                       <MedalIcon unlocked={item.desbloqueada} color={iconColor} />
                       <span
-                        className="px-2 py-0.5 rounded-full text-[0.7rem] font-extrabold"
+                        className="px-3 py-1 rounded-full text-xs sm:text-[0.85rem] font-extrabold whitespace-nowrap"
                         style={{
                           backgroundColor: item.desbloqueada
                             ? isHighContrast
@@ -331,7 +331,7 @@ export function AchievementsModal({ open, aluno, onClose }: AchievementsModalPro
                     </div>
 
                     <div className="space-y-1">
-                      <div className="font-extrabold text-sm leading-snug">{item.titulo}</div>
+                      <div className="font-extrabold text-base sm:text-lg leading-snug">{item.titulo}</div>
                       <div className="text-xs leading-snug" style={{ color: mutedTextColor }}>
                         {item.desbloqueada && item.desbloqueadaEm
                           ? `Em ${formatDatePtBr(item.desbloqueadaEm)}`
@@ -346,7 +346,7 @@ export function AchievementsModal({ open, aluno, onClose }: AchievementsModalPro
             {selected && (
               <div style={getDetailPanelStyle()} className="rounded-2xl p-4 space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-extrabold text-base">{selected.titulo}</span>
+                  <span className="font-extrabold text-lg sm:text-xl">{selected.titulo}</span>
                   {selected.desbloqueada && selected.desbloqueadaEm && (
                     <span className="text-xs font-bold" style={{ color: mutedTextColor }}>
                       Desbloqueada em {formatDatePtBr(selected.desbloqueadaEm)}
