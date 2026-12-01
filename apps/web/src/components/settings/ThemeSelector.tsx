@@ -1,54 +1,7 @@
 import React from 'react';
 import type { TemaVisual } from '@inclusivamente/shared';
 import { CheckIcon } from '../hud/AppIcons';
-
-interface ThemeOption {
-  id: TemaVisual;
-  titulo: string;
-  descricao: string;
-  previewBg: string;
-  previewCardBg: string;
-  previewAccent: string;
-  previewBorder: string;
-  previewRadius: string;
-  previewShadow: string;
-}
-
-const THEME_OPTIONS: ThemeOption[] = [
-  {
-    id: 'padrao',
-    titulo: 'Padrão',
-    descricao: 'Tons pastéis calmos com contraste suave e geometria limpa.',
-    previewBg: '#EAE4DA',
-    previewCardBg: '#FAF7F2',
-    previewAccent: '#5DD39E',
-    previewBorder: '2px solid #C9BEB0',
-    previewRadius: '0.85rem',
-    previewShadow: '0 3px 0 #C9BEB0'
-  },
-  {
-    id: 'cartoon',
-    titulo: 'Cartoon',
-    descricao: 'Traço ilustrado estilo caderno de desenho com céu azul e cores vivas.',
-    previewBg: 'linear-gradient(180deg, #7EB5E4 0%, #98C6EC 70%, #9CC990 70%, #90C084 100%)',
-    previewCardBg: '#FFFDF8',
-    previewAccent: '#F07A28',
-    previewBorder: '2.5px solid #2D2A26',
-    previewRadius: '18px 13px 19px 14px / 14px 18px 14px 18px',
-    previewShadow: '3px 4px 0 rgba(45, 42, 38, 0.25)'
-  },
-  {
-    id: 'flat',
-    titulo: 'Flat',
-    descricao: 'Clube geométrico bem arredondado com botões tátil-brinquedo sem contorno.',
-    previewBg: 'linear-gradient(180deg, #C2F0FF 0%, #C2F0FF 54%, #A3C867 54%, #A3C867 100%)',
-    previewCardBg: '#FFFDF5',
-    previewAccent: '#FFD633',
-    previewBorder: '0px solid transparent',
-    previewRadius: '1.25rem',
-    previewShadow: '0 5px 0 #D6CCB8'
-  }
-];
+import { CartoonPaperCard } from '../cartoon/CartoonCanvas';
 
 interface ThemeSelectorProps {
   value: TemaVisual;
@@ -56,71 +9,204 @@ interface ThemeSelectorProps {
   variant?: 'onboarding' | 'settings';
 }
 
-export function ThemeSelector({
-  value,
-  onChange,
-  variant = 'settings'
-}: ThemeSelectorProps) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" role="group" aria-label="Escolha o tema visual">
-      {THEME_OPTIONS.map((option) => {
-        const isSelected = value === option.id;
-        return (
-          <button
-            key={option.id}
-            type="button"
-            aria-pressed={isSelected}
-            onClick={() => onChange(option.id)}
-            className={`card-tactile p-4 text-left flex flex-col justify-between gap-3 cursor-pointer transition-transform ${
-              isSelected
-                ? 'bg-mint text-ink border-mint-active-b ring-2 ring-mint-active-b'
-                : variant === 'onboarding'
-                ? 'bg-cream text-ink border-soft-border'
-                : 'bg-card text-ink border-soft-border'
-            }`}
-          >
-            <div className="space-y-3">
-              <div
-                aria-hidden="true"
-                className="w-full h-16 rounded-xl p-2 flex items-end justify-between gap-2 overflow-hidden"
-                style={{ background: option.previewBg }}
-              >
-                <div
-                  className="flex-1 h-9 px-2.5 flex items-center gap-1.5"
-                  style={{
-                    backgroundColor: option.previewCardBg,
-                    border: option.previewBorder,
-                    borderRadius: option.previewRadius,
-                    boxShadow: option.previewShadow
-                  }}
-                >
-                  <span
-                    className="w-4 h-4 rounded-full shrink-0"
-                    style={{ backgroundColor: option.previewAccent }}
-                  />
-                  <span className="h-2 flex-1 rounded-full bg-[#2D3138]/25" />
-                </div>
-              </div>
+export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
+  const isPadrao = value === 'padrao';
+  const isCartoon = value === 'cartoon';
+  const isFlat = value === 'flat';
 
-              <div className="space-y-1">
-                <div className="font-extrabold text-base text-ink">{option.titulo}</div>
-                <p className="text-sm text-ink-muted m-0 leading-snug">{option.descricao}</p>
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5" role="group" aria-label="Escolha o tema visual">
+      <button
+        type="button"
+        aria-pressed={isPadrao}
+        onClick={() => onChange('padrao')}
+        style={{
+          backgroundColor: isPadrao ? '#DDF0E4' : '#FAF7F2',
+          border: `2px solid ${isPadrao ? '#218358' : '#C9BEB0'}`,
+          borderBottomWidth: '4px',
+          borderRadius: '1.25rem',
+          fontFamily: "'Lexend', 'Atkinson Hyperlegible', system-ui, sans-serif",
+          color: '#2D3138'
+        }}
+        className="p-4 text-left flex flex-col justify-between gap-3 cursor-pointer transition-transform hover:-translate-y-0.5"
+      >
+        <div className="space-y-3">
+          <div
+            aria-hidden="true"
+            className="w-full h-16 rounded-xl p-2 flex items-end justify-between gap-2 overflow-hidden"
+            style={{ background: '#EAE4DA' }}
+          >
+            <div
+              className="flex-1 h-9 px-2.5 flex items-center gap-1.5"
+              style={{
+                backgroundColor: '#FAF7F2',
+                border: '2px solid #C9BEB0',
+                borderRadius: '0.85rem',
+                boxShadow: '0 3px 0 #C9BEB0'
+              }}
+            >
+              <span className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: '#5DD39E' }} />
+              <span className="h-2 flex-1 rounded-full bg-[#2D3138]/25" />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div
+              className="font-extrabold text-base"
+              style={{ fontFamily: "'Lexend', system-ui, sans-serif", color: '#2D3138' }}
+            >
+              Padrão
+            </div>
+            <p className="text-sm m-0 leading-snug" style={{ color: '#525B66' }}>
+              Tons pastéis calmos com contraste suave e geometria limpa.
+            </p>
+          </div>
+        </div>
+
+        <span
+          className="inline-flex items-center gap-1.5 font-extrabold text-sm"
+          style={{ color: isPadrao ? '#1D6B49' : '#2D3138' }}
+        >
+          {isPadrao ? (
+            <>
+              <CheckIcon />
+              <span>Selecionado</span>
+            </>
+          ) : (
+            'Escolher tema'
+          )}
+        </span>
+      </button>
+
+      <CartoonPaperCard
+        seed={1091}
+        tintRgba={isCartoon ? 'rgba(116, 198, 110, 0.28)' : 'rgba(246, 195, 78, 0.22)'}
+        scribbleColor={isCartoon ? 'rgba(69, 168, 71, 0.3)' : 'rgba(240, 122, 40, 0.28)'}
+        tilt="-0.5deg"
+        onClick={() => onChange('cartoon')}
+        className="!min-h-0 !p-4 gap-3"
+      >
+        <div
+          className="relative z-10 space-y-3"
+          style={{ fontFamily: "'Patrick Hand', 'Gaegu', cursive", color: '#2D2A26' }}
+        >
+          <div
+            aria-hidden="true"
+            className="w-full h-16 rounded-xl p-2 flex items-end justify-between gap-2 overflow-hidden"
+            style={{
+              background: 'linear-gradient(180deg, #7EB5E4 0%, #98C6EC 70%, #5EA847 70%, #6BB552 100%)'
+            }}
+          >
+            <div
+              className="flex-1 h-9 px-2.5 flex items-center gap-1.5"
+              style={{
+                backgroundColor: '#FFFDF8',
+                border: '2.5px solid #2D2A26',
+                borderRadius: '18px 13px 19px 14px / 14px 18px 14px 18px',
+                boxShadow: '3px 4px 0 rgba(45, 42, 38, 0.25)'
+              }}
+            >
+              <span className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: '#F07A28' }} />
+              <span className="h-2 flex-1 rounded-full bg-[#2D2A26]/25" />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div
+              className="text-xl leading-tight"
+              style={{ fontFamily: "'Caveat Brush', 'Gaegu', cursive", color: '#2B2723' }}
+            >
+              Cartoon
+            </div>
+            <p className="text-[1rem] m-0 leading-snug" style={{ color: '#464039' }}>
+              Traço ilustrado estilo caderno de desenho com céu azul e cores vivas.
+            </p>
+          </div>
+        </div>
+
+        <span
+          className="relative z-10 inline-flex items-center gap-1.5 font-bold text-[1.05rem]"
+          style={{
+            fontFamily: "'Gaegu', 'Patrick Hand', cursive",
+            color: isCartoon ? '#2E7A26' : '#2E6F9E'
+          }}
+        >
+          {isCartoon ? (
+            <>
+              <CheckIcon />
+              <span>Selecionado</span>
+            </>
+          ) : (
+            'Escolher tema'
+          )}
+        </span>
+      </CartoonPaperCard>
+
+      <button
+        type="button"
+        aria-pressed={isFlat}
+        onClick={() => onChange('flat')}
+        style={{
+          backgroundColor: isFlat ? '#DFF5E8' : '#FFFDF5',
+          border: 'none',
+          borderRadius: '28px',
+          boxShadow: isFlat ? '0 8px 0 #89C9A5' : '0 8px 0 #D6CCB8',
+          fontFamily: "'Coolvetica', 'Fredoka', 'Nunito', system-ui, sans-serif",
+          color: '#3D2B1F'
+        }}
+        className="relative overflow-hidden text-left flex flex-col justify-between cursor-pointer transition-transform hover:-translate-y-1"
+      >
+        <div className="scout-ribbon w-full" aria-hidden="true" />
+        <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+          <div className="space-y-3">
+            <div
+              aria-hidden="true"
+              className="w-full h-16 rounded-2xl p-2 flex items-end justify-between gap-2 overflow-hidden"
+              style={{
+                background: 'linear-gradient(180deg, #C2F0FF 0%, #C2F0FF 54%, #A3C867 54%, #A3C867 100%)'
+              }}
+            >
+              <div
+                className="flex-1 h-9 px-2.5 flex items-center gap-1.5"
+                style={{
+                  backgroundColor: '#FFFDF5',
+                  borderRadius: '1.25rem',
+                  boxShadow: '0 4px 0 #D6CCB8'
+                }}
+              >
+                <span className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: '#FFD633' }} />
+                <span className="h-2 flex-1 rounded-full bg-[#3D2B1F]/25" />
               </div>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 font-extrabold text-sm text-ink">
-              {isSelected ? (
-                <>
-                  <CheckIcon />
-                  <span>Selecionado</span>
-                </>
-              ) : (
-                'Escolher tema'
-              )}
-            </span>
-          </button>
-        );
-      })}
+            <div className="space-y-1">
+              <div
+                className="font-bold text-lg leading-tight"
+                style={{ fontFamily: "'Coolvetica', 'Fredoka', system-ui, sans-serif", color: '#3D2B1F' }}
+              >
+                Flat
+              </div>
+              <p className="text-sm m-0 leading-snug" style={{ color: '#6B5647' }}>
+                Clube geométrico bem arredondado com botões tátil-brinquedo sem contorno.
+              </p>
+            </div>
+          </div>
+
+          <span
+            className="inline-flex items-center gap-1.5 font-bold text-sm"
+            style={{ color: isFlat ? '#26593D' : '#1E78D8' }}
+          >
+            {isFlat ? (
+              <>
+                <CheckIcon />
+                <span>Selecionado</span>
+              </>
+            ) : (
+              'Escolher tema'
+            )}
+          </span>
+        </div>
+      </button>
     </div>
   );
 }
