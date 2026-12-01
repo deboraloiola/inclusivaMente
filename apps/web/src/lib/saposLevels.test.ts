@@ -54,4 +54,17 @@ describe('saposLevels progression', () => {
       }
     }
   });
+
+  it('garante que a resposta dos sapos esteja sempre entre as 3 primeiras cartas', () => {
+    for (let lvl = 1; lvl <= 4; lvl += 1) {
+      for (let seed = 1; seed <= 8; seed += 1) {
+        for (let round = 0; round < 2; round += 1) {
+          const ex = buildSaposExercise(`sapos-nivel-${lvl}`, round, seed);
+          const frogCount = ex.slots[0].expectedCount;
+          const firstThreeValues = ex.cards.slice(0, 3).map((c) => c.value);
+          assert.ok(firstThreeValues.includes(frogCount));
+        }
+      }
+    }
+  });
 });

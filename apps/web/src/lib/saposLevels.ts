@@ -275,10 +275,19 @@ export function buildSaposExercise(
     isDistractor: true
   }));
 
-  const cards = seededShuffle(
-    [...requiredCards, ...distractorCards],
-    level * 73 + exerciseInLevel * 29 + sessionSeed * 13
-  );
+  const shuffleSeed = level * 73 + exerciseInLevel * 29 + sessionSeed * 13;
+  const cards = seededShuffle([...requiredCards, ...distractorCards], shuffleSeed);
+
+  const frogCard = requiredCards[0];
+  if (frogCard && cards.length >= 3) {
+    const frogIdx = cards.findIndex((c) => c.id === frogCard.id);
+    if (frogIdx > 2) {
+      const targetPos = shuffleSeed % 3;
+      const tmp = cards[targetPos];
+      cards[targetPos] = cards[frogIdx];
+      cards[frogIdx] = tmp;
+    }
+  }
 
   return {
     level,
