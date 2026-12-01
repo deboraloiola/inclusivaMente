@@ -12,7 +12,7 @@ import { Module1Numeros } from './Module1Numeros';
 import { Module2Sequencia } from './Module2Sequencia';
 import { Module3Associacao } from './Module3Associacao';
 import { getCasinhaInstruction } from './CasinhaAnimaisActivity';
-import { Module4Decimal } from './Module4Decimal';
+import { Module4Decimal, getDecimalPrompt } from './Module4Decimal';
 import { Module5Operacoes } from './Module5Operacoes';
 import { Module6Geometria } from './Module6Geometria';
 import { api } from '../../lib/api';
@@ -56,11 +56,10 @@ function getPrompt(moduloId: string, faseId: string, round: number): string {
     return 'Quantos sapos você vê?';
   }
   if (moduloId === 'sistema-decimal') {
-    if (faseId === 'decimal-abaco') return 'Monte o número no ábaco';
     if (faseId === 'decimal-cilindros' || faseId.startsWith('decimal-ordem-')) {
       return 'Ordene os números do menor para o maior';
     }
-    return 'Monte o número com o Material Dourado';
+    return getDecimalPrompt(faseId, round);
   }
   if (moduloId === 'operacoes') return 'Qual é o resultado?';
   if (moduloId === 'geometria-espacial') {

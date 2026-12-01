@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { isTtsSupported, speakText, stopSpeech } from '../../lib/tts';
-import { BackIcon, EyeIcon, LightbulbIcon, VolumeIcon } from '../hud/AppIcons';
+import { BackIcon, EyeIcon, VolumeIcon } from '../hud/AppIcons';
 
 interface ActivityShellProps {
   prompt: string;
@@ -15,7 +15,6 @@ interface ActivityShellProps {
 
 export function ActivityShell({
   prompt,
-  hint,
   ritmo = 'padrao',
   onExit,
   children
@@ -39,11 +38,6 @@ export function ActivityShell({
       stopSpeech();
     };
   }, [prefs.ttsAtivo, prefs.volVoz, prompt, ritmo]);
-
-  useEffect(() => {
-    if (!prefs.ttsAtivo || !hint || !hint.trim()) return;
-    speakText(hint, { volume: prefs.volVoz, ritmo });
-  }, [prefs.ttsAtivo, prefs.volVoz, hint, ritmo]);
 
   useEffect(() => {
     return () => {
@@ -96,19 +90,6 @@ export function ActivityShell({
                 <span>Ouvir</span>
               </button>
             )}
-          </div>
-        )}
-
-        {hint && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="card-tactile bg-yellow border-yellow-b px-4 py-3 sm:px-5 sm:py-3.5 text-base sm:text-lg font-extrabold leading-snug text-ink w-full max-w-2xl mx-auto flex items-center gap-3 shadow-md"
-          >
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-cream border-2 border-yellow-b text-ink shrink-0">
-              <LightbulbIcon className="w-5 h-5" />
-            </span>
-            <span className="max-w-[54ch]">{hint}</span>
           </div>
         )}
       </div>

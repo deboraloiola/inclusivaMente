@@ -4,6 +4,11 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
+import {
+  DropShadowSpot3D,
+  SmoothPositionedGroup,
+  resolveOverlapPositions
+} from '../three/DropShadowSpot3D';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 
 export type CasinhaAnimalKind = 'dog' | 'cat' | 'chicken';
@@ -414,6 +419,7 @@ export function CasinhaAnimaisActivity({
   const [placedItems, setPlacedItems] = useState<PlacedAnimalItem[]>([]);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
   const [dragState, setDragState] = useState<AnimalDragState | null>(null);
+  const [dropPreviewPos, setDropPreviewPos] = useState<[number, number, number] | null>(null);
   const [stageHovered, setStageHovered] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -437,6 +443,7 @@ export function CasinhaAnimaisActivity({
     setPlacedItems([]);
     setSelectedKind(null);
     setDragState(null);
+    setDropPreviewPos(null);
     setStageHovered(false);
     onHint('');
   }, [faseId, round, onHint]);
@@ -444,7 +451,13 @@ export function CasinhaAnimaisActivity({
   function addAnimal(kind: CasinhaAnimalKind, position?: [number, number, number]) {
     if (isSolved || placedItems.length >= 10) return;
     const finalPosition = position ?? getFallbackPosition(placedItems.length);
-    setPlacedItems((prev) => [...prev, { id: nextIdRef.current++, kind, position: finalPosition }]);
+    setPlacedItems((prev) =>
+      resolveOverlapPositions(
+        [...prev, { id: nextIdRef.current++, kind, position: finalPosition }],
+        (item) => (item.kind === 'chicken' ? 0.3 : 0.38),
+        { minX: -4.2, maxX: 4.2, minZ: -3.2, maxZ: 3.6 }
+      )
+    );
   }
 
   function removeAnimalById(id: number) {
@@ -472,7 +485,9 @@ export function CasinhaAnimaisActivity({
         const moved = Math.hypot(e.clientX - prev.startX, e.clientY - prev.startY) > 8;
         const active = prev.active || moved;
         if (active) {
-          setStageHovered(isOverStage(e.clientX, e.clientY));
+          const over = isOverStage(e.clientX, e.clientY);
+          setStageHovered(over);
+          setDropPreviewPos(over ? (projectorRef.current?.(e.clientX, e.clientY) ?? null) : null);
         }
         return { ...prev, x: e.clientX, y: e.clientY, active };
       });
@@ -481,6 +496,7 @@ export function CasinhaAnimaisActivity({
     function handlePointerUp(e: PointerEvent) {
       const current = dragState;
       setDragState(null);
+      setDropPreviewPos(null);
       setStageHovered(false);
       if (!current || !current.active) return;
 
@@ -637,6 +653,7 @@ export function CasinhaAnimaisActivity({
       >
         <AnimalDropProjector sceneGroupRef={sceneGroupRef} projectorRef={projectorRef} />
         <group ref={sceneGroupRef}>
+          <DropShadowSpot3D position={dropPreviewPos} radius={0.52} />
           <group
             onClick={(e) => {
               e.stopPropagation();
@@ -657,33 +674,26 @@ export function CasinhaAnimaisActivity({
             </mesh>
           </group>
 
-          {placedItems.map((item) => {
-            if (item.kind === 'cat') {
-              return (
+          {placedItems.map((item) => (
+            <SmoothPositionedGroup key={item.id} targetPosition={item.position}>
+              {item.kind === 'cat' ? (
                 <Cat3D
-                  key={item.id}
-                  position={item.position}
+                  position={[0, 0, 0]}
                   onClick={() => removeAnimalById(item.id)}
                 />
-              );
-            }
-            if (item.kind === 'chicken') {
-              return (
+              ) : item.kind === 'chicken' ? (
                 <Chicken3D
-                  key={item.id}
-                  position={item.position}
+                  position={[0, 0, 0]}
                   onClick={() => removeAnimalById(item.id)}
                 />
-              );
-            }
-            return (
-              <Dog3D
-                key={item.id}
-                position={item.position}
-                onClick={() => removeAnimalById(item.id)}
-              />
-            );
-          })}
+              ) : (
+                <Dog3D
+                  position={[0, 0, 0]}
+                  onClick={() => removeAnimalById(item.id)}
+                />
+              )}
+            </SmoothPositionedGroup>
+          ))}
         </group>
       </SensoryStage3D>
 

@@ -8,7 +8,24 @@ import { DezenaRod, UnidadeBlock } from '../hud/GoldenBeadVisuals';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import { ProceduralAbacus3D } from '../three/ProceduralAbacus3D';
 import { DezenaMesh, UnidadeMesh } from '../three/ProceduralGoldenBeads3D';
+import {
+  DropShadowSpot3D,
+  SmoothPositionedGroup,
+  resolveOverlapPositions
+} from '../three/DropShadowSpot3D';
 import { DecimalOrderActivity } from './DecimalOrderActivity';
+
+const ABACUS_TARGETS = [13, 24, 121];
+const DOURADO_TARGETS = [13, 24, 31];
+
+export function getDecimalPrompt(faseId: string, round: number): string {
+  if (faseId === 'decimal-abaco') {
+    const target = ABACUS_TARGETS[round % ABACUS_TARGETS.length];
+    return `Monte ${target} no ábaco`;
+  }
+  const target = DOURADO_TARGETS[round % DOURADO_TARGETS.length];
+  return `Monte ${target} usando o Material Dourado`;
+}
 
 type GoldenPieceKind = 'dezena' | 'unidade';
 
@@ -121,6 +138,7 @@ export function Module4Decimal({
   const [placedPieces, setPlacedPieces] = useState<PlacedGoldenPiece[]>([]);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
   const [dragState, setDragState] = useState<GoldenDragState | null>(null);
+  const [dropPreviewPos, setDropPreviewPos] = useState<[number, number, number] | null>(null);
   const projectorRef = useRef<TableProjectorFn | null>(null);
   const nextPieceIdRef = useRef(0);
 
@@ -130,6 +148,7 @@ export function Module4Decimal({
     setUnidadesCount(0);
     setCentenasCount(0);
     setActiveId(null);
+    setDropPreviewPos(null);
   }, [faseId, round]);
 
   const addGoldenPiece = useCallback(
@@ -139,7 +158,7 @@ export function Module4Decimal({
         if (countOfKind >= 9) return prev;
         const position = customPosition ?? getDefaultPiecePosition(piece, prev);
         nextPieceIdRef.current += 1;
-        return [
+        const nextItems: PlacedGoldenPiece[] = [
           ...prev,
           {
             id: `${piece}-${nextPieceIdRef.current}`,
@@ -147,6 +166,11 @@ export function Module4Decimal({
             position
           }
         ];
+        return resolveOverlapPositions(
+          nextItems,
+          (item) => (item.piece === 'dezena' ? 0.34 : 0.24),
+          { minX: -5.5, maxX: 5.5, minZ: -4.5, maxZ: 4.2 }
+        );
       });
     },
     []
@@ -160,7 +184,16 @@ export function Module4Decimal({
       const dx = event.clientX - dragState.startX;
       const dy = event.clientY - dragState.startY;
       const movedEnough = dragState.isDragging || Math.hypot(dx, dy) > 8;
-      if (movedEnough) event.preventDefault();
+      if (movedEnough) {
+        event.preventDefault();
+        const overStage = event.clientY < window.innerHeight - 150;
+        if (overStage) {
+          const projected = projectorRef.current?.(event.clientX, event.clientY, dragState.piece) ?? null;
+          setDropPreviewPos(projected);
+        } else {
+          setDropPreviewPos(null);
+        }
+      }
       setDragState((prev) =>
         prev
           ? { ...prev, x: event.clientX, y: event.clientY, isDragging: movedEnough }
@@ -179,10 +212,10 @@ export function Module4Decimal({
             dragState.piece
           );
           addGoldenPiece(dragState.piece, projectedPosition);
-          onHint('');
         }
       }
       setDragState(null);
+      setDropPreviewPos(null);
     }
 
     window.addEventListener('pointermove', handlePointerMove, { passive: false });
@@ -218,17 +251,7 @@ export function Module4Decimal({
     const abacusControls = (
       <div className="relative overflow-visible w-full max-w-2xl mx-auto pointer-events-auto">
         <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
-        <div className="relative z-10 card-tactile bg-cream p-4 space-y-3 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-extrabold text-base sm:text-lg text-ink">
-              Meta: <span className="text-deep-blue">{target}</span> · No ábaco:{' '}
-              <span>{currentTotal}</span>
-            </span>
-            <span className="text-xs font-bold text-ink-muted">
-              Toque nas hastes ou use − / +
-            </span>
-          </div>
-
+        <div className="relative z-10 card-tactile bg-cream p-3.5 space-y-2.5 shadow-xl">
           <div className="grid grid-cols-3 gap-2.5">
             {(
               [
@@ -333,57 +356,11 @@ export function Module4Decimal({
     );
   }
 
-  const target = [13, 24, 31][round % 3];
+  const target = DOURADO_TARGETS[round % DOURADO_TARGETS.length];
   const goldenDezenasCount = placedPieces.filter((item) => item.piece === 'dezena').length;
   const goldenUnidadesCount = placedPieces.filter((item) => item.piece === 'unidade').length;
   const current = goldenDezenasCount * 10 + goldenUnidadesCount;
   const isDouradoSolved = current === target;
-
-  const scoreboard = (
-    <div className="card-tactile bg-cream px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg pointer-events-auto">
-      <div className="space-y-0.5">
-        <div className="font-extrabold text-base sm:text-lg text-ink">
-          Monte <span className="text-deep-blue">{target}</span> · Total na mesa:{' '}
-          <span>{current}</span>
-        </div>
-        <div className="text-xs sm:text-sm font-bold text-ink-muted">
-          {goldenDezenasCount} {goldenDezenasCount === 1 ? 'dezena' : 'dezenas'} ({goldenDezenasCount * 10}) +{' '}
-          {goldenUnidadesCount} {goldenUnidadesCount === 1 ? 'unidade' : 'unidades'} ({goldenUnidadesCount}) ={' '}
-          {current}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={isDouradoSolved}
-          onClick={() => {
-            if (activeId === 'dezena' || activeId === 'unidade') {
-              addGoldenPiece(activeId);
-              onHint('');
-            } else {
-              onHint('Arraste Dezena ou Unidade para a mesa, ou toque na peça e depois aqui.');
-            }
-          }}
-          className="btn-pill bg-sky-pastel text-ink border-sky-pastel-b !min-h-[2.4rem] !py-1 !px-3.5 text-sm"
-        >
-          Adicionar na mesa
-        </button>
-        {placedPieces.length > 0 && !isDouradoSolved && (
-          <button
-            type="button"
-            onClick={() => {
-              setPlacedPieces([]);
-              onHint('');
-            }}
-            className="btn-pill bg-card text-ink border-soft-border !min-h-[2.4rem] !py-1 !px-3.5 text-sm"
-          >
-            Limpar
-          </button>
-        )}
-      </div>
-    </div>
-  );
 
   const goldenDock = (
     <div className="relative overflow-visible pointer-events-auto">
@@ -451,46 +428,51 @@ export function Module4Decimal({
         onPlacedChange={setArPlaced}
         arOverlay={
           <div className="space-y-3">
-            {scoreboard}
+            <div className="flex justify-center">
+              <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
+                <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+                  Monte {target} usando o Material Dourado
+                </p>
+              </div>
+            </div>
             {goldenDock}
           </div>
         }
       >
         <GoldenDropProjector projectorRef={projectorRef} />
-        {placedPieces.map((item) =>
-          item.piece === 'dezena' ? (
-            <DezenaMesh
-              key={item.id}
-              position={item.position}
-              onClick={() => {
-                if (!isDouradoSolved) {
-                  setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
-                }
-              }}
-            />
-          ) : (
-            <UnidadeMesh
-              key={item.id}
-              position={item.position}
-              onClick={() => {
-                if (!isDouradoSolved) {
-                  setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
-                }
-              }}
-            />
-          )
-        )}
+        <DropShadowSpot3D
+          position={dropPreviewPos}
+          radius={dragState?.piece === 'dezena' ? 0.56 : 0.42}
+        />
+        {placedPieces.map((item) => (
+          <SmoothPositionedGroup key={item.id} targetPosition={item.position}>
+            {item.piece === 'dezena' ? (
+              <DezenaMesh
+                position={[0, 0, 0]}
+                onClick={() => {
+                  if (!isDouradoSolved) {
+                    setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
+                  }
+                }}
+              />
+            ) : (
+              <UnidadeMesh
+                position={[0, 0, 0]}
+                onClick={() => {
+                  if (!isDouradoSolved) {
+                    setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
+                  }
+                }}
+              />
+            )}
+          </SmoothPositionedGroup>
+        ))}
       </SensoryStage3D>
 
       {arPlaced && modoVisual !== 'webar' && (
-        <>
-          <div className="relative z-20 w-full max-w-2xl mx-auto pointer-events-none">
-            {scoreboard}
-          </div>
-          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-none">
-            {goldenDock}
-          </div>
-        </>
+        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-none">
+          {goldenDock}
+        </div>
       )}
 
       {dragState?.isDragging && (
