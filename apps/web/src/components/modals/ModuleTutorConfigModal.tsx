@@ -42,7 +42,6 @@ const PHASES_WITH_3D_AR = new Set([
   'seriacao-5-cilindros',
   'dourado-exploracao',
   'cachorros-casinha',
-  'estrelas-ten-frame',
   'decimal-dourado',
   'decimal-abaco',
   'decimal-cilindros',

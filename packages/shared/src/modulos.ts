@@ -170,8 +170,8 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
       {
         id: 'estrelas-ten-frame',
         titulo: 'Estrelas no Ten-Frame',
-        descricao: 'Contar estrelas em grade de 10',
-        subetapas: ['HUD 3D', '2D', 'Mesa 3D', 'Modo Mediado']
+        descricao: 'Contar estrelas em quadros de 10 (1 a 10, 11 a 20 ou mediado)',
+        subetapas: ['1 a 10', '11 a 20', 'Modo Mediado']
       }
     ]
   },

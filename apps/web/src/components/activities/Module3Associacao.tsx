@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { isSaposPhase } from '../../lib/saposLevels';
 import { BottomHud, getDecimalHudSlots, type HudSlotItem } from '../hud/BottomHud';
-import { MontessoriNumberBlock } from '../hud/MontessoriNumberBlock';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import {
   CentenaMesh,
@@ -11,6 +10,7 @@ import {
   UnidadeMesh
 } from '../three/ProceduralGoldenBeads3D';
 import { SaposContagemActivity } from './SaposContagemActivity';
+import { TenFrameActivity } from './TenFrameActivity';
 
 interface Module3AssociacaoProps {
   faseId: string;
@@ -50,7 +50,6 @@ export function Module3Associacao({
     faseId === 'dourado-exploracao' ? 'unidade' : null
   );
   const [placedCount, setPlacedCount] = useState(0);
-  const [placedAnswer, setPlacedAnswer] = useState<number | null>(null);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
 
   if (isSaposPhase(faseId)) {
@@ -178,80 +177,14 @@ export function Module3Associacao({
   }
 
   if (faseId === 'estrelas-ten-frame') {
-    const targetStars = [6, 10, 9][round % 3];
-    const isSolved = placedAnswer === targetStars;
-    const options = [6, 8, 9, 10];
-    const hudSlots: HudSlotItem[] = options.map((n) => ({
-      id: String(n),
-      label: `Número ${n}`,
-      disabled: placedAnswer === n,
-      visual: <MontessoriNumberBlock value={n} />
-    }));
-
     return (
-      <div className="flex flex-col justify-between gap-4 flex-1">
-        <div className="card-tactile p-5 flex flex-col items-center justify-center gap-4 flex-1">
-          <span className="text-sm font-bold text-ink-muted">
-            Abordagem selecionada: {subetapa || 'Ten-Frame'}
-          </span>
-          <div className="grid grid-cols-5 gap-2 p-3 rounded-2xl bg-card border-2 border-soft-border">
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="w-12 h-12 rounded-xl border-2 border-soft-border bg-cream flex items-center justify-center font-extrabold text-xl"
-              >
-                {idx < targetStars ? '★' : ''}
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            disabled={isSolved}
-            onClick={() => {
-              if (!activeId) {
-                if (placedAnswer !== null) {
-                  setPlacedAnswer(null);
-                  onHint('');
-                } else {
-                  onHint('Passo 1: escolha o total de estrelas lá embaixo.');
-                }
-                return;
-              }
-              const chosen = Number(activeId);
-              setPlacedAnswer(chosen);
-              setActiveId(null);
-              if (chosen === targetStars) {
-                onHint('');
-              } else {
-                onHint('Toque na resposta se quiser trocar por outro número.');
-              }
-            }}
-            className={`btn-pill ${
-              isSolved
-                ? 'bg-mint-active text-ink border-mint-active-b cursor-default'
-                : 'bg-card text-ink border-hud-blue'
-            }`}
-          >
-            {placedAnswer !== null
-              ? `${placedAnswer} estrelas`
-              : activeId
-                ? `Colocar ${activeId} estrelas`
-                : 'Toque para responder'}
-          </button>
-        </div>
-
-        <BottomHud
-          slots={hudSlots}
-          activeSlotId={activeId}
-          celebrating={isSolved}
-          onContinue={onRoundComplete}
-          onSelectSlot={(id) => {
-            setActiveId((prev) => (prev === id ? null : id));
-            onHint('');
-          }}
-        />
-      </div>
+      <TenFrameActivity
+        subetapa={subetapa}
+        round={round}
+        sessionSeed={sessionSeed}
+        onHint={onHint}
+        onRoundComplete={onRoundComplete}
+      />
     );
   }
 
