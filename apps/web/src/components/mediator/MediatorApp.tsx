@@ -10,7 +10,6 @@ import { OnboardingView } from './OnboardingView';
 import { AuthPerfilView } from './AuthPerfilView';
 import { HubTrilhasView } from './HubTrilhasView';
 import { PreparacaoView } from './PreparacaoView';
-import { TutorPanelView } from './TutorPanelView';
 import { ActivityRunner } from '../activities/ActivityRunner';
 import { api } from '../../lib/api';
 import {
@@ -21,7 +20,7 @@ import {
   saveSelectedAluno
 } from '../../lib/session';
 
-type Screen = 'onboarding' | 'auth-perfil' | 'hub' | 'preparacao' | 'tutor' | 'atividade';
+type Screen = 'onboarding' | 'auth-perfil' | 'hub' | 'preparacao' | 'atividade';
 
 function MediatorContent() {
   const { setAlunoId } = useSensory();
@@ -112,7 +111,7 @@ function MediatorContent() {
         <HubTrilhasView
           aluno={aluno}
           onChangePerfil={() => setScreen('auth-perfil')}
-          onOpenTutor={() => setScreen('tutor')}
+          onOpenTutor={() => {}}
           onSelectModulo={(mod) => {
             setSelectedModulo(mod);
             setScreen('preparacao');
@@ -135,17 +134,15 @@ function MediatorContent() {
         <ActivityRunner
           aluno={aluno}
           modulo={selectedModulo}
-          faseId={activityConfig.faseId}
-          subetapa={activityConfig.subetapa}
+          fasesQueue={[
+            {
+              faseId: activityConfig.faseId,
+              ativa: true,
+              subetapa: activityConfig.subetapa
+            }
+          ]}
           initialModoVisual={activityConfig.modoVisual}
           onExit={() => setScreen('hub')}
-        />
-      )}
-
-      {screen === 'tutor' && aluno && (
-        <TutorPanelView
-          aluno={aluno}
-          onBack={() => setScreen('hub')}
         />
       )}
     </>

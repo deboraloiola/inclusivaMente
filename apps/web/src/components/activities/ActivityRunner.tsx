@@ -1,5 +1,10 @@
-import React, { useState } from 'react';
-import type { ModoSensorialVisual, ModuloCatalogo, PerfilAlunoDTO } from '@inclusivamente/shared';
+import { useEffect, useMemo, useState } from 'react';
+import type {
+  FasePlanoItem,
+  ModoSensorialVisual,
+  ModuloCatalogo,
+  PerfilAlunoDTO
+} from '@inclusivamente/shared';
 import { ActivityShell } from './ActivityShell';
 import { CelebrationView } from './CelebrationView';
 import { Module0Seriacao } from './Module0Seriacao';
@@ -14,8 +19,7 @@ import { api } from '../../lib/api';
 interface ActivityRunnerProps {
   aluno: PerfilAlunoDTO;
   modulo: ModuloCatalogo;
-  faseId: string;
-  subetapa: string;
+  fasesQueue: FasePlanoItem[];
   initialModoVisual: ModoSensorialVisual;
   onExit: () => void;
 }
@@ -51,21 +55,60 @@ function getPrompt(moduloId: string, faseId: string): string {
 export function ActivityRunner({
   aluno,
   modulo,
-  faseId,
-  subetapa,
+  fasesQueue,
   initialModoVisual,
   onExit
 }: ActivityRunnerProps) {
+  const effectiveQueue = useMemo<FasePlanoItem[]>(() => {
+    if (fasesQueue.length > 0) return fasesQueue;
+    const firstFase = modulo.fases[0];
+    if (!firstFase) return [];
+    return [
+      {
+        faseId: firstFase.id,
+        ativa: true,
+        subetapa: firstFase.subetapas?.[0] ?? ''
+      }
+    ];
+  }, [fasesQueue, modulo.fases]);
+
+  const queueKey = useMemo(
+    () => `${modulo.id}:${effectiveQueue.map((item) => `${item.faseId}:${item.subetapa}`).join('|')}`,
+    [modulo.id, effectiveQueue]
+  );
+
+  const [faseIndex, setFaseIndex] = useState(0);
   const [round, setRound] = useState(0);
-  const [completed, setCompleted] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
   const [hint, setHint] = useState('');
   const [modoVisual, setModoVisual] = useState<ModoSensorialVisual>(initialModoVisual);
 
-  function persistProgress(nextRound: number, isDone: boolean) {
+  useEffect(() => {
+    setFaseIndex(0);
+    setRound(0);
+    setCelebrating(false);
+    setHint('');
+  }, [queueKey]);
+
+  useEffect(() => {
+    setModoVisual(initialModoVisual);
+  }, [initialModoVisual]);
+
+  const currentItem = effectiveQueue[faseIndex] ?? effectiveQueue[0];
+  const faseId = currentItem?.faseId ?? modulo.fases[0]?.id ?? '';
+  const subetapa = currentItem?.subetapa ?? modulo.fases[0]?.subetapas?.[0] ?? '';
+
+  function persistProgress(
+    targetFaseId: string,
+    targetSubetapa: string,
+    nextRound: number,
+    isDone: boolean
+  ) {
     const key = `inclusivamente_progress_${aluno.id}`;
     try {
       const existing = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>;
-      existing[`${modulo.id}:${faseId}`] = {
+      existing[`${modulo.id}:${targetFaseId}`] = {
+        subetapa: targetSubetapa,
         exemplosConcluidos: nextRound,
         concluido: isDone,
         atualizadoEm: new Date().toISOString()
@@ -79,7 +122,7 @@ export function ActivityRunner({
         .saveProgresso({
           alunoId: aluno.id,
           moduloId: modulo.id,
-          faseId,
+          faseId: targetFaseId,
           exemplosConcluidos: nextRound,
           concluido: isDone
         })
@@ -91,21 +134,27 @@ export function ActivityRunner({
     const next = round + 1;
     setHint('');
     if (next >= 3) {
-      persistProgress(3, true);
-      setCompleted(true);
+      persistProgress(faseId, subetapa, 3, true);
+      if (faseIndex + 1 < effectiveQueue.length) {
+        setFaseIndex((prev) => prev + 1);
+        setRound(0);
+        return;
+      }
+      setCelebrating(true);
       return;
     }
-    persistProgress(next, false);
+    persistProgress(faseId, subetapa, next, false);
     setRound(next);
   }
 
-  if (completed) {
+  if (celebrating) {
     return (
       <CelebrationView
         moduloTitulo={modulo.titulo}
         onRepeat={() => {
+          setFaseIndex(0);
           setRound(0);
-          setCompleted(false);
+          setCelebrating(false);
           setHint('');
         }}
         onBackToHub={onExit}
@@ -119,7 +168,7 @@ export function ActivityRunner({
     <ActivityShell prompt={prompt} round={round} hint={hint} onExit={onExit}>
       {modulo.id === 'seriacao' && (
         <Module0Seriacao
-          key={round}
+          key={`${faseId}-${round}`}
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
@@ -140,7 +189,7 @@ export function ActivityRunner({
 
       {modulo.id === 'contagem-sequencia' && (
         <Module2Sequencia
-          key={`${subetapa}-${round}`}
+          key={`${faseId}-${subetapa}-${round}`}
           subetapa={subetapa}
           round={round}
           onHint={setHint}
@@ -163,7 +212,7 @@ export function ActivityRunner({
 
       {modulo.id === 'sistema-decimal' && (
         <Module4Decimal
-          key={`${faseId}-${round}`}
+          key={`${faseId}-${subetapa}-${round}`}
           faseId={faseId}
           subetapa={subetapa}
           round={round}
@@ -176,7 +225,7 @@ export function ActivityRunner({
 
       {modulo.id === 'operacoes' && (
         <Module5Operacoes
-          key={`${subetapa}-${round}`}
+          key={`${faseId}-${subetapa}-${round}`}
           subetapa={subetapa}
           round={round}
           onHint={setHint}
