@@ -486,8 +486,5 @@ export function buildModule1Exercise(
 }
 
 export function isCardMatchForSlot(slot: Module1SlotSpec, card: Module1CardSpec): boolean {
-  if (slot.matchMode === 'value') {
-    return card.value === slot.targetValue;
-  }
-  return card.kind === slot.targetKind && card.value === slot.targetValue;
+  return card.value === slot.targetValue;
 }

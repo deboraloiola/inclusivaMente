@@ -64,4 +64,26 @@ describe('module1Levels progression', () => {
     assert.equal(isCardMatchForSlot(firstSlot, matchingCard), true);
     assert.equal(isCardMatchForSlot(firstSlot, distractor), false);
   });
+
+  it('aceita equivalencia de quantidade no nivel 5 e garante distratores sem colisao', () => {
+    const l5b = buildModule1Exercise('numeros-combinacoes', 3, 1);
+    const linhasTresSlot = l5b.slots.find((s) => s.targetKind === 'linhas' && s.targetValue === 3);
+    const palavraTresCard = l5b.cards.find((c) => c.kind === 'palavra' && c.value === 3);
+    assert.ok(linhasTresSlot);
+    assert.ok(palavraTresCard);
+    assert.equal(isCardMatchForSlot(linhasTresSlot, palavraTresCard), true);
+
+    for (const faseId of ['numeros-bolinhas', 'numeros-combinacoes']) {
+      const total = getModule1TotalRounds(faseId);
+      for (let seed = 1; seed <= 4; seed += 1) {
+        for (let round = 0; round < total; round += 1) {
+          const ex = buildModule1Exercise(faseId, round, seed);
+          const slotValues = new Set(ex.slots.map((s) => s.targetValue));
+          for (const card of ex.cards.filter((c) => c.isDistractor)) {
+            assert.equal(slotValues.has(card.value), false);
+          }
+        }
+      }
+    }
+  });
 });
