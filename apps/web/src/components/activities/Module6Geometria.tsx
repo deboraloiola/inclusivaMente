@@ -301,8 +301,8 @@ export function Module6Geometria({
                   }}
                   className={`btn-pill !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm md:!min-h-[3.1rem] md:!py-2 md:!px-5 md:text-base lg:!min-h-[3.35rem] lg:!px-6 lg:text-[1.06rem] ${
                     isSelected
-                      ? 'bg-amber text-ink border-amber-b'
-                      : 'bg-card text-ink border-soft-border'
+                      ? 'btn-geo-solid is-active'
+                      : 'btn-geo-inactive'
                   }`}
                 >
                   {item.shortLabel}
@@ -368,8 +368,8 @@ export function Module6Geometria({
                 onClick={() => setSelectedIndex(idx)}
                 className={`btn-pill !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm md:!min-h-[3rem] md:!py-1.5 md:!px-5 md:text-base ${
                   isSelected
-                    ? 'bg-amber text-ink border-amber-b'
-                    : 'bg-card text-ink border-soft-border'
+                    ? 'btn-geo-solid is-active'
+                    : 'btn-geo-inactive'
                 }`}
               >
                 {item.shortLabel}
@@ -387,10 +387,11 @@ export function Module6Geometria({
             onClick={() => setShowFaces((v) => !v)}
             className={`btn-pill !min-h-[2.6rem] !py-1.5 !px-4 text-sm md:text-base ${
               showFaces
-                ? 'bg-mint-active text-ink border-mint-active-b'
-                : 'bg-card text-ink border-soft-border opacity-75'
+                ? 'btn-geo-faces is-active'
+                : 'btn-geo-inactive'
             }`}
           >
+            <span aria-hidden="true">{showFaces ? '✓' : '○'}</span>
             Faces ({solid.faces}): {showFaces ? 'Visíveis' : 'Ocultas'}
           </button>
 
@@ -400,10 +401,11 @@ export function Module6Geometria({
             onClick={() => setShowEdges((v) => !v)}
             className={`btn-pill !min-h-[2.6rem] !py-1.5 !px-4 text-sm md:text-base ${
               showEdges
-                ? 'bg-sky-pastel text-ink border-sky-pastel-b'
-                : 'bg-card text-ink border-soft-border opacity-75'
+                ? 'btn-geo-edges is-active'
+                : 'btn-geo-inactive'
             }`}
           >
+            <span aria-hidden="true">{showEdges ? '✓' : '○'}</span>
             Arestas ({solid.edges}): {showEdges ? 'Visíveis' : 'Ocultas'}
           </button>
 
@@ -413,10 +415,11 @@ export function Module6Geometria({
             onClick={() => setShowVertices((v) => !v)}
             className={`btn-pill !min-h-[2.6rem] !py-1.5 !px-4 text-sm md:text-base ${
               showVertices
-                ? 'bg-amber text-ink border-amber-b'
-                : 'bg-card text-ink border-soft-border opacity-75'
+                ? 'btn-geo-vertices is-active'
+                : 'btn-geo-inactive'
             }`}
           >
+            <span aria-hidden="true">{showVertices ? '✓' : '○'}</span>
             Vértices ({solid.vertices}): {showVertices ? 'Visíveis' : 'Ocultos'}
           </button>
         </div>
