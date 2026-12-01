@@ -300,30 +300,28 @@ function DoubleRectFace({
   outsideFlipZ?: number;
   position?: [number, number, number];
 }) {
+  if (!showFaces) return null;
+
   const isQuarterTurn = Math.abs(Math.abs(outsideFlipZ) - Math.PI / 2) < 0.01;
   const outsideWidth = isQuarterTurn ? height : width;
   const outsideHeight = isQuarterTurn ? width : height;
 
   return (
     <group position={position}>
-      <mesh position={[0, 0.0008, 0]} rotation={[-Math.PI / 2, 0, 0]} castShadow={showFaces} receiveShadow>
+      <mesh position={[0, 0.0008, 0]} rotation={[-Math.PI / 2, 0, 0]} castShadow receiveShadow>
         <planeGeometry args={[width, height]} />
         <meshStandardMaterial
-          map={showFaces ? (texture ?? undefined) : undefined}
-          color={showFaces ? (texture ? '#FAF7F2' : fallbackColor) : fallbackColor}
-          transparent={!showFaces}
-          opacity={showFaces ? 1 : 0.16}
+          map={texture ?? undefined}
+          color={texture ? '#FAF7F2' : fallbackColor}
           side={THREE.FrontSide}
           roughness={0.55}
         />
       </mesh>
-      <mesh position={[0, -0.0008, 0]} rotation={[Math.PI / 2, 0, outsideFlipZ]} castShadow={showFaces}>
+      <mesh position={[0, -0.0008, 0]} rotation={[Math.PI / 2, 0, outsideFlipZ]} castShadow>
         <planeGeometry args={[outsideWidth, outsideHeight]} />
         <meshStandardMaterial
-          map={showFaces ? (texture ?? undefined) : undefined}
-          color={showFaces ? (texture ? '#FAF7F2' : fallbackColor) : fallbackColor}
-          transparent={!showFaces}
-          opacity={showFaces ? 1 : 0.16}
+          map={texture ?? undefined}
+          color={texture ? '#FAF7F2' : fallbackColor}
           side={THREE.FrontSide}
           roughness={0.55}
         />
@@ -347,24 +345,22 @@ function DoubleTriFace({
   showFaces: boolean;
   rotation?: [number, number, number];
 }) {
+  if (!showFaces) return null;
+
   return (
     <group rotation={rotation}>
-      <mesh geometry={frontGeo} position={[0, 0.0008, 0]} castShadow={showFaces} receiveShadow>
+      <mesh geometry={frontGeo} position={[0, 0.0008, 0]} castShadow receiveShadow>
         <meshStandardMaterial
-          map={showFaces ? (texture ?? undefined) : undefined}
-          color={showFaces ? (texture ? '#FAF7F2' : fallbackColor) : fallbackColor}
-          transparent={!showFaces}
-          opacity={showFaces ? 1 : 0.16}
+          map={texture ?? undefined}
+          color={texture ? '#FAF7F2' : fallbackColor}
           side={THREE.FrontSide}
           roughness={0.55}
         />
       </mesh>
-      <mesh geometry={backGeo} position={[0, -0.0008, 0]} castShadow={showFaces}>
+      <mesh geometry={backGeo} position={[0, -0.0008, 0]} castShadow>
         <meshStandardMaterial
-          map={showFaces ? (texture ?? undefined) : undefined}
-          color={showFaces ? (texture ? '#FAF7F2' : fallbackColor) : fallbackColor}
-          transparent={!showFaces}
-          opacity={showFaces ? 1 : 0.16}
+          map={texture ?? undefined}
+          color={texture ? '#FAF7F2' : fallbackColor}
           side={THREE.FrontSide}
           roughness={0.55}
         />
@@ -721,27 +717,27 @@ export function ProceduralUnfoldingSolid3D({
 
   return (
     <group key="cone" position={[0, 0.06, 0]}>
-      <mesh position={[0, 0, -t * 0.9]} rotation={[-Math.PI / 2, 0, 0]} castShadow={showFaces} receiveShadow>
-        <circleGeometry args={[0.9, 44]} />
-        <meshStandardMaterial
-          map={showFaces ? (textures.coneBase ?? undefined) : undefined}
-          color={showFaces ? (textures.coneBase ? '#FAF7F2' : '#F2B8C6') : '#F2B8C6'}
-          transparent={!showFaces}
-          opacity={showFaces ? 1 : 0.16}
-          side={THREE.DoubleSide}
-          roughness={0.55}
-        />
-      </mesh>
-      <mesh geometry={coneGeo} position={[0, 0, t * 0.9]} castShadow={showFaces}>
-        <meshStandardMaterial
-          map={showFaces ? (textures.coneLateral ?? undefined) : undefined}
-          color={showFaces ? (textures.coneLateral ? '#FAF7F2' : '#80CFF3') : '#80CFF3'}
-          transparent={!showFaces}
-          opacity={showFaces ? 1 : 0.16}
-          side={THREE.DoubleSide}
-          roughness={0.55}
-        />
-      </mesh>
+      {showFaces && (
+        <>
+          <mesh position={[0, 0, -t * 0.9]} rotation={[-Math.PI / 2, 0, 0]} castShadow receiveShadow>
+            <circleGeometry args={[0.9, 44]} />
+            <meshStandardMaterial
+              map={textures.coneBase ?? undefined}
+              color={textures.coneBase ? '#FAF7F2' : '#F2B8C6'}
+              side={THREE.DoubleSide}
+              roughness={0.55}
+            />
+          </mesh>
+          <mesh geometry={coneGeo} position={[0, 0, t * 0.9]} castShadow>
+            <meshStandardMaterial
+              map={textures.coneLateral ?? undefined}
+              color={textures.coneLateral ? '#FAF7F2' : '#80CFF3'}
+              side={THREE.DoubleSide}
+              roughness={0.55}
+            />
+          </mesh>
+        </>
+      )}
 
       {t < 0.05 && showEdges && (
         <mesh position={[0, 0.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
