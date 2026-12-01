@@ -99,6 +99,8 @@ function MediatorContent() {
     const next = !isTutorMode;
     setIsTutorMode(next);
     if (!next) {
+      setShowProfileModal(false);
+      setShowSettingsModal(false);
       setShowThemeModal(false);
       setConfigModulo(null);
     }
@@ -169,8 +171,12 @@ function MediatorContent() {
             isTutorMode={isTutorMode}
             planVersion={planVersion}
             onSelectModulo={handleSelectModulo}
-            onOpenProfileSwitcher={() => setShowProfileModal(true)}
-            onOpenSettings={() => setShowSettingsModal(true)}
+            onOpenProfileSwitcher={() => {
+              if (isTutorMode) setShowProfileModal(true);
+            }}
+            onOpenSettings={() => {
+              if (isTutorMode) setShowSettingsModal(true);
+            }}
             onOpenThemeModal={() => {
               if (isTutorMode) setShowThemeModal(true);
             }}
@@ -178,7 +184,7 @@ function MediatorContent() {
           />
 
           <ProfileSwitcherModal
-            open={showProfileModal}
+            open={isTutorMode && showProfileModal}
             onClose={() => setShowProfileModal(false)}
             alunos={alunos}
             activeAlunoId={aluno.id}
@@ -190,7 +196,7 @@ function MediatorContent() {
           />
 
           <SensorySettingsModal
-            open={showSettingsModal}
+            open={isTutorMode && showSettingsModal}
             onClose={() => setShowSettingsModal(false)}
           />
 

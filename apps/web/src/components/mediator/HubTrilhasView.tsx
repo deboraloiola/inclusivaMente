@@ -156,11 +156,75 @@ export function HubTrilhasView({
   const holdLabel =
     holdProgress > 0
       ? `Segurando... ${holdProgress}%`
-      : isTutorMode
-        ? 'Modo Criança (Segure 3s)'
-        : 'Modo Tutor (Segure 3s)';
+      : 'Sair do Modo Tutor (Segure 3s)';
 
   const cardCta = isTutorMode ? 'Configurar fases' : 'Começar atividade';
+
+  const renderDiscreetTutorTrigger = (tone: 'dark' | 'light') => {
+    const radius = 15;
+    const circumference = 2 * Math.PI * radius;
+    const dashOffset = circumference * (1 - holdProgress / 100);
+    const strokeColor = tone === 'dark' ? '#CFC2E8' : '#7A7267';
+    const progressColor = tone === 'dark' ? '#F7B928' : '#39A96B';
+    const bgColor =
+      tone === 'dark' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(61, 43, 31, 0.05)';
+
+    return (
+      <button
+        type="button"
+        {...holdButtonProps}
+        aria-label="Acesso restrito"
+        className={`relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer select-none touch-none transition-opacity duration-200 ${
+          holdProgress > 0
+            ? 'opacity-95'
+            : 'opacity-25 hover:opacity-55 focus-visible:opacity-100'
+        }`}
+        style={{ backgroundColor: bgColor }}
+      >
+        <svg
+          viewBox="0 0 36 36"
+          className="absolute inset-0 w-9 h-9 -rotate-90 pointer-events-none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="18"
+            cy="18"
+            r={radius}
+            fill="none"
+            stroke={strokeColor}
+            strokeOpacity="0.22"
+            strokeWidth="2"
+          />
+          {holdProgress > 0 && (
+            <circle
+              cx="18"
+              cy="18"
+              r={radius}
+              fill="none"
+              stroke={progressColor}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+            />
+          )}
+        </svg>
+        <svg
+          viewBox="0 0 20 20"
+          className="w-4 h-4 relative z-10 pointer-events-none"
+          fill="none"
+          stroke={holdProgress > 0 ? progressColor : strokeColor}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="4.5" y="9" width="11" height="8" rx="2" />
+          <path d="M7 9V6.8a3 3 0 0 1 6 0V9" />
+        </svg>
+      </button>
+    );
+  };
 
   if (prefs.temaVisual === 'gradient-glow' && !prefs.highContrast) {
     return (
@@ -185,48 +249,51 @@ export function HubTrilhasView({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={onOpenProfileSwitcher} className="glow-top-btn">
-              <UserSwitchIcon className="w-5 h-5 text-[#CFC2E8] shrink-0" />
-              <span>Trocar perfil</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-3 self-end lg:self-auto">
+            {isTutorMode ? (
+              <>
+                <button type="button" onClick={onOpenProfileSwitcher} className="glow-top-btn">
+                  <UserSwitchIcon className="w-5 h-5 text-[#CFC2E8] shrink-0" />
+                  <span>Trocar perfil</span>
+                </button>
 
-            <button type="button" onClick={onOpenSettings} className="glow-top-btn">
-              <SettingsIcon className="w-5 h-5 text-[#F7B928] shrink-0" />
-              <span>Configurações</span>
-            </button>
+                <button type="button" onClick={onOpenSettings} className="glow-top-btn">
+                  <SettingsIcon className="w-5 h-5 text-[#F7B928] shrink-0" />
+                  <span>Configurações</span>
+                </button>
 
-            {isTutorMode && (
-              <button type="button" onClick={onOpenThemeModal} className="glow-top-btn-amber">
-                <PaletteIcon className="w-5 h-5 shrink-0" />
-                <span>Tema</span>
-              </button>
-            )}
+                <button type="button" onClick={onOpenThemeModal} className="glow-top-btn-amber">
+                  <PaletteIcon className="w-5 h-5 shrink-0" />
+                  <span>Tema</span>
+                </button>
 
-            <button
-              type="button"
-              {...holdButtonProps}
-              title="Segure por 3 segundos com mouse, toque ou Enter/Espaço"
-              className="glow-top-btn"
-              style={{
-                borderColor: '#F7B928',
-                backgroundColor: isTutorMode ? 'rgba(247, 185, 40, 0.22)' : 'rgba(247, 185, 40, 0.14)',
-                color: '#FFE89E'
-              }}
-            >
-              {holdProgress > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 left-0 pointer-events-none"
+                <button
+                  type="button"
+                  {...holdButtonProps}
+                  className="glow-top-btn"
                   style={{
-                    width: `${holdProgress}%`,
-                    backgroundColor: 'rgba(247, 185, 40, 0.55)'
+                    borderColor: '#F7B928',
+                    backgroundColor: 'rgba(247, 185, 40, 0.22)',
+                    color: '#FFE89E'
                   }}
-                />
-              )}
-              <ShieldIcon className="w-5 h-5 relative z-10 shrink-0" />
-              <span className="relative z-10">{holdLabel}</span>
-            </button>
+                >
+                  {holdProgress > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 pointer-events-none"
+                      style={{
+                        width: `${holdProgress}%`,
+                        backgroundColor: 'rgba(247, 185, 40, 0.55)'
+                      }}
+                    />
+                  )}
+                  <ShieldIcon className="w-5 h-5 relative z-10 shrink-0" />
+                  <span className="relative z-10">{holdLabel}</span>
+                </button>
+              </>
+            ) : (
+              renderDiscreetTutorTrigger('dark')
+            )}
           </div>
         </header>
 
@@ -317,8 +384,13 @@ export function HubTrilhasView({
     return (
       <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-10 pb-32 space-y-10">
         <CartoonCloudBox seed={777} className="header-cloud-wrap">
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="relative flex flex-col gap-5">
+            {!isTutorMode && (
+              <div className="absolute top-0 right-0 z-20">
+                {renderDiscreetTutorTrigger('light')}
+              </div>
+            )}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pr-11">
               <div className="w-20 h-20 shrink-0 flex items-center justify-center">
                 <CartoonPandaAvatar />
               </div>
@@ -346,34 +418,34 @@ export function HubTrilhasView({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <CartoonCrayonButton seed={101} variant="cream" onClick={onOpenSettings}>
-                <CartoonGearIcon />
-                <span>Configurações</span>
-              </CartoonCrayonButton>
+            {isTutorMode && (
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <CartoonCrayonButton seed={101} variant="cream" onClick={onOpenSettings}>
+                  <CartoonGearIcon />
+                  <span>Configurações</span>
+                </CartoonCrayonButton>
 
-              <CartoonCrayonButton seed={202} variant="cream" onClick={onOpenProfileSwitcher}>
-                <CartoonProfilesIcon />
-                <span>Trocar perfil</span>
-              </CartoonCrayonButton>
+                <CartoonCrayonButton seed={202} variant="cream" onClick={onOpenProfileSwitcher}>
+                  <CartoonProfilesIcon />
+                  <span>Trocar perfil</span>
+                </CartoonCrayonButton>
 
-              {isTutorMode && (
                 <CartoonCrayonButton seed={252} variant="green" onClick={onOpenThemeModal}>
                   <PaletteIcon />
                   <span>Tema</span>
                 </CartoonCrayonButton>
-              )}
 
-              <CartoonCrayonButton
-                seed={303}
-                variant="blue"
-                progress={holdProgress / 100}
-                {...holdButtonProps}
-              >
-                <CartoonShieldIcon />
-                <span>{holdLabel}</span>
-              </CartoonCrayonButton>
-            </div>
+                <CartoonCrayonButton
+                  seed={303}
+                  variant="blue"
+                  progress={holdProgress / 100}
+                  {...holdButtonProps}
+                >
+                  <CartoonShieldIcon />
+                  <span>{holdLabel}</span>
+                </CartoonCrayonButton>
+              </div>
+            )}
           </div>
         </CartoonCloudBox>
 
@@ -472,42 +544,46 @@ export function HubTrilhasView({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3.5">
-              <button type="button" onClick={onOpenSettings} className="btn-toy btn-sand">
-                <FlatGearIcon />
-                <span>Configurações</span>
-              </button>
+            {isTutorMode ? (
+              <div className="flex flex-wrap items-center gap-3.5">
+                <button type="button" onClick={onOpenSettings} className="btn-toy btn-sand">
+                  <FlatGearIcon />
+                  <span>Configurações</span>
+                </button>
 
-              <button type="button" onClick={onOpenProfileSwitcher} className="btn-toy btn-mint">
-                <FlatProfilesIcon />
-                <span>Trocar perfil</span>
-              </button>
+                <button type="button" onClick={onOpenProfileSwitcher} className="btn-toy btn-mint">
+                  <FlatProfilesIcon />
+                  <span>Trocar perfil</span>
+                </button>
 
-              {isTutorMode && (
                 <button type="button" onClick={onOpenThemeModal} className="btn-toy btn-sand">
                   <PaletteIcon />
                   <span>Tema</span>
                 </button>
-              )}
 
-              <button
-                type="button"
-                {...holdButtonProps}
-                className="btn-toy btn-tutor"
-              >
-                {holdProgress > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-0 left-0 bg-[#FFD633]/45 pointer-events-none"
-                    style={{ width: `${holdProgress}%` }}
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-2">
-                  <FlatShieldIcon />
-                  <span>{holdLabel}</span>
-                </span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  {...holdButtonProps}
+                  className="btn-toy btn-tutor"
+                >
+                  {holdProgress > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 bg-[#FFD633]/45 pointer-events-none"
+                      style={{ width: `${holdProgress}%` }}
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    <FlatShieldIcon />
+                    <span>{holdLabel}</span>
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <div className="flex justify-end">
+                {renderDiscreetTutorTrigger('light')}
+              </div>
+            )}
           </div>
         </header>
 
@@ -597,49 +673,53 @@ export function HubTrilhasView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="btn-pill bg-card text-ink border-soft-border"
-            >
-              <SettingsIcon />
-              <span>Configurações</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenProfileSwitcher}
-              className="btn-pill bg-card text-ink border-soft-border"
-            >
-              <UserSwitchIcon />
-              <span>Trocar perfil</span>
-            </button>
-            {isTutorMode && (
-              <button
-                type="button"
-                onClick={onOpenThemeModal}
-                className="btn-pill bg-amber text-ink border-amber-b"
-              >
-                <PaletteIcon />
-                <span>Tema</span>
-              </button>
+            {isTutorMode ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="btn-pill bg-card text-ink border-soft-border"
+                >
+                  <SettingsIcon />
+                  <span>Configurações</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenProfileSwitcher}
+                  className="btn-pill bg-card text-ink border-soft-border"
+                >
+                  <UserSwitchIcon />
+                  <span>Trocar perfil</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenThemeModal}
+                  className="btn-pill bg-amber text-ink border-amber-b"
+                >
+                  <PaletteIcon />
+                  <span>Tema</span>
+                </button>
+                <button
+                  type="button"
+                  {...holdButtonProps}
+                  className="btn-pill relative overflow-hidden bg-deep-blue text-[#FAF7F2] border-[#254961]"
+                >
+                  {holdProgress > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 bg-mint-active/45"
+                      style={{ width: `${holdProgress}%` }}
+                    />
+                  )}
+                  <span className="relative inline-flex items-center gap-2">
+                    <ShieldIcon />
+                    <span>{holdLabel}</span>
+                  </span>
+                </button>
+              </>
+            ) : (
+              renderDiscreetTutorTrigger(prefs.highContrast ? 'dark' : 'light')
             )}
-            <button
-              type="button"
-              {...holdButtonProps}
-              className="btn-pill relative overflow-hidden bg-deep-blue text-[#FAF7F2] border-[#254961]"
-            >
-              {holdProgress > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 left-0 bg-mint-active/45"
-                  style={{ width: `${holdProgress}%` }}
-                />
-              )}
-              <span className="relative inline-flex items-center gap-2">
-                <ShieldIcon />
-                <span>{holdLabel}</span>
-              </span>
-            </button>
           </div>
         </header>
 
