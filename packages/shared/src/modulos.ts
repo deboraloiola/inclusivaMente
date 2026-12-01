@@ -27,7 +27,8 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
       {
         id: 'seriacao-cilindros',
         titulo: 'Cilindros na base',
-        descricao: 'Encaixar cilindros 3D sem número por altura'
+        descricao: 'Encaixar cilindros sem número por altura',
+        subetapas: ['2 cilindros', '3 cilindros', '4 cilindros', '5 cilindros']
       }
     ]
   },

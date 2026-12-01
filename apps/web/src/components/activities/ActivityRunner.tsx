@@ -168,7 +168,8 @@ export function ActivityRunner({
     <ActivityShell prompt={prompt} round={round} hint={hint} onExit={onExit}>
       {modulo.id === 'seriacao' && (
         <Module0Seriacao
-          key={`${faseId}-${round}`}
+          key={`${faseId}-${subetapa}-${round}`}
+          subetapa={subetapa}
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
