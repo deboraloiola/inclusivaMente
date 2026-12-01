@@ -13,9 +13,10 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
   const isPadrao = value === 'padrao';
   const isCartoon = value === 'cartoon';
   const isFlat = value === 'flat';
+  const isGradientGlow = value === 'gradient-glow';
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5" role="group" aria-label="Escolha o tema visual">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" role="group" aria-label="Escolha o tema visual">
       <button
         type="button"
         aria-pressed={isPadrao}
@@ -207,6 +208,74 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
             )}
           </span>
         </div>
+      </button>
+
+      <button
+        type="button"
+        aria-pressed={isGradientGlow}
+        onClick={() => onChange('gradient-glow')}
+        style={{
+          background: 'linear-gradient(180deg, #350D68 0%, #290855 100%)',
+          border: `2px solid ${isGradientGlow ? '#F7B928' : 'rgba(207, 194, 232, 0.34)'}`,
+          borderRadius: '26px',
+          boxShadow: isGradientGlow
+            ? '0 10px 26px rgba(247, 185, 40, 0.28), 0 4px 0 #D69811'
+            : '0 10px 24px rgba(14, 3, 36, 0.36)',
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+          color: '#FFFFFF'
+        }}
+        className="p-4 text-left flex flex-col justify-between gap-3 cursor-pointer transition-transform hover:-translate-y-1"
+      >
+        <div className="space-y-3">
+          <div
+            aria-hidden="true"
+            className="w-full h-16 rounded-2xl p-2 flex items-end justify-between gap-2 overflow-hidden relative"
+            style={{
+              background: 'linear-gradient(135deg, #4C1D8A 0%, #290855 100%)',
+              border: '1px solid rgba(207, 194, 232, 0.24)'
+            }}
+          >
+            <div
+              className="flex-1 h-9 px-2.5 flex items-center gap-1.5"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                border: '1.5px solid rgba(207, 194, 232, 0.3)',
+                borderRadius: '0.85rem'
+              }}
+            >
+              <span className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: '#F7B928' }} />
+              <span className="w-3.5 h-3.5 rounded-md shrink-0" style={{ backgroundColor: '#A368FF' }} />
+              <span className="w-3.5 h-3.5 rounded-md shrink-0" style={{ backgroundColor: '#47C978' }} />
+              <span className="h-2 flex-1 rounded-full bg-white/30" />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div
+              className="font-bold text-lg leading-tight"
+              style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif", color: '#FFFFFF' }}
+            >
+              Gradient &amp; Glow
+            </div>
+            <p className="text-sm m-0 leading-snug" style={{ color: '#CFC2E8' }}>
+              Roxo profundo com brilho suave, botões âmbar e cards vibrantes.
+            </p>
+          </div>
+        </div>
+
+        <span
+          className="badge-choice-state inline-flex items-center gap-1.5 font-extrabold"
+          style={{ color: isGradientGlow ? '#FFE838' : '#F7B928' }}
+        >
+          {isGradientGlow ? (
+            <>
+              <CheckIcon />
+              <span>Selecionado</span>
+            </>
+          ) : (
+            'Escolher tema'
+          )}
+        </span>
       </button>
     </div>
   );

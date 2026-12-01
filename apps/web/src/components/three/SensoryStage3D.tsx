@@ -263,24 +263,40 @@ export function SensoryStage3D({
     onExitAr?.();
   }
 
+  const isGradientGlow =
+    prefs.temaVisual === 'gradient-glow' ||
+    (typeof document !== 'undefined' && document.body.classList.contains('theme-gradient-glow'));
+
   const stageBg = prefs.highContrast
-    ? '#242A33'
+    ? isGradientGlow
+      ? '#120624'
+      : '#242A33'
     : prefs.lowSensory
-    ? '#ECE8E0'
+    ? isGradientGlow
+      ? '#2E1E4A'
+      : '#ECE8E0'
     : prefs.temaVisual === 'cartoon'
     ? '#B7D9F2'
     : prefs.temaVisual === 'flat'
     ? '#C2F0FF'
+    : isGradientGlow
+    ? '#290855'
     : '#F2EDE4';
 
   const tableColor = prefs.highContrast
-    ? '#333C4A'
+    ? isGradientGlow
+      ? '#241042'
+      : '#333C4A'
     : prefs.lowSensory
-    ? '#DED8CE'
+    ? isGradientGlow
+      ? '#3D2B5C'
+      : '#DED8CE'
     : prefs.temaVisual === 'cartoon'
     ? '#FAF4E6'
     : prefs.temaVisual === 'flat'
     ? '#C3DE98'
+    : isGradientGlow
+    ? '#3E1778'
     : '#E5DDD0';
 
   return (

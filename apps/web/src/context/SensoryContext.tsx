@@ -3,6 +3,7 @@ import { DEFAULT_PREFERENCIAS, type PreferenciaSensorialInput } from '@inclusiva
 import { api } from '../lib/api';
 import { CartoonBackdrop } from '../components/cartoon/CartoonCanvas';
 import { FlatBackdrop } from '../components/flat/FlatThemeAssets';
+import { GradientGlowBackdrop } from '../components/glow/GradientGlowAssets';
 
 const STORAGE_KEY = 'inclusivamente_sensory_prefs';
 const PENDING_SYNC_KEY = 'inclusivamente_sensory_pending_sync';
@@ -116,6 +117,7 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
     >
       {prefs.temaVisual === 'cartoon' && !prefs.highContrast && <CartoonBackdrop />}
       {prefs.temaVisual === 'flat' && !prefs.highContrast && <FlatBackdrop />}
+      {prefs.temaVisual === 'gradient-glow' && !prefs.highContrast && <GradientGlowBackdrop />}
       {children}
     </SensoryContext.Provider>
   );
