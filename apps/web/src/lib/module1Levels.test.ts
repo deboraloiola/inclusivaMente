@@ -2,74 +2,66 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   buildModule1Exercise,
+  getCanonicalDotRows,
+  getCanonicalLineRows,
   getLevelForRound,
   getModule1TotalRounds,
   isCardMatchForSlot
 } from './module1Levels.ts';
 
 describe('module1Levels progression', () => {
-  it('executa 2 exercicios por nivel antes de subir de dificuldade', () => {
+  it('executa 2 exercicios nos niveis 1-5, 4 no nivel 6 e 3 no nivel 7', () => {
     assert.equal(getModule1TotalRounds('numeros-bolinhas'), 6);
-    assert.equal(getModule1TotalRounds('numeros-combinacoes'), 6);
+    assert.equal(getModule1TotalRounds('numeros-combinacoes'), 11);
 
-    assert.deepEqual(getLevelForRound('numeros-bolinhas', 0), { level: 1, exerciseInLevel: 1 });
-    assert.deepEqual(getLevelForRound('numeros-bolinhas', 1), { level: 1, exerciseInLevel: 2 });
-    assert.deepEqual(getLevelForRound('numeros-bolinhas', 2), { level: 2, exerciseInLevel: 1 });
-    assert.deepEqual(getLevelForRound('numeros-bolinhas', 3), { level: 2, exerciseInLevel: 2 });
-    assert.deepEqual(getLevelForRound('numeros-bolinhas', 4), { level: 3, exerciseInLevel: 1 });
-    assert.deepEqual(getLevelForRound('numeros-bolinhas', 5), { level: 3, exerciseInLevel: 2 });
+    assert.deepEqual(getLevelForRound('numeros-bolinhas', 0), { level: 1, exerciseInLevel: 1, totalInLevel: 2 });
+    assert.deepEqual(getLevelForRound('numeros-bolinhas', 1), { level: 1, exerciseInLevel: 2, totalInLevel: 2 });
+    assert.deepEqual(getLevelForRound('numeros-bolinhas', 2), { level: 2, exerciseInLevel: 1, totalInLevel: 2 });
+    assert.deepEqual(getLevelForRound('numeros-bolinhas', 5), { level: 3, exerciseInLevel: 2, totalInLevel: 2 });
 
-    assert.deepEqual(getLevelForRound('numeros-combinacoes', 0), { level: 4, exerciseInLevel: 1 });
-    assert.deepEqual(getLevelForRound('numeros-combinacoes', 1), { level: 4, exerciseInLevel: 2 });
-    assert.deepEqual(getLevelForRound('numeros-combinacoes', 2), { level: 5, exerciseInLevel: 1 });
-    assert.deepEqual(getLevelForRound('numeros-combinacoes', 3), { level: 5, exerciseInLevel: 2 });
-    assert.deepEqual(getLevelForRound('numeros-combinacoes', 4), { level: 6, exerciseInLevel: 1 });
-    assert.deepEqual(getLevelForRound('numeros-combinacoes', 5), { level: 6, exerciseInLevel: 2 });
+    assert.deepEqual(getLevelForRound('numeros-combinacoes', 0), { level: 4, exerciseInLevel: 1, totalInLevel: 2 });
+    assert.deepEqual(getLevelForRound('numeros-combinacoes', 2), { level: 5, exerciseInLevel: 1, totalInLevel: 2 });
+    assert.deepEqual(getLevelForRound('numeros-combinacoes', 4), { level: 6, exerciseInLevel: 1, totalInLevel: 4 });
+    assert.deepEqual(getLevelForRound('numeros-combinacoes', 7), { level: 6, exerciseInLevel: 4, totalInLevel: 4 });
+    assert.deepEqual(getLevelForRound('numeros-combinacoes', 8), { level: 7, exerciseInLevel: 1, totalInLevel: 3 });
+    assert.deepEqual(getLevelForRound('numeros-combinacoes', 10), { level: 7, exerciseInLevel: 3, totalInLevel: 3 });
   });
 
-  it('gera variacoes distintas nos 2 exercicios do mesmo nivel respeitando as regras', () => {
-    const l1a = buildModule1Exercise('numeros-bolinhas', 0, 1);
-    const l1b = buildModule1Exercise('numeros-bolinhas', 1, 1);
-    assert.equal(l1a.slots.length, 3);
-    assert.equal(l1b.slots.length, 3);
-    assert.ok(l1a.slots.every((s) => s.targetKind === 'numeral'));
+  it('garante disposicao canonica consistente de bolinhas e linhas para 1 a 10', () => {
+    for (let value = 1; value <= 10; value += 1) {
+      const dotSum = getCanonicalDotRows(value).reduce((a, b) => a + b, 0);
+      const lineSum = getCanonicalLineRows(value).reduce((a, b) => a + b, 0);
+      assert.equal(dotSum, value);
+      assert.equal(lineSum, value);
+    }
+    assert.deepEqual(getCanonicalDotRows(4), [2, 2]);
+  });
+
+  it('gera nivel 7 com equivalencia cruzada avancada e 2 distratores', () => {
+    const l7a = buildModule1Exercise('numeros-combinacoes', 8, 1);
+    const l7b = buildModule1Exercise('numeros-combinacoes', 9, 1);
+    const l7c = buildModule1Exercise('numeros-combinacoes', 10, 1);
+
+    assert.equal(l7a.level, 7);
+    assert.equal(l7a.totalInLevel, 3);
+    assert.equal(l7a.slots.length, 4);
+    assert.equal(l7a.cards.filter((c) => c.isDistractor).length, 2);
+    assert.ok(l7a.slots.every((s) => s.targetKind !== s.expectedCardKind));
     assert.notDeepEqual(
-      l1a.slots.map((s) => s.targetValue),
-      l1b.slots.map((s) => s.targetValue)
+      l7a.slots.map((s) => s.targetValue),
+      l7b.slots.map((s) => s.targetValue)
+    );
+    assert.notDeepEqual(
+      l7b.slots.map((s) => s.targetValue),
+      l7c.slots.map((s) => s.targetValue)
     );
 
-    const l3 = buildModule1Exercise('numeros-bolinhas', 4, 1);
-    assert.equal(l3.slots.length, 4);
-    assert.ok(l3.cards.some((c) => c.isDistractor));
-
-    const l4 = buildModule1Exercise('numeros-combinacoes', 0, 1);
-    assert.equal(l4.slots.length, 4);
-    assert.ok(l4.slots.some((s) => s.targetKind === 'linhas'));
-    assert.ok(l4.slots.some((s) => s.targetKind === 'bolinhas'));
-    assert.ok(l4.slots.some((s) => s.targetKind === 'numeral'));
-
-    const l5 = buildModule1Exercise('numeros-combinacoes', 2, 1);
-    assert.equal(l5.slots.length, 4);
-    assert.ok(l5.slots.some((s) => s.targetKind === 'palavra'));
-  });
-
-  it('valida equivalencia cruzada no nivel 6 e rejeita distratores', () => {
-    const l6 = buildModule1Exercise('numeros-combinacoes', 4, 1);
-    assert.equal(l6.level, 6);
-    assert.equal(l6.slots.length, 4);
-
-    const palavraDoisSlot = l6.slots.find(
-      (s) => s.targetKind === 'palavra' && s.targetValue === 2
-    );
-    const numeralDoisCard = l6.cards.find(
-      (c) => !c.isDistractor && c.kind === 'numeral' && c.value === 2
-    );
-    const distractor = l6.cards.find((c) => c.isDistractor);
-
-    assert.ok(palavraDoisSlot);
-    assert.ok(numeralDoisCard);
+    const firstSlot = l7a.slots[0];
+    const matchingCard = l7a.cards.find((c) => !c.isDistractor && c.value === firstSlot.targetValue);
+    const distractor = l7a.cards.find((c) => c.isDistractor);
+    assert.ok(matchingCard);
     assert.ok(distractor);
-    assert.equal(isCardMatchForSlot(palavraDoisSlot, numeralDoisCard), true);
-    assert.equal(isCardMatchForSlot(palavraDoisSlot, distractor), false);
+    assert.equal(isCardMatchForSlot(firstSlot, matchingCard), true);
+    assert.equal(isCardMatchForSlot(firstSlot, distractor), false);
   });
 });

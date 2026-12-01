@@ -1,4 +1,5 @@
 export type RepresentationKind = 'numeral' | 'bolinhas' | 'linhas' | 'palavra';
+export type Module1Level = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface Module1SlotSpec {
   id: string;
@@ -17,8 +18,9 @@ export interface Module1CardSpec {
 }
 
 export interface Module1Exercise {
-  level: 1 | 2 | 3 | 4 | 5 | 6;
-  exerciseInLevel: 1 | 2;
+  level: Module1Level;
+  exerciseInLevel: number;
+  totalInLevel: number;
   slots: Module1SlotSpec[];
   cards: Module1CardSpec[];
   prompt: string;
@@ -44,6 +46,40 @@ export const REPRESENTATION_LABELS: Record<RepresentationKind, string> = {
   palavra: 'palavra'
 };
 
+const CANONICAL_DOT_ROWS: Record<number, number[]> = {
+  1: [1],
+  2: [2],
+  3: [3],
+  4: [2, 2],
+  5: [3, 2],
+  6: [3, 3],
+  7: [4, 3],
+  8: [4, 4],
+  9: [3, 3, 3],
+  10: [5, 5]
+};
+
+const CANONICAL_LINE_ROWS: Record<number, number[]> = {
+  1: [1],
+  2: [2],
+  3: [3],
+  4: [4],
+  5: [5],
+  6: [3, 3],
+  7: [4, 3],
+  8: [4, 4],
+  9: [5, 4],
+  10: [5, 5]
+};
+
+export function getCanonicalDotRows(value: number): number[] {
+  return CANONICAL_DOT_ROWS[value] ?? [value];
+}
+
+export function getCanonicalLineRows(value: number): number[] {
+  return CANONICAL_LINE_ROWS[value] ?? [value];
+}
+
 interface RawPair {
   targetKind: RepresentationKind;
   targetValue: number;
@@ -56,7 +92,17 @@ interface RawVariation {
   distractors: { kind: RepresentationKind; value: number }[];
 }
 
-const LEVEL_VARIATIONS: Record<1 | 2 | 3 | 4 | 5 | 6, RawVariation[]> = {
+const LEVEL_REPETITIONS: Record<Module1Level, number> = {
+  1: 2,
+  2: 2,
+  3: 2,
+  4: 2,
+  5: 2,
+  6: 4,
+  7: 3
+};
+
+const LEVEL_VARIATIONS: Record<Module1Level, RawVariation[]> = {
   1: [
     {
       pairs: [
@@ -276,17 +322,74 @@ const LEVEL_VARIATIONS: Record<1 | 2 | 3 | 4 | 5 | 6, RawVariation[]> = {
       ],
       distractors: [{ kind: 'linhas', value: 10 }]
     }
+  ],
+  7: [
+    {
+      pairs: [
+        { targetKind: 'palavra', targetValue: 5, cardKind: 'linhas', cardValue: 5 },
+        { targetKind: 'linhas', targetValue: 7, cardKind: 'bolinhas', cardValue: 7 },
+        { targetKind: 'bolinhas', targetValue: 6, cardKind: 'palavra', cardValue: 6 },
+        { targetKind: 'numeral', targetValue: 8, cardKind: 'linhas', cardValue: 8 }
+      ],
+      distractors: [
+        { kind: 'bolinhas', value: 4 },
+        { kind: 'palavra', value: 9 }
+      ]
+    },
+    {
+      pairs: [
+        { targetKind: 'linhas', targetValue: 6, cardKind: 'palavra', cardValue: 6 },
+        { targetKind: 'palavra', targetValue: 8, cardKind: 'bolinhas', cardValue: 8 },
+        { targetKind: 'bolinhas', targetValue: 9, cardKind: 'linhas', cardValue: 9 },
+        { targetKind: 'numeral', targetValue: 7, cardKind: 'palavra', cardValue: 7 }
+      ],
+      distractors: [
+        { kind: 'linhas', value: 5 },
+        { kind: 'numeral', value: 10 }
+      ]
+    },
+    {
+      pairs: [
+        { targetKind: 'bolinhas', targetValue: 10, cardKind: 'palavra', cardValue: 10 },
+        { targetKind: 'palavra', targetValue: 7, cardKind: 'linhas', cardValue: 7 },
+        { targetKind: 'linhas', targetValue: 8, cardKind: 'bolinhas', cardValue: 8 },
+        { targetKind: 'numeral', targetValue: 9, cardKind: 'bolinhas', cardValue: 9 }
+      ],
+      distractors: [
+        { kind: 'palavra', value: 6 },
+        { kind: 'linhas', value: 4 }
+      ]
+    },
+    {
+      pairs: [
+        { targetKind: 'palavra', targetValue: 9, cardKind: 'linhas', cardValue: 9 },
+        { targetKind: 'bolinhas', targetValue: 7, cardKind: 'palavra', cardValue: 7 },
+        { targetKind: 'linhas', targetValue: 10, cardKind: 'numeral', cardValue: 10 },
+        { targetKind: 'numeral', targetValue: 6, cardKind: 'bolinhas', cardValue: 6 }
+      ],
+      distractors: [
+        { kind: 'bolinhas', value: 8 },
+        { kind: 'palavra', value: 5 }
+      ]
+    }
   ]
 };
 
-const LEVEL_PROMPTS: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
+const LEVEL_PROMPTS: Record<Module1Level, string> = {
   1: 'Arraste cada número para o espaço igual',
   2: 'Arraste cada número e as bolinhas para o espaço igual',
   3: 'Combine os números e as bolinhas no espaço igual',
   4: 'Combine números, bolinhas e linhas no espaço igual',
   5: 'Combine números, bolinhas, linhas e palavras',
-  6: 'Combine as peças que mostram a mesma quantidade'
+  6: 'Combine as peças que mostram a mesma quantidade',
+  7: 'Desafio avançado: combine as quantidades equivalentes'
 };
+
+function getPhaseLevels(faseId: string): Module1Level[] {
+  if (faseId === 'numeros-bolinhas') return [1, 2, 3];
+  if (faseId === 'numeros-combinacoes') return [4, 5, 6, 7];
+  return [1, 2, 3, 4, 5, 6, 7];
+}
 
 function seededShuffle<T>(items: T[], seed: number): T[] {
   const copy = [...items];
@@ -303,21 +406,35 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
 }
 
 export function getModule1TotalRounds(faseId: string): number {
-  if (faseId === 'numeros-bolinhas') return 6;
-  if (faseId === 'numeros-combinacoes') return 6;
-  return 12;
+  return getPhaseLevels(faseId).reduce((sum, lvl) => sum + LEVEL_REPETITIONS[lvl], 0);
 }
 
 export function getLevelForRound(
   faseId: string,
   round: number
-): { level: 1 | 2 | 3 | 4 | 5 | 6; exerciseInLevel: 1 | 2 } {
-  const safeRound = Math.max(0, round);
-  const offset = Math.floor(safeRound / 2);
-  const exerciseInLevel = ((safeRound % 2) + 1) as 1 | 2;
-  const baseLevel = faseId === 'numeros-combinacoes' ? 4 : 1;
-  const level = Math.min(6, Math.max(1, baseLevel + offset)) as 1 | 2 | 3 | 4 | 5 | 6;
-  return { level, exerciseInLevel };
+): { level: Module1Level; exerciseInLevel: number; totalInLevel: number } {
+  const levels = getPhaseLevels(faseId);
+  let remaining = Math.max(0, round);
+
+  for (const level of levels) {
+    const reps = LEVEL_REPETITIONS[level];
+    if (remaining < reps) {
+      return {
+        level,
+        exerciseInLevel: remaining + 1,
+        totalInLevel: reps
+      };
+    }
+    remaining -= reps;
+  }
+
+  const lastLevel = levels[levels.length - 1];
+  const lastReps = LEVEL_REPETITIONS[lastLevel];
+  return {
+    level: lastLevel,
+    exerciseInLevel: lastReps,
+    totalInLevel: lastReps
+  };
 }
 
 export function buildModule1Exercise(
@@ -325,12 +442,12 @@ export function buildModule1Exercise(
   round: number,
   sessionSeed = 1
 ): Module1Exercise {
-  const { level, exerciseInLevel } = getLevelForRound(faseId, round);
+  const { level, exerciseInLevel, totalInLevel } = getLevelForRound(faseId, round);
   const pool = LEVEL_VARIATIONS[level];
   const baseIndex = Math.abs(sessionSeed - 1) % pool.length;
   const variationIndex = (baseIndex + (exerciseInLevel - 1)) % pool.length;
   const variation = pool[variationIndex];
-  const matchMode: 'exact' | 'value' = level === 6 ? 'value' : 'exact';
+  const matchMode: 'exact' | 'value' = level >= 6 ? 'value' : 'exact';
 
   const slots: Module1SlotSpec[] = variation.pairs.map((pair, idx) => ({
     id: `slot-${level}-${exerciseInLevel}-${idx}`,
@@ -361,6 +478,7 @@ export function buildModule1Exercise(
   return {
     level,
     exerciseInLevel,
+    totalInLevel,
     slots,
     cards,
     prompt: LEVEL_PROMPTS[level]

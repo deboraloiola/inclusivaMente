@@ -46,8 +46,8 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
       },
       {
         id: 'numeros-combinacoes',
-        titulo: 'Fase 2: Combinações (Níveis 4 a 6)',
-        descricao: 'Linhas verticais, palavras e equivalência entre símbolos'
+        titulo: 'Fase 2: Combinações (Níveis 4 a 7)',
+        descricao: 'Linhas verticais, palavras e equivalência avançada entre símbolos'
       }
     ]
   },
