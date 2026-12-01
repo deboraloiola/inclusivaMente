@@ -137,7 +137,11 @@ export function saveModuloPlan(alunoId: string, plan: ModuloPlanoConfig): void {
   };
 
   plansByModule[normalized.moduloId] = normalized;
-  localStorage.setItem(key, JSON.stringify(plansByModule));
+  try {
+    localStorage.setItem(key, JSON.stringify(plansByModule));
+  } catch {
+    return;
+  }
 }
 
 export function reorderFases(

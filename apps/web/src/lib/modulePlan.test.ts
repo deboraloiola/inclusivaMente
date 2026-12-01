@@ -163,6 +163,28 @@ describe('modulePlan helpers', () => {
     assert.equal(loaded.fases[1].ativa, false);
   });
 
+  it('saveModuloPlan não lança exceção quando localStorage.setItem falha', () => {
+    const failingStorage: Storage = {
+      length: 0,
+      clear: () => {},
+      getItem: () => null,
+      key: () => null,
+      removeItem: () => {},
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      }
+    };
+
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: failingStorage,
+      configurable: true,
+      writable: true
+    });
+
+    const plan = getDefaultModuloPlan(SAMPLE_MODULO);
+    assert.doesNotThrow(() => saveModuloPlan('aluno-privado', plan));
+  });
+
   it('getActiveFasesSequence retorna somente as fases ativas na ordem definida', () => {
     const plan = {
       moduloId: 'sistema-decimal',
