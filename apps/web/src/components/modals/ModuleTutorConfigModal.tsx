@@ -1,4 +1,10 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import {
+  DragDropContext,
+  Draggable,
+  Droppable,
+  type DropResult
+} from '@hello-pangea/dnd';
 import type {
   ModoSensorialVisual,
   ModuloCatalogo,
@@ -174,22 +180,16 @@ export function ModuleTutorConfigModal({
 
   const [plan, setPlan] = useState<ModuloPlanoConfig | null>(null);
   const [arSupported, setArSupported] = useState<boolean | null>(null);
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [lastActiveWarning, setLastActiveWarning] = useState(false);
 
   useEffect(() => {
     if (!open || !modulo) {
       setPlan(null);
-      setDragIndex(null);
-      setDragOverIndex(null);
       setLastActiveWarning(false);
       return;
     }
 
     setPlan(loadModuloPlan(alunoId, modulo));
-    setDragIndex(null);
-    setDragOverIndex(null);
     setLastActiveWarning(false);
   }, [open, alunoId, modulo]);
 
@@ -285,6 +285,12 @@ export function ModuleTutorConfigModal({
     commitPlan({ ...activePlan, fases: nextFases });
   }
 
+  function handleDragEnd(result: DropResult) {
+    if (!result.destination) return;
+    if (result.source.index === result.destination.index) return;
+    handleMoveFase(result.source.index, result.destination.index);
+  }
+
   function handleSelectSubetapa(faseId: string, subetapa: string) {
     if (!activePlan) return;
     const nextFases = activePlan.fases.map((item) =>
@@ -356,163 +362,160 @@ export function ModuleTutorConfigModal({
               )}
             </div>
 
-            <ol className="list-none p-0 m-0 space-y-2.5">
-              {activePlan.fases.map((item, index) => {
-                const fase = faseCatalogMap.get(item.faseId);
-                if (!fase) return null;
-
-                const is3d = faseSupports3dAr(fase);
-                const activeOrder = activeOrderByFaseId.get(item.faseId);
-                const isDragging = dragIndex === index;
-                const isDropTarget =
-                  dragOverIndex === index && dragIndex !== null && dragIndex !== index;
-                const canReorder = activePlan.fases.length > 1;
-                const labelId = `${baseId}-fase-${item.faseId}`;
-
-                return (
-                  <li
-                    key={item.faseId}
-                    draggable={canReorder}
-                    onDragStart={(event) => {
-                      if (!canReorder) return;
-                      setDragIndex(index);
-                      event.dataTransfer.effectAllowed = 'move';
-                      event.dataTransfer.setData('text/plain', String(index));
-                    }}
-                    onDragOver={(event) => {
-                      if (!canReorder || dragIndex === null) return;
-                      event.preventDefault();
-                      event.dataTransfer.dropEffect = 'move';
-                      if (dragOverIndex !== index) {
-                        setDragOverIndex(index);
-                      }
-                    }}
-                    onDragLeave={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                        if (dragOverIndex === index) {
-                          setDragOverIndex(null);
-                        }
-                      }
-                    }}
-                    onDrop={(event) => {
-                      if (!canReorder || dragIndex === null) return;
-                      event.preventDefault();
-                      if (dragIndex !== index) {
-                        handleMoveFase(dragIndex, index);
-                      }
-                      setDragIndex(null);
-                      setDragOverIndex(null);
-                    }}
-                    onDragEnd={() => {
-                      setDragIndex(null);
-                      setDragOverIndex(null);
-                    }}
-                    style={styles.getRowStyle(item.ativa, isDragging, isDropTarget)}
-                    className="rounded-2xl p-3.5 sm:p-4 transition-colors duration-150"
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <Droppable droppableId={`fases-${modulo.id}`}>
+                {(droppableProvided, droppableSnapshot) => (
+                  <ol
+                    ref={droppableProvided.innerRef}
+                    {...droppableProvided.droppableProps}
+                    className={`list-none p-0 m-0 space-y-2.5 rounded-2xl transition-colors duration-150 ${
+                      droppableSnapshot.isDraggingOver ? 'p-1 -m-1' : ''
+                    }`}
                   >
-                    <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3">
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {canReorder && (
-                          <span
-                            aria-hidden="true"
-                            title="Arrastar para reordenar"
-                            className="inline-flex items-center justify-center w-7 h-9 text-lg leading-none select-none cursor-grab active:cursor-grabbing"
-                            style={{ color: styles.mutedColor }}
-                          >
-                            ⠿
-                          </span>
-                        )}
+                    {activePlan.fases.map((item, index) => {
+                      const fase = faseCatalogMap.get(item.faseId);
+                      if (!fase) return null;
 
-                        {canReorder && (
-                          <div className="flex flex-col gap-1">
-                            <button
-                              type="button"
-                              disabled={index === 0}
-                              aria-label={`Mover ${fase.titulo} para cima`}
-                              onClick={() => handleMoveFase(index, index - 1)}
-                              style={styles.getMoveButtonStyle(index === 0)}
-                              className="w-9 h-9 rounded-lg text-sm font-extrabold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                            >
-                              ↑
-                            </button>
-                            <button
-                              type="button"
-                              disabled={index === activePlan.fases.length - 1}
-                              aria-label={`Mover ${fase.titulo} para baixo`}
-                              onClick={() => handleMoveFase(index, index + 1)}
-                              style={styles.getMoveButtonStyle(index === activePlan.fases.length - 1)}
-                              className="w-9 h-9 rounded-lg text-sm font-extrabold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                            >
-                              ↓
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                      const is3d = faseSupports3dAr(fase);
+                      const activeOrder = activeOrderByFaseId.get(item.faseId);
+                      const canReorder = activePlan.fases.length > 1;
+                      const labelId = `${baseId}-fase-${item.faseId}`;
 
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            style={styles.getOrderBadgeStyle(item.ativa)}
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold shrink-0"
-                          >
-                            {item.ativa && activeOrder !== undefined
-                              ? `${activeOrder}º`
-                              : 'Desativada'}
-                          </span>
-                          <span id={labelId} className="font-extrabold text-[0.98rem]">
-                            {fase.titulo}
-                          </span>
-                          <span
-                            style={styles.getModeTagStyle(is3d)}
-                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[0.72rem] font-extrabold shrink-0"
-                          >
-                            {is3d ? '3D / AR' : '2D'}
-                          </span>
-                        </div>
-
-                        <p className="text-sm m-0" style={{ color: styles.mutedColor }}>
-                          {fase.descricao}
-                        </p>
-                      </div>
-
-                      <div className="shrink-0 self-center">
-                        <SwitchToggle
-                          checked={item.ativa}
-                          ariaLabelledBy={labelId}
-                          onChange={(nextChecked) => handleToggleFase(item.faseId, nextChecked)}
-                        />
-                      </div>
-                    </div>
-
-                    {item.ativa && fase.subetapas && fase.subetapas.length > 1 && (
-                      <div className="mt-3 pt-3 border-t border-current/10 flex flex-wrap items-center gap-2">
-                        <span
-                          className="text-xs font-extrabold mr-1"
-                          style={{ color: styles.mutedColor }}
+                      return (
+                        <Draggable
+                          key={item.faseId}
+                          draggableId={item.faseId}
+                          index={index}
+                          isDragDisabled={!canReorder}
                         >
-                          Subetapa padrão:
-                        </span>
-                        {fase.subetapas.map((subetapa) => {
-                          const isSelected = item.subetapa === subetapa;
-                          return (
-                            <button
-                              key={subetapa}
-                              type="button"
-                              aria-pressed={isSelected}
-                              onClick={() => handleSelectSubetapa(item.faseId, subetapa)}
-                              style={styles.getSubetapaPillStyle(isSelected)}
-                              className="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-colors duration-150"
+                          {(draggableProvided, draggableSnapshot) => (
+                            <li
+                              ref={draggableProvided.innerRef}
+                              {...draggableProvided.draggableProps}
+                              style={{
+                                ...styles.getRowStyle(
+                                  item.ativa,
+                                  draggableSnapshot.isDragging,
+                                  false
+                                ),
+                                ...draggableProvided.draggableProps.style
+                              }}
+                              className="rounded-2xl p-3.5 sm:p-4"
                             >
-                              {subetapa}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+                              <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3">
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  {canReorder && (
+                                    <span
+                                      {...draggableProvided.dragHandleProps}
+                                      aria-label={`Arrastar ${fase.titulo} para reordenar`}
+                                      title="Arrastar para reordenar"
+                                      className="inline-flex items-center justify-center w-8 h-10 text-xl leading-none select-none touch-none cursor-grab active:cursor-grabbing rounded-lg"
+                                      style={{ color: styles.mutedColor }}
+                                    >
+                                      ⠿
+                                    </span>
+                                  )}
+
+                                  {canReorder && (
+                                    <div className="flex flex-col gap-1">
+                                      <button
+                                        type="button"
+                                        disabled={index === 0}
+                                        aria-label={`Mover ${fase.titulo} para cima`}
+                                        onClick={() => handleMoveFase(index, index - 1)}
+                                        style={styles.getMoveButtonStyle(index === 0)}
+                                        className="w-9 h-9 rounded-lg text-sm font-extrabold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                      >
+                                        ↑
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={index === activePlan.fases.length - 1}
+                                        aria-label={`Mover ${fase.titulo} para baixo`}
+                                        onClick={() => handleMoveFase(index, index + 1)}
+                                        style={styles.getMoveButtonStyle(
+                                          index === activePlan.fases.length - 1
+                                        )}
+                                        className="w-9 h-9 rounded-lg text-sm font-extrabold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                      >
+                                        ↓
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span
+                                      style={styles.getOrderBadgeStyle(item.ativa)}
+                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold shrink-0"
+                                    >
+                                      {item.ativa && activeOrder !== undefined
+                                        ? `${activeOrder}º`
+                                        : 'Desativada'}
+                                    </span>
+                                    <span id={labelId} className="font-extrabold text-[0.98rem]">
+                                      {fase.titulo}
+                                    </span>
+                                    <span
+                                      style={styles.getModeTagStyle(is3d)}
+                                      className="inline-flex items-center px-2 py-0.5 rounded-full text-[0.72rem] font-extrabold shrink-0"
+                                    >
+                                      {is3d ? '3D / AR' : '2D'}
+                                    </span>
+                                  </div>
+
+                                  <p className="text-sm m-0" style={{ color: styles.mutedColor }}>
+                                    {fase.descricao}
+                                  </p>
+                                </div>
+
+                                <div className="shrink-0 self-center">
+                                  <SwitchToggle
+                                    checked={item.ativa}
+                                    ariaLabelledBy={labelId}
+                                    onChange={(nextChecked) =>
+                                      handleToggleFase(item.faseId, nextChecked)
+                                    }
+                                  />
+                                </div>
+                              </div>
+
+                              {item.ativa && fase.subetapas && fase.subetapas.length > 1 && (
+                                <div className="mt-3 pt-3 border-t border-current/10 flex flex-wrap items-center gap-2">
+                                  <span
+                                    className="text-xs font-extrabold mr-1"
+                                    style={{ color: styles.mutedColor }}
+                                  >
+                                    Subetapa padrão:
+                                  </span>
+                                  {fase.subetapas.map((subetapa) => {
+                                    const isSelected = item.subetapa === subetapa;
+                                    return (
+                                      <button
+                                        key={subetapa}
+                                        type="button"
+                                        aria-pressed={isSelected}
+                                        onClick={() => handleSelectSubetapa(item.faseId, subetapa)}
+                                        style={styles.getSubetapaPillStyle(isSelected)}
+                                        className="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-colors duration-150"
+                                      >
+                                        {subetapa}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </li>
+                          )}
+                        </Draggable>
+                      );
+                    })}
+                    {droppableProvided.placeholder}
+                  </ol>
+                )}
+              </Droppable>
+            </DragDropContext>
           </div>
 
           {hasActive3dPhase && (
