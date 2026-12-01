@@ -263,9 +263,7 @@ export function SensoryStage3D({
     onExitAr?.();
   }
 
-  const isGradientGlow =
-    prefs.temaVisual === 'gradient-glow' ||
-    (typeof document !== 'undefined' && document.body.classList.contains('theme-gradient-glow'));
+  const isGradientGlow = prefs.temaVisual === 'gradient-glow';
 
   const stageBg = prefs.highContrast
     ? isGradientGlow
