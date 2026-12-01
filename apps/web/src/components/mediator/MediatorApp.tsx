@@ -1,16 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import type {
   EducadorPublico,
+  FasePlanoItem,
   ModoSensorialVisual,
   ModuloCatalogo,
+  ModuloPlanoConfig,
   PerfilAlunoDTO
 } from '@inclusivamente/shared';
 import { SensoryProvider, useSensory } from '../../context/SensoryContext';
 import { OnboardingView } from './OnboardingView';
 import { AuthPerfilView } from './AuthPerfilView';
 import { HubTrilhasView } from './HubTrilhasView';
-import { PreparacaoView } from './PreparacaoView';
 import { ActivityRunner } from '../activities/ActivityRunner';
+import { ProfileSwitcherModal } from '../modals/ProfileSwitcherModal';
+import { SensorySettingsModal } from '../modals/SensorySettingsModal';
+import { ThemeModal } from '../modals/ThemeModal';
+import { ModuleTutorConfigModal } from '../modals/ModuleTutorConfigModal';
+import { getActiveFasesSequence, loadModuloPlan } from '../../lib/modulePlan';
 import { api } from '../../lib/api';
 import {
   getLocalAlunos,
@@ -20,7 +26,7 @@ import {
   saveSelectedAluno
 } from '../../lib/session';
 
-type Screen = 'onboarding' | 'auth-perfil' | 'hub' | 'preparacao' | 'atividade';
+type Screen = 'onboarding' | 'auth-perfil' | 'hub' | 'atividade';
 
 function MediatorContent() {
   const { setAlunoId } = useSensory();
@@ -28,10 +34,15 @@ function MediatorContent() {
   const [educador, setEducador] = useState<EducadorPublico | null>(null);
   const [alunos, setAlunos] = useState<PerfilAlunoDTO[]>([]);
   const [aluno, setAluno] = useState<PerfilAlunoDTO | null>(null);
-  const [selectedModulo, setSelectedModulo] = useState<ModuloCatalogo | null>(null);
+  const [isTutorMode, setIsTutorMode] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showThemeModal, setShowThemeModal] = useState(false);
+  const [configModulo, setConfigModulo] = useState<ModuloCatalogo | null>(null);
+  const [planVersion, setPlanVersion] = useState(0);
   const [activityConfig, setActivityConfig] = useState<{
-    faseId: string;
-    subetapa: string;
+    modulo: ModuloCatalogo;
+    fasesQueue: FasePlanoItem[];
     modoVisual: ModoSensorialVisual;
   } | null>(null);
 
@@ -73,7 +84,53 @@ function MediatorContent() {
     setAluno(perfil);
     setAlunoId(perfil.id);
     saveSelectedAluno(perfil);
+    setAlunos((prev) => (prev.some((item) => item.id === perfil.id) ? prev : [...prev, perfil]));
     setScreen('hub');
+  }
+
+  function handleSwitchAlunoInHub(perfil: PerfilAlunoDTO) {
+    setAluno(perfil);
+    setAlunoId(perfil.id);
+    saveSelectedAluno(perfil);
+    setShowProfileModal(false);
+  }
+
+  function handleToggleTutorMode() {
+    setIsTutorMode((prev) => {
+      const next = !prev;
+      if (!next) {
+        setShowThemeModal(false);
+        setConfigModulo(null);
+      }
+      return next;
+    });
+  }
+
+  function handleSelectModulo(modulo: ModuloCatalogo) {
+    if (!aluno) return;
+    if (isTutorMode) {
+      setConfigModulo(modulo);
+      return;
+    }
+    const plan = loadModuloPlan(aluno.id, modulo);
+    const fasesQueue = getActiveFasesSequence(plan);
+    setActivityConfig({
+      modulo,
+      fasesQueue,
+      modoVisual: plan.modoVisual
+    });
+    setScreen('atividade');
+  }
+
+  function handleTestSequence(modulo: ModuloCatalogo, plan: ModuloPlanoConfig) {
+    setActivityConfig({
+      modulo,
+      fasesQueue: getActiveFasesSequence(plan),
+      modoVisual: plan.modoVisual
+    });
+    setConfigModulo(null);
+    setPlanVersion((v) => v + 1);
+    setScreen('atividade');
   }
 
   return (
@@ -108,39 +165,60 @@ function MediatorContent() {
       )}
 
       {screen === 'hub' && aluno && (
-        <HubTrilhasView
-          aluno={aluno}
-          onChangePerfil={() => setScreen('auth-perfil')}
-          onOpenTutor={() => {}}
-          onSelectModulo={(mod) => {
-            setSelectedModulo(mod);
-            setScreen('preparacao');
-          }}
-        />
+        <>
+          <HubTrilhasView
+            aluno={aluno}
+            isTutorMode={isTutorMode}
+            planVersion={planVersion}
+            onSelectModulo={handleSelectModulo}
+            onOpenProfileSwitcher={() => setShowProfileModal(true)}
+            onOpenSettings={() => setShowSettingsModal(true)}
+            onOpenThemeModal={() => {
+              if (isTutorMode) setShowThemeModal(true);
+            }}
+            onToggleTutorMode={handleToggleTutorMode}
+          />
+
+          <ProfileSwitcherModal
+            open={showProfileModal}
+            onClose={() => setShowProfileModal(false)}
+            alunos={alunos}
+            activeAlunoId={aluno.id}
+            onSelectAluno={handleSwitchAlunoInHub}
+            onCreateNew={() => {
+              setShowProfileModal(false);
+              setScreen('auth-perfil');
+            }}
+          />
+
+          <SensorySettingsModal
+            open={showSettingsModal}
+            onClose={() => setShowSettingsModal(false)}
+          />
+
+          <ThemeModal
+            open={isTutorMode && showThemeModal}
+            onClose={() => setShowThemeModal(false)}
+          />
+
+          <ModuleTutorConfigModal
+            open={isTutorMode && configModulo !== null}
+            onClose={() => {
+              setConfigModulo(null);
+              setPlanVersion((v) => v + 1);
+            }}
+            alunoId={aluno.id}
+            modulo={configModulo}
+            onTestSequence={handleTestSequence}
+          />
+        </>
       )}
 
-      {screen === 'preparacao' && selectedModulo && (
-        <PreparacaoView
-          modulo={selectedModulo}
-          onBack={() => setScreen('hub')}
-          onStartActivity={(config) => {
-            setActivityConfig(config);
-            setScreen('atividade');
-          }}
-        />
-      )}
-
-      {screen === 'atividade' && aluno && selectedModulo && activityConfig && (
+      {screen === 'atividade' && aluno && activityConfig && (
         <ActivityRunner
           aluno={aluno}
-          modulo={selectedModulo}
-          fasesQueue={[
-            {
-              faseId: activityConfig.faseId,
-              ativa: true,
-              subetapa: activityConfig.subetapa
-            }
-          ]}
+          modulo={activityConfig.modulo}
+          fasesQueue={activityConfig.fasesQueue}
           initialModoVisual={activityConfig.modoVisual}
           onExit={() => setScreen('hub')}
         />

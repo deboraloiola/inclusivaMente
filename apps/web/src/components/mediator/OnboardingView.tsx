@@ -68,12 +68,20 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
 
   const isCartoon = prefs.temaVisual === 'cartoon' && !prefs.highContrast;
   const isFlat = prefs.temaVisual === 'flat' && !prefs.highContrast;
-  const hasScenicBackdrop = isCartoon || isFlat;
+  const isGradientGlow = prefs.temaVisual === 'gradient-glow' && !prefs.highContrast;
+  const hasScenicBackdrop = isCartoon || isFlat || isGradientGlow;
+  const containerWidthClass = current.showThemePicker ? 'max-w-5xl' : 'max-w-4xl';
 
   return (
     <main
       className={`relative z-10 min-h-screen w-full overflow-x-hidden flex flex-col justify-between px-6 py-8 ${
-        isCartoon ? 'text-[#2D2A26]' : isFlat ? 'text-[#3D2B1F]' : 'text-[#FAF7F2]'
+        isCartoon
+          ? 'text-[#2D2A26]'
+          : isFlat
+            ? 'text-[#3D2B1F]'
+            : isGradientGlow
+              ? 'text-[#FFFFFF]'
+              : 'text-[#FAF7F2]'
       }`}
       style={
         hasScenicBackdrop
@@ -84,14 +92,16 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             }
       }
     >
-      <header className="w-full max-w-4xl mx-auto flex items-center justify-between gap-4">
+      <header className={`w-full ${containerWidthClass} mx-auto flex items-center justify-between gap-4`}>
         <span
           className={`px-3 py-1 rounded-full text-sm font-bold ${
             isCartoon
               ? 'bg-[#FFFDF8]/90 text-[#2D2A26] border-2 border-[#3E3730]'
               : isFlat
-              ? 'bg-[#FFFDF5] text-[#3D2B1F] shadow-[0_4px_0_#D6CCB8]'
-              : 'bg-[#FAF7F2]/20'
+                ? 'bg-[#FFFDF5] text-[#3D2B1F] shadow-[0_4px_0_#D6CCB8]'
+                : isGradientGlow
+                  ? 'bg-white/12 text-[#FFE838] border border-[#CFC2E8]/35'
+                  : 'bg-[#FAF7F2]/20'
           }`}
         >
           Passo {current.step} de {STEPS.length}
@@ -99,20 +109,24 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
         <button
           type="button"
           onClick={onFinish}
-          className={`btn-pill ${
-            isCartoon
-              ? 'bg-[#F8EFE0] text-[#2D2A26] border-[#3E3730]'
-              : isFlat
-              ? 'bg-[#F4EDE0] text-[#3D2B1F]'
-              : 'bg-[#FAF7F2]/15 text-[#FAF7F2] border-[#FAF7F2]/40'
-          }`}
+          className={
+            isGradientGlow
+              ? 'glow-top-btn'
+              : `btn-pill ${
+                  isCartoon
+                    ? 'bg-[#F8EFE0] text-[#2D2A26] border-[#3E3730]'
+                    : isFlat
+                      ? 'bg-[#F4EDE0] text-[#3D2B1F]'
+                      : 'bg-[#FAF7F2]/15 text-[#FAF7F2] border-[#FAF7F2]/40'
+                }`
+          }
         >
           Pular introdução
         </button>
       </header>
 
       <section
-        className={`w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between gap-6 pt-8 pb-2 md:flex-none md:my-auto ${
+        className={`w-full ${containerWidthClass} mx-auto flex-1 flex flex-col justify-between gap-6 pt-8 pb-2 md:flex-none md:my-auto ${
           current.showThemePicker
             ? 'md:py-6'
             : 'md:grid md:grid-cols-[1fr_auto] md:items-center md:py-8'
@@ -121,14 +135,26 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
         <div className="text-left space-y-4">
           <h1
             className={`text-3xl sm:text-4xl font-extrabold leading-tight m-0 ${
-              isCartoon ? 'crayon-title text-[#2B2723]' : isFlat ? 'text-[#3D2B1F]' : ''
+              isCartoon
+                ? 'crayon-title text-[#2B2723]'
+                : isFlat
+                  ? 'text-[#3D2B1F]'
+                  : isGradientGlow
+                    ? 'font-display text-[#FFFFFF]'
+                    : ''
             }`}
           >
             {current.title}
           </h1>
           <p
             className={`text-lg sm:text-xl max-w-[54ch] m-0 ${
-              isCartoon ? 'text-[#2D2A26]' : isFlat ? 'text-[#6B5647] font-bold' : 'text-[#FAF7F2]/90'
+              isCartoon
+                ? 'text-[#2D2A26]'
+                : isFlat
+                  ? 'text-[#6B5647] font-bold'
+                  : isGradientGlow
+                    ? 'text-[#CFC2E8] font-medium'
+                    : 'text-[#FAF7F2]/90'
             }`}
           >
             {current.description}
@@ -153,13 +179,24 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
         )}
       </section>
 
-      <footer className="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <footer className={`w-full ${containerWidthClass} mx-auto flex flex-wrap items-center justify-between gap-4`}>
         <div className="flex gap-2" aria-hidden="true">
           {STEPS.map((item, idx) => (
             <span
               key={item.step}
-              className={`h-3 rounded-full transition-all ${idx === stepIndex ? 'w-8 bg-amber' : 'w-3 bg-[#FAF7F2]/35'
-                }`}
+              className={`h-3 rounded-full transition-all ${
+                idx === stepIndex
+                  ? isGradientGlow
+                    ? 'w-8 bg-[#F7B928]'
+                    : 'w-8 bg-amber'
+                  : isCartoon
+                    ? 'w-3 bg-[#2D2A26]/25'
+                    : isFlat
+                      ? 'w-3 bg-[#3D2B1F]/25'
+                      : isGradientGlow
+                        ? 'w-3 bg-[#CFC2E8]/35'
+                        : 'w-3 bg-[#FAF7F2]/35'
+              }`}
             />
           ))}
         </div>
@@ -169,7 +206,15 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             <button
               type="button"
               onClick={() => setStepIndex((i) => i - 1)}
-              className="btn-pill bg-[#FAF7F2]/20 text-[#FAF7F2] border-[#FAF7F2]/40"
+              className={
+                isGradientGlow
+                  ? 'glow-top-btn'
+                  : isCartoon
+                    ? 'btn-pill bg-[#F8EFE0] text-[#2D2A26] border-[#3E3730]'
+                    : isFlat
+                      ? 'btn-toy btn-sand'
+                      : 'btn-pill bg-[#FAF7F2]/20 text-[#FAF7F2] border-[#FAF7F2]/40'
+              }
             >
               <BackIcon />
               <span>Anterior</span>
@@ -184,7 +229,11 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
                 setStepIndex((i) => i + 1);
               }
             }}
-            className="btn-pill bg-amber text-ink border-amber-b min-w-[10rem]"
+            className={
+              isGradientGlow
+                ? 'glow-cta-amber min-w-[10rem]'
+                : 'btn-pill bg-amber text-ink border-amber-b min-w-[10rem]'
+            }
           >
             <span>{isLast ? 'Começar agora' : 'Próximo'}</span>
             <ForwardIcon />

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MODULOS_CATALOGO, type ModuloCatalogo, type PerfilAlunoDTO } from '@inclusivamente/shared';
 import { useSensory } from '../../context/SensoryContext';
+import { getActiveFasesSequence, loadModuloPlan } from '../../lib/modulePlan';
 import { AvatarBadge } from '../hud/AvatarBadge';
 import { ForwardIcon, SettingsIcon, ShieldIcon, UserSwitchIcon } from '../hud/AppIcons';
 import {
@@ -27,6 +28,11 @@ import {
   FlatProfilesIcon,
   FlatShieldIcon
 } from '../flat/FlatThemeAssets';
+import {
+  GLOW_MODULE_STYLES,
+  GradientGlowModuleIllustration,
+  GradientGlowPandaAvatar
+} from '../glow/GradientGlowAssets';
 
 const MODULE_TONE_CLASSES: Record<number, string> = {
   0: 'bg-sky-pastel border-sky-pastel-b',
@@ -42,22 +48,65 @@ function stripLeadingOrder(titulo: string): string {
   return titulo.replace(/^\d+\.\s*/, '');
 }
 
+function formatFasesLabel(active: number, total: number): string {
+  if (total === 1) return '1 fase';
+  return `${active} de ${total} fases ativas`;
+}
+
+function PaletteIcon({ className = 'w-4 h-4 shrink-0' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1-2-2 2 2 0 0 1 2-2h4a5 5 0 0 0 5-5 4 4 0 0 0-9-4Z" />
+      <circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="10.5" cy="7.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="7.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 interface HubTrilhasViewProps {
   aluno: PerfilAlunoDTO;
+  isTutorMode: boolean;
+  planVersion?: number;
   onSelectModulo: (modulo: ModuloCatalogo) => void;
-  onOpenTutor: () => void;
-  onChangePerfil: () => void;
+  onOpenProfileSwitcher: () => void;
+  onOpenSettings: () => void;
+  onOpenThemeModal: () => void;
+  onToggleTutorMode: () => void;
 }
 
 export function HubTrilhasView({
   aluno,
+  isTutorMode,
+  planVersion = 0,
   onSelectModulo,
-  onOpenTutor,
-  onChangePerfil
+  onOpenProfileSwitcher,
+  onOpenSettings,
+  onOpenThemeModal,
+  onToggleTutorMode
 }: HubTrilhasViewProps) {
   const { prefs } = useSensory();
   const [holdProgress, setHoldProgress] = useState(0);
   const timerRef = useRef<number | null>(null);
+
+  const faseCountsByModulo = useMemo(() => {
+    const counts = new Map<string, { active: number; total: number }>();
+    for (const modulo of MODULOS_CATALOGO) {
+      const plan = loadModuloPlan(aluno.id, modulo);
+      const active = getActiveFasesSequence(plan).length;
+      counts.set(modulo.id, { active, total: modulo.fases.length });
+    }
+    return counts;
+  }, [aluno.id, planVersion]);
 
   function stopHold() {
     if (timerRef.current !== null) {
@@ -76,12 +125,185 @@ export function HubTrilhasView({
       setHoldProgress(pct);
       if (pct >= 100) {
         stopHold();
-        onOpenTutor();
+        onToggleTutorMode();
       }
     }, 50);
   }
 
   useEffect(() => () => stopHold(), []);
+
+  const subtitle = isTutorMode
+    ? 'Modo Tutor ativo — clique em um módulo para configurar fases e ordem'
+    : 'Escolha uma trilha para brincar';
+
+  const holdLabel =
+    holdProgress > 0
+      ? `Segurando... ${holdProgress}%`
+      : isTutorMode
+        ? 'Modo Criança (Segure 3s)'
+        : 'Modo Tutor (Segure 3s)';
+
+  const cardCta = isTutorMode ? 'Configurar fases' : 'Começar atividade';
+
+  if (prefs.temaVisual === 'gradient-glow' && !prefs.highContrast) {
+    return (
+      <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-4 sm:px-7 pt-6 sm:pt-8 pb-24 space-y-7 text-white">
+        <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <GradientGlowPandaAvatar />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="font-display font-bold text-[1.55rem] sm:text-[1.95rem] leading-tight text-white m-0">
+                  Olá, <span className="text-[#FFE838]">{aluno.nomeApelido}</span>!
+                </h1>
+                {isTutorMode && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#F7B928] text-[#230A47]">
+                    Modo Tutor ativo
+                  </span>
+                )}
+              </div>
+              <p className="text-[0.94rem] sm:text-[1rem] text-[#CFC2E8] font-medium m-0">
+                {subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={onOpenProfileSwitcher} className="glow-top-btn">
+              <UserSwitchIcon className="w-5 h-5 text-[#CFC2E8] shrink-0" />
+              <span>Trocar perfil</span>
+            </button>
+
+            <button type="button" onClick={onOpenSettings} className="glow-top-btn">
+              <SettingsIcon className="w-5 h-5 text-[#F7B928] shrink-0" />
+              <span>Configurações</span>
+            </button>
+
+            {isTutorMode && (
+              <button type="button" onClick={onOpenThemeModal} className="glow-top-btn-amber">
+                <PaletteIcon className="w-5 h-5 shrink-0" />
+                <span>Tema</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onPointerDown={startHold}
+              onPointerUp={stopHold}
+              onPointerLeave={stopHold}
+              onPointerCancel={stopHold}
+              onKeyDown={(e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && timerRef.current === null) {
+                  startHold();
+                }
+              }}
+              onKeyUp={stopHold}
+              title="Segure por 3 segundos com mouse, toque ou Enter/Espaço"
+              className="glow-top-btn"
+              style={{
+                borderColor: '#F7B928',
+                backgroundColor: isTutorMode ? 'rgba(247, 185, 40, 0.22)' : 'rgba(247, 185, 40, 0.14)',
+                color: '#FFE89E'
+              }}
+            >
+              {holdProgress > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 pointer-events-none"
+                  style={{
+                    width: `${holdProgress}%`,
+                    backgroundColor: 'rgba(247, 185, 40, 0.55)'
+                  }}
+                />
+              )}
+              <ShieldIcon className="w-5 h-5 relative z-10 shrink-0" />
+              <span className="relative z-10">{holdLabel}</span>
+            </button>
+          </div>
+        </header>
+
+        <section className="space-y-4" aria-label="Módulos da Trilha">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display font-bold text-[1.2rem] text-[#CFC2E8] m-0">
+              Módulos da Trilha
+            </h2>
+            <span className="text-[0.82rem] font-bold text-[#CFC2E8]/80">
+              {MODULOS_CATALOGO.length} módulos disponíveis
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {MODULOS_CATALOGO.map((modulo) => {
+              const glowStyle = GLOW_MODULE_STYLES[modulo.ordem] ?? GLOW_MODULE_STYLES[0];
+              const counts = faseCountsByModulo.get(modulo.id) ?? {
+                active: modulo.fases.length,
+                total: modulo.fases.length
+              };
+              const titleColor = glowStyle.darkText ? '#230A47' : '#FFFFFF';
+              const descColor = glowStyle.darkText ? '#3D1A6B' : '#F3ECFF';
+              const badgeBg = glowStyle.darkText
+                ? 'rgba(35, 10, 71, 0.14)'
+                : 'rgba(255, 255, 255, 0.22)';
+
+              return (
+                <button
+                  key={modulo.id}
+                  type="button"
+                  onClick={() => onSelectModulo(modulo)}
+                  className="glow-module-card"
+                  style={{ backgroundColor: glowStyle.bg, color: titleColor }}
+                >
+                  <div className="relative z-10 flex items-start justify-between gap-2 w-full">
+                    <span
+                      className="font-display font-bold text-[2.45rem] leading-none select-none"
+                      style={{ color: titleColor }}
+                    >
+                      {modulo.ordem + 1}
+                    </span>
+                    <span
+                      className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold shrink-0"
+                      style={{ backgroundColor: badgeBg, color: titleColor }}
+                    >
+                      {formatFasesLabel(counts.active, counts.total)}
+                    </span>
+                  </div>
+
+                  <div className="relative z-10 my-3 pr-24 space-y-1">
+                    <h3
+                      className="font-display font-bold text-[1.35rem] leading-tight m-0"
+                      style={{ color: titleColor }}
+                    >
+                      {stripLeadingOrder(modulo.titulo)}
+                    </h3>
+                    <p
+                      className="text-[0.9rem] font-semibold leading-snug m-0"
+                      style={{ color: descColor }}
+                    >
+                      {modulo.subtitulo}
+                    </p>
+                  </div>
+
+                  <div className="relative z-10 pt-1">
+                    <span
+                      className="inline-flex items-center gap-1.5 font-extrabold text-[0.92rem]"
+                      style={{ color: titleColor }}
+                    >
+                      <span>{cardCta}</span>
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
+
+                  <div className="absolute bottom-2 right-2 z-0 pointer-events-none">
+                    <GradientGlowModuleIllustration ordem={modulo.ordem} />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   if (prefs.temaVisual === 'cartoon' && !prefs.highContrast) {
     return (
@@ -94,31 +316,45 @@ export function HubTrilhasView({
               </div>
 
               <div className="space-y-1">
-                <h1 className="font-crayon crayon-title text-[2rem] sm:text-[2.55rem] leading-none text-[#2B2723] m-0">
-                  <span className="text-[#E03E36]">T</span>
-                  <span className="text-[#45A847]">r</span>
-                  <span className="text-[#7E43A8]">i</span>
-                  <span className="text-[#F07A28]">l</span>
-                  <span className="text-[#2E6F9E]">h</span>
-                  as de Matemática — <span className="text-[#2E6F9E]">{aluno.nomeApelido}</span>
-                </h1>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-crayon crayon-title text-[2rem] sm:text-[2.55rem] leading-none text-[#2B2723] m-0">
+                    <span className="text-[#E03E36]">T</span>
+                    <span className="text-[#45A847]">r</span>
+                    <span className="text-[#7E43A8]">i</span>
+                    <span className="text-[#F07A28]">l</span>
+                    <span className="text-[#2E6F9E]">h</span>
+                    as de Matemática — <span className="text-[#2E6F9E]">{aluno.nomeApelido}</span>
+                  </h1>
+                  {isTutorMode && (
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-[#7AD46B] text-[#1F3B1B] border-2 border-[#2E7A26]">
+                      Modo Tutor ativo
+                    </span>
+                  )}
+                </div>
                 <CartoonSquiggleUnderline />
                 <p className="text-[1.12rem] sm:text-[1.22rem] leading-snug text-[#464039] m-0">
-                  Escolha um módulo abaixo na sequência para preparar a atividade da criança.
+                  {subtitle}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <CartoonCrayonButton seed={101} variant="cream" href="/configuracoes">
+              <CartoonCrayonButton seed={101} variant="cream" onClick={onOpenSettings}>
                 <CartoonGearIcon />
                 <span>Configurações</span>
               </CartoonCrayonButton>
 
-              <CartoonCrayonButton seed={202} variant="cream" onClick={onChangePerfil}>
+              <CartoonCrayonButton seed={202} variant="cream" onClick={onOpenProfileSwitcher}>
                 <CartoonProfilesIcon />
                 <span>Trocar perfil</span>
               </CartoonCrayonButton>
+
+              {isTutorMode && (
+                <CartoonCrayonButton seed={252} variant="green" onClick={onOpenThemeModal}>
+                  <PaletteIcon />
+                  <span>Tema</span>
+                </CartoonCrayonButton>
+              )}
 
               <CartoonCrayonButton
                 seed={303}
@@ -136,7 +372,7 @@ export function HubTrilhasView({
                 onKeyUp={stopHold}
               >
                 <CartoonShieldIcon />
-                <span>{holdProgress > 0 ? `Segurando... ${holdProgress}%` : 'Painel do Tutor (Segure 3s)'}</span>
+                <span>{holdLabel}</span>
               </CartoonCrayonButton>
             </div>
           </div>
@@ -148,6 +384,10 @@ export function HubTrilhasView({
         >
           {MODULOS_CATALOGO.map((modulo) => {
             const style = CARTOON_MODULE_STYLES[modulo.ordem] ?? CARTOON_MODULE_STYLES[0];
+            const counts = faseCountsByModulo.get(modulo.id) ?? {
+              active: modulo.fases.length,
+              total: modulo.fases.length
+            };
             return (
               <CartoonPaperCard
                 key={modulo.id}
@@ -167,7 +407,7 @@ export function HubTrilhasView({
                     {modulo.ordem + 1}
                   </CartoonBadgeCircle>
                   <span className="font-hand font-bold text-[1.02rem] text-[#5B534A] pt-0.5">
-                    {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
+                    {formatFasesLabel(counts.active, counts.total)}
                   </span>
                 </div>
 
@@ -182,7 +422,7 @@ export function HubTrilhasView({
 
                 <div className="relative z-10 pt-1">
                   <span className="font-hand font-bold text-[1.1rem] text-[#2E6F9E] inline-flex items-center gap-1.5">
-                    <span>Preparar atividade</span>
+                    <span>{cardCta}</span>
                     <CartoonArrowIcon />
                   </span>
                 </div>
@@ -217,25 +457,39 @@ export function HubTrilhasView({
                 <FlatPandaAvatar />
               </div>
               <div className="space-y-1">
-                <h1 className="font-bold text-[1.65rem] sm:text-[2.05rem] leading-tight m-0 text-[#3D2B1F]">
-                  Trilhas de Matemática — <span className="text-[#1E78D8]">{aluno.nomeApelido}</span>
-                </h1>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-bold text-[1.65rem] sm:text-[2.05rem] leading-tight m-0 text-[#3D2B1F]">
+                    Trilhas de Matemática — <span className="text-[#1E78D8]">{aluno.nomeApelido}</span>
+                  </h1>
+                  {isTutorMode && (
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-[#39A96B] text-[#FFFDF5]">
+                      Modo Tutor ativo
+                    </span>
+                  )}
+                </div>
                 <p className="text-[0.98rem] sm:text-[1.04rem] font-bold text-[#6B5647] m-0">
-                  Escolha um módulo abaixo na sequência para preparar a atividade da criança.
+                  {subtitle}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3.5">
-              <a href="/configuracoes" className="btn-toy btn-sand no-underline">
+              <button type="button" onClick={onOpenSettings} className="btn-toy btn-sand">
                 <FlatGearIcon />
                 <span>Configurações</span>
-              </a>
+              </button>
 
-              <button type="button" onClick={onChangePerfil} className="btn-toy btn-mint">
+              <button type="button" onClick={onOpenProfileSwitcher} className="btn-toy btn-mint">
                 <FlatProfilesIcon />
                 <span>Trocar perfil</span>
               </button>
+
+              {isTutorMode && (
+                <button type="button" onClick={onOpenThemeModal} className="btn-toy btn-sand">
+                  <PaletteIcon />
+                  <span>Tema</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -260,7 +514,7 @@ export function HubTrilhasView({
                 )}
                 <span className="relative z-10 inline-flex items-center gap-2">
                   <FlatShieldIcon />
-                  <span>{holdProgress > 0 ? `Segurando... ${holdProgress}%` : 'Painel do Tutor (Segure 3s)'}</span>
+                  <span>{holdLabel}</span>
                 </span>
               </button>
             </div>
@@ -273,6 +527,10 @@ export function HubTrilhasView({
         >
           {MODULOS_CATALOGO.map((modulo) => {
             const style = FLAT_MODULE_STYLES[modulo.ordem] ?? FLAT_MODULE_STYLES[0];
+            const counts = faseCountsByModulo.get(modulo.id) ?? {
+              active: modulo.fases.length,
+              total: modulo.fases.length
+            };
             return (
               <button
                 key={modulo.id}
@@ -293,7 +551,7 @@ export function HubTrilhasView({
                 <div className="relative flex-1 p-5 flex flex-col justify-between gap-2 min-w-0">
                   <div className="flex justify-end">
                     <span className="pill-phase">
-                      {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
+                      {formatFasesLabel(counts.active, counts.total)}
                     </span>
                   </div>
 
@@ -308,7 +566,7 @@ export function HubTrilhasView({
 
                   <div className="pt-2">
                     <span className="inline-flex items-center gap-1.5 font-bold text-[0.92rem] text-[#1E78D8]">
-                      <span>Preparar atividade</span>
+                      <span>{cardCta}</span>
                       <ForwardIcon />
                     </span>
                   </div>
@@ -332,26 +590,49 @@ export function HubTrilhasView({
           <div className="flex items-center gap-3.5">
             <AvatarBadge avatarId={aluno.avatarId} size={46} />
             <div>
-              <h1 className="text-2xl font-extrabold m-0">Trilhas de Matemática — {aluno.nomeApelido}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-extrabold m-0">
+                  Trilhas de Matemática — {aluno.nomeApelido}
+                </h1>
+                {isTutorMode && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-mint-active text-ink">
+                    Modo Tutor ativo
+                  </span>
+                )}
+              </div>
               <p className="text-ink-muted m-0 mt-1 text-sm font-semibold max-w-[54ch]">
-                Escolha um módulo abaixo na sequência para preparar a atividade da criança.
+                {subtitle}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <a href="/configuracoes" className="btn-pill bg-card text-ink border-soft-border no-underline">
-              <SettingsIcon />
-              <span>Configurações</span>
-            </a>
             <button
               type="button"
-              onClick={onChangePerfil}
+              onClick={onOpenSettings}
+              className="btn-pill bg-card text-ink border-soft-border"
+            >
+              <SettingsIcon />
+              <span>Configurações</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenProfileSwitcher}
               className="btn-pill bg-card text-ink border-soft-border"
             >
               <UserSwitchIcon />
               <span>Trocar perfil</span>
             </button>
+            {isTutorMode && (
+              <button
+                type="button"
+                onClick={onOpenThemeModal}
+                className="btn-pill bg-amber text-ink border-amber-b"
+              >
+                <PaletteIcon />
+                <span>Tema</span>
+              </button>
+            )}
             <button
               type="button"
               onPointerDown={startHold}
@@ -375,7 +656,7 @@ export function HubTrilhasView({
               )}
               <span className="relative inline-flex items-center gap-2">
                 <ShieldIcon />
-                <span>{holdProgress > 0 ? `Segurando... ${holdProgress}%` : 'Painel do Tutor (Segure 3s)'}</span>
+                <span>{holdLabel}</span>
               </span>
             </button>
           </div>
@@ -384,6 +665,10 @@ export function HubTrilhasView({
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {MODULOS_CATALOGO.map((modulo) => {
             const toneClass = MODULE_TONE_CLASSES[modulo.ordem] ?? 'bg-card border-soft-border';
+            const counts = faseCountsByModulo.get(modulo.id) ?? {
+              active: modulo.fases.length,
+              total: modulo.fases.length
+            };
             return (
               <button
                 key={modulo.id}
@@ -397,14 +682,16 @@ export function HubTrilhasView({
                       {modulo.ordem + 1}
                     </span>
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-cream text-ink text-xs font-extrabold">
-                      {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
+                      {formatFasesLabel(counts.active, counts.total)}
                     </span>
                   </div>
-                  <h2 className="text-lg font-extrabold m-0 text-ink">{stripLeadingOrder(modulo.titulo)}</h2>
+                  <h2 className="text-lg font-extrabold m-0 text-ink">
+                    {stripLeadingOrder(modulo.titulo)}
+                  </h2>
                   <p className="text-sm font-semibold text-ink/85 m-0">{modulo.subtitulo}</p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 font-extrabold text-sm text-ink">
-                  <span>Preparar atividade</span>
+                  <span>{cardCta}</span>
                   <ForwardIcon />
                 </span>
               </button>
