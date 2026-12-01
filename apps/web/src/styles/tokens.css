@@ -189,6 +189,7 @@ body.theme-cartoon:not(.high-contrast) .bg-studio {
 
 body.theme-cartoon:not(.high-contrast) .cartoon-decorated {
   position: relative;
+  isolation: isolate;
   background: transparent !important;
   background-image: none !important;
   border-color: transparent !important;
@@ -196,27 +197,23 @@ body.theme-cartoon:not(.high-contrast) .cartoon-decorated {
   overflow: visible !important;
 }
 
-body.theme-cartoon:not(.high-contrast) .cartoon-decorated > *:not(.cartoon-auto-canvas) {
-  position: relative;
-  z-index: 1;
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile {
+  background-color: #F6EFE2;
+  border: 2px solid rgba(62, 55, 48, 0.25);
+  border-bottom-width: 3px;
+  border-radius: 1rem;
+  box-shadow: none;
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile.bg-mint {
+  background-color: #DDF2D8;
+  border-color: #45A847;
 }
 
 .cartoon-auto-canvas {
   position: absolute;
   pointer-events: none;
-  z-index: 0;
-}
-
-.cartoon-auto-card {
-  inset: -10px;
-  width: calc(100% + 20px);
-  height: calc(100% + 20px);
-}
-
-.cartoon-auto-btn {
-  inset: -6px -8px;
-  width: calc(100% + 16px);
-  height: calc(100% + 12px);
+  z-index: -1;
 }
 
 body.theme-cartoon .btn-pill:hover {

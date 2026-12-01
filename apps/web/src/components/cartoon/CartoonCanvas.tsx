@@ -483,10 +483,182 @@ function getAutoBtnVariant(el: HTMLElement): CrayonBtnVariant {
   return 'cream';
 }
 
+function setupCanvasWithSize(canvas: HTMLCanvasElement, cssW: number, cssH: number) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(10, Math.round(cssW));
+  const h = Math.max(10, Math.round(cssH));
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawCardPaperSized(
+  canvas: HTMLCanvasElement,
+  cssW: number,
+  cssH: number,
+  seed: number,
+  tintRgba: string,
+  scribbleColor: string
+) {
+  const setup = setupCanvasWithSize(canvas, cssW, cssH);
+  if (!setup) return;
+  const { ctx, w, h } = setup;
+  const rng = createRng(seed);
+  const pad = Math.min(14, Math.floor(Math.min(w, h) * 0.12));
+
+  drawWobblyRectPath(ctx, pad, pad, w - pad * 2, h - pad * 2, 20, rng, 4.8);
+  ctx.fillStyle = 'rgba(255, 252, 244, 0.94)';
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+
+  const washGrad = ctx.createRadialGradient(
+    w * 0.8,
+    h * 0.8,
+    12,
+    w * 0.72,
+    h * 0.72,
+    Math.max(w, h) * 0.72
+  );
+  washGrad.addColorStop(0, tintRgba);
+  washGrad.addColorStop(1, 'rgba(255, 252, 244, 0)');
+  ctx.fillStyle = washGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < 6; i++) {
+    const x1 = w - 95 + i * 14 + (rng() - 0.5) * 8;
+    const y1 = pad + 4 + (rng() - 0.5) * 6;
+    const x2 = w - 16 + (rng() - 0.5) * 8;
+    const y2 = pad + 42 + i * 11 + (rng() - 0.5) * 8;
+    drawChalkStroke(ctx, x1, y1, x2, y2, scribbleColor, 5, rng, 0.5);
+  }
+
+  const speckCount = Math.min(200, Math.max(40, Math.floor((w * h) / 700)));
+  for (let i = 0; i < speckCount; i++) {
+    ctx.fillStyle = rng() > 0.5 ? 'rgba(126, 181, 228, 0.11)' : 'rgba(90, 78, 62, 0.05)';
+    ctx.fillRect(
+      pad + rng() * Math.max(10, w - pad * 2),
+      pad + rng() * Math.max(10, h - pad * 2),
+      1.5 + rng() * 2.2,
+      1.5 + rng() * 2.2
+    );
+  }
+  ctx.restore();
+
+  const edgePts = drawWobblyRectPath(
+    ctx,
+    pad + 2,
+    pad + 2,
+    w - pad * 2 - 4,
+    h - pad * 2 - 3,
+    18,
+    createRng(seed + 77),
+    4.2
+  );
+  for (let i = 0; i < edgePts.length; i++) {
+    const p1 = edgePts[i];
+    const p2 = edgePts[(i + 1) % edgePts.length];
+    drawChalkStroke(ctx, p1[0], p1[1], p2[0], p2[1], 'rgba(55, 49, 43, 0.65)', 3.1, rng, 0.82);
+  }
+
+  ctx.fillStyle = '#FFFDF8';
+  for (let i = 0; i < 70; i++) {
+    const p = edgePts[Math.floor(rng() * edgePts.length)];
+    ctx.globalAlpha = 0.25 + rng() * 0.45;
+    ctx.fillRect(p[0] + (rng() - 0.5) * 10, p[1] + (rng() - 0.5) * 10, 2.1, 2.1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawCrayonButtonSized(
+  canvas: HTMLCanvasElement,
+  cssW: number,
+  cssH: number,
+  seed: number,
+  styleType: CrayonBtnVariant
+) {
+  const setup = setupCanvasWithSize(canvas, cssW, cssH);
+  if (!setup) return;
+  const { ctx, w, h } = setup;
+  const rng = createRng(seed);
+  const pad = 7;
+
+  const palette = CRAYON_BTN_PALETTES[styleType] ?? CRAYON_BTN_PALETTES.cream;
+
+  drawWobblyRectPath(ctx, pad, pad, w - pad * 2, h - pad * 2, 15, rng, 3.4);
+  ctx.fillStyle = palette.fill;
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  for (let i = 0; i < 70; i++) {
+    ctx.fillStyle = palette.grain;
+    ctx.fillRect(
+      pad + rng() * Math.max(10, w - pad * 2),
+      pad + rng() * Math.max(10, h - pad * 2),
+      2 + rng() * 3,
+      1.5 + rng() * 2
+    );
+  }
+  ctx.restore();
+
+  const pts = drawWobblyRectPath(
+    ctx,
+    pad + 2,
+    pad + 1.5,
+    w - pad * 2 - 3,
+    h - pad * 2 - 2,
+    14,
+    createRng(seed + 19),
+    3.0
+  );
+  for (let i = 0; i < pts.length; i++) {
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % pts.length];
+    drawChalkStroke(ctx, p1[0], p1[1], p2[0], p2[1], palette.stroke, 2.6, rng, 0.85);
+  }
+}
+
 function CartoonSurfaceObserver() {
   useEffect(() => {
     let seedCounter = 2000;
-    const decorated = new WeakMap<HTMLElement, { canvas: HTMLCanvasElement; seed: number; kind: 'card' | 'btn' }>();
+    const decorated = new WeakMap<
+      HTMLElement,
+      { canvas: HTMLCanvasElement; seed: number; kind: 'card' | 'btn'; lastKey: string }
+    >();
+
+    function paintElement(
+      el: HTMLElement,
+      meta: { canvas: HTMLCanvasElement; seed: number; kind: 'card' | 'btn'; lastKey: string }
+    ) {
+      const rect = el.getBoundingClientRect();
+      const elW = Math.round(rect.width);
+      const elH = Math.round(rect.height);
+      if (elW < 12 || elH < 12) return;
+
+      const toneKey = meta.kind === 'card' ? getAutoCardColors(el).tintRgba : getAutoBtnVariant(el);
+      const nextKey = `${elW}x${elH}:${toneKey}`;
+      if (meta.lastKey === nextKey) return;
+      meta.lastKey = nextKey;
+
+      if (meta.kind === 'card') {
+        const { tintRgba, scribbleColor } = getAutoCardColors(el);
+        drawCardPaperSized(meta.canvas, elW + 20, elH + 20, meta.seed, tintRgba, scribbleColor);
+      } else {
+        const variant = getAutoBtnVariant(el);
+        drawCrayonButtonSized(meta.canvas, elW + 16, elH + 12, meta.seed, variant);
+      }
+    }
+
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const el = entry.target as HTMLElement;
@@ -496,21 +668,22 @@ function CartoonSurfaceObserver() {
       }
     });
 
-    function paintElement(el: HTMLElement, meta: { canvas: HTMLCanvasElement; seed: number; kind: 'card' | 'btn' }) {
-      if (el.offsetWidth < 12 || el.offsetHeight < 12) return;
-      if (meta.kind === 'card') {
-        const { tintRgba, scribbleColor } = getAutoCardColors(el);
-        drawCardPaper(meta.canvas, meta.seed, tintRgba, scribbleColor);
-      } else {
-        const variant = getAutoBtnVariant(el);
-        drawCrayonButton(meta.canvas, meta.seed, variant, 0);
-      }
-    }
-
     function syncAll() {
       const targets = document.querySelectorAll<HTMLElement>('.card-tactile, .btn-pill, .hud-deck, .hud-slot');
       targets.forEach((el) => {
         if (el.classList.contains('cartoon-module-card') || el.classList.contains('cartoon-crayon-btn')) return;
+
+        const isCard = el.classList.contains('card-tactile');
+        if (isCard && el.parentElement?.closest('.card-tactile')) {
+          const prev = decorated.get(el);
+          if (prev) {
+            prev.canvas.remove();
+            decorated.delete(el);
+            el.classList.remove('cartoon-decorated');
+            resizeObserver.unobserve(el);
+          }
+          return;
+        }
 
         const existing = decorated.get(el);
         if (existing) {
@@ -521,19 +694,28 @@ function CartoonSurfaceObserver() {
           return;
         }
 
-        const isCard = el.classList.contains('card-tactile');
         const canvas = document.createElement('canvas');
         canvas.setAttribute('data-cartoon-auto', 'true');
         canvas.setAttribute('aria-hidden', 'true');
         canvas.className = isCard ? 'cartoon-auto-canvas cartoon-auto-card' : 'cartoon-auto-canvas cartoon-auto-btn';
+        canvas.style.position = 'absolute';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '-1';
+        canvas.style.left = isCard ? '-10px' : '-8px';
+        canvas.style.top = isCard ? '-10px' : '-6px';
 
         el.classList.add('cartoon-decorated');
         el.prepend(canvas);
 
-        const meta = { canvas, seed: ++seedCounter, kind: (isCard ? 'card' : 'btn') as 'card' | 'btn' };
+        const meta = {
+          canvas,
+          seed: ++seedCounter,
+          kind: (isCard ? 'card' : 'btn') as 'card' | 'btn',
+          lastKey: ''
+        };
         decorated.set(el, meta);
         resizeObserver.observe(el);
-        requestAnimationFrame(() => paintElement(el, meta));
+        paintElement(el, meta);
       });
     }
 
