@@ -11,6 +11,7 @@ import { Module0Seriacao } from './Module0Seriacao';
 import { Module1Numeros } from './Module1Numeros';
 import { Module2Sequencia } from './Module2Sequencia';
 import { Module3Associacao } from './Module3Associacao';
+import { getCasinhaInstruction } from './CasinhaAnimaisActivity';
 import { Module4Decimal } from './Module4Decimal';
 import { Module5Operacoes } from './Module5Operacoes';
 import { Module6Geometria } from './Module6Geometria';
@@ -27,7 +28,7 @@ interface ActivityRunnerProps {
   onExit: () => void;
 }
 
-function getPrompt(moduloId: string, faseId: string): string {
+function getPrompt(moduloId: string, faseId: string, round: number): string {
   if (moduloId === 'seriacao') {
     if (faseId === 'seriacao-sim-nao') {
       return 'Os cilindros estão em ordem do menor para o maior?';
@@ -42,14 +43,8 @@ function getPrompt(moduloId: string, faseId: string): string {
   if (moduloId === 'contagem-sequencia') return 'Qual número completa a sequência?';
   if (moduloId === 'associacao-um-para-um') {
     if (faseId === 'dourado-exploracao') return 'Toque nas peças para conhecer o Material Dourado';
-    if (faseId === 'cachorros-casinha' || faseId === 'casinha-nivel-1') {
-      return 'Coloque os cachorros na casinha';
-    }
-    if (faseId === 'casinha-nivel-2') {
-      return 'Coloque os cachorros e os gatos na casinha';
-    }
-    if (faseId === 'casinha-nivel-3') {
-      return 'Coloque os cachorros, os gatos e as galinhas na casinha';
+    if (faseId === 'cachorros-casinha' || faseId.startsWith('casinha-nivel-')) {
+      return getCasinhaInstruction(faseId, round);
     }
     if (
       faseId === 'estrelas-ten-frame' ||
@@ -289,7 +284,7 @@ export function ActivityRunner({
     );
   }
 
-  const prompt = getPrompt(modulo.id, faseId);
+  const prompt = getPrompt(modulo.id, faseId, round);
   const seriacaoComCor = currentItem?.comCor ?? true;
 
   return (

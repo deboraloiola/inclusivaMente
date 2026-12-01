@@ -1,4 +1,7 @@
+import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useThree } from '@react-three/fiber';
+import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { SensoryStage3D } from '../three/SensoryStage3D';
@@ -13,6 +16,7 @@ interface CasinhaRoundConfig {
 interface PlacedAnimalItem {
   id: number;
   kind: CasinhaAnimalKind;
+  position: [number, number, number];
 }
 
 interface AnimalDragState {
@@ -23,6 +27,8 @@ interface AnimalDragState {
   y: number;
   active: boolean;
 }
+
+type AnimalProjectorFn = (clientX: number, clientY: number) => [number, number, number] | null;
 
 interface CasinhaAnimaisActivityProps {
   faseId: string;
@@ -72,7 +78,8 @@ function formatAnimalQuantity(kind: CasinhaAnimalKind, count: number): string {
   return `${count} ${count === 1 ? meta.singular : meta.plural}`;
 }
 
-function buildInstructionText(config: CasinhaRoundConfig): string {
+export function getCasinhaInstruction(faseId: string, round: number): string {
+  const config = getCasinhaRoundConfig(faseId, round);
   const parts = config.animals
     .filter((kind) => config.targets[kind] > 0)
     .map((kind) => formatAnimalQuantity(kind, config.targets[kind]));
@@ -83,6 +90,70 @@ function buildInstructionText(config: CasinhaRoundConfig): string {
     return `Coloque ${parts[0]} e ${parts[1]} na casinha`;
   }
   return `Coloque ${parts[0]}, ${parts[1]} e ${parts[2]} na casinha`;
+}
+
+function AnimalDropProjector({
+  sceneGroupRef,
+  projectorRef
+}: {
+  sceneGroupRef: React.RefObject<THREE.Group | null>;
+  projectorRef: React.RefObject<AnimalProjectorFn | null>;
+}) {
+  const { camera, gl } = useThree();
+
+  useEffect(() => {
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const hitPoint = new THREE.Vector3();
+    const planeNormal = new THREE.Vector3(0, 1, 0);
+    const planeOrigin = new THREE.Vector3(0, 0.05, 0);
+    const groundPlane = new THREE.Plane();
+    const inverseMatrix = new THREE.Matrix4();
+
+    projectorRef.current = (clientX, clientY) => {
+      const rect = gl.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      camera.updateMatrixWorld();
+      raycaster.setFromCamera(pointer, camera);
+
+      const group = sceneGroupRef.current;
+      if (group) {
+        group.updateWorldMatrix(true, false);
+        const worldOrigin = planeOrigin.clone().applyMatrix4(group.matrixWorld);
+        const normalMatrix = new THREE.Matrix3().getNormalMatrix(group.matrixWorld);
+        const worldNormal = planeNormal.clone().applyMatrix3(normalMatrix).normalize();
+        groundPlane.setFromNormalAndCoplanarPoint(worldNormal, worldOrigin);
+        const hit = raycaster.ray.intersectPlane(groundPlane, hitPoint);
+        if (!hit) {
+          return [Math.max(-3.2, Math.min(3.2, pointer.x * 2.8)), 0.05, 1.15];
+        }
+        inverseMatrix.copy(group.matrixWorld).invert();
+        const localHit = hitPoint.clone().applyMatrix4(inverseMatrix);
+        const clampedX = Math.max(-4.2, Math.min(4.2, localHit.x));
+        const clampedZ = Math.max(-3.2, Math.min(3.6, localHit.z));
+        return [clampedX, 0.05, clampedZ];
+      }
+
+      groundPlane.set(planeNormal, -0.05);
+      const hit = raycaster.ray.intersectPlane(groundPlane, hitPoint);
+      if (!hit) {
+        return [Math.max(-3.2, Math.min(3.2, pointer.x * 2.8)), 0.05, 1.15];
+      }
+      const clampedX = Math.max(-4.2, Math.min(4.2, hitPoint.x));
+      const clampedZ = Math.max(-3.2, Math.min(3.6, hitPoint.z));
+      return [clampedX, 0.05, clampedZ];
+    };
+
+    return () => {
+      projectorRef.current = null;
+    };
+  }, [camera, gl, sceneGroupRef, projectorRef]);
+
+  return null;
 }
 
 function DogSvg() {
@@ -321,20 +392,12 @@ function Chicken3D({
   );
 }
 
-function getPlacedPosition(index: number, total: number): [number, number, number] {
-  if (total <= 4) {
-    const x = (index - (total - 1) / 2) * 0.85;
-    return [x, 0.05, 1.15];
-  }
-  const firstRowCount = Math.ceil(total / 2);
-  if (index < firstRowCount) {
-    const x = (index - (firstRowCount - 1) / 2) * 0.85;
-    return [x, 0.05, 0.95];
-  }
-  const secondRowIndex = index - firstRowCount;
-  const secondRowCount = total - firstRowCount;
-  const x = (secondRowIndex - (secondRowCount - 1) / 2) * 0.85;
-  return [x, 0.05, 1.7];
+function getFallbackPosition(index: number): [number, number, number] {
+  const col = index % 4;
+  const row = Math.floor(index / 4);
+  const x = (col - 1.5) * 0.85;
+  const z = 1.15 + row * 0.8;
+  return [x, 0.05, z];
 }
 
 export function CasinhaAnimaisActivity({
@@ -346,6 +409,7 @@ export function CasinhaAnimaisActivity({
   onRoundComplete
 }: CasinhaAnimaisActivityProps) {
   const config = useMemo(() => getCasinhaRoundConfig(faseId, round), [faseId, round]);
+  const isLevel1 = faseId === 'casinha-nivel-1' || faseId === 'cachorros-casinha';
   const [selectedKind, setSelectedKind] = useState<CasinhaAnimalKind | null>(null);
   const [placedItems, setPlacedItems] = useState<PlacedAnimalItem[]>([]);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
@@ -353,6 +417,8 @@ export function CasinhaAnimaisActivity({
   const [stageHovered, setStageHovered] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const sceneGroupRef = useRef<THREE.Group | null>(null);
+  const projectorRef = useRef<AnimalProjectorFn | null>(null);
   const suppressClickRef = useRef(false);
   const nextIdRef = useRef(1);
 
@@ -365,42 +431,25 @@ export function CasinhaAnimaisActivity({
   }, [placedItems]);
 
   const isSolved = config.animals.every((kind) => counts[kind] === config.targets[kind]);
-  const instructionText = useMemo(() => buildInstructionText(config), [config]);
+  const instructionText = useMemo(() => getCasinhaInstruction(faseId, round), [faseId, round]);
 
   useEffect(() => {
     setPlacedItems([]);
     setSelectedKind(null);
     setDragState(null);
     setStageHovered(false);
-  }, [faseId, round]);
+    onHint('');
+  }, [faseId, round, onHint]);
 
-  function addAnimal(kind: CasinhaAnimalKind) {
-    if (isSolved) return;
-    if (placedItems.length >= 8) {
-      onHint('A casinha está cheia! Toque em um animal para tirar.');
-      return;
-    }
-    const nextCount = counts[kind] + 1;
-    setPlacedItems((prev) => [...prev, { id: nextIdRef.current++, kind }]);
-    if (nextCount > config.targets[kind]) {
-      onHint(
-        `Você colocou ${formatAnimalQuantity(kind, nextCount)}. Toque em um ${ANIMAL_META[kind].singular} para tirar se quiser ajustar.`
-      );
-    } else {
-      onHint('');
-    }
+  function addAnimal(kind: CasinhaAnimalKind, position?: [number, number, number]) {
+    if (isSolved || placedItems.length >= 10) return;
+    const finalPosition = position ?? getFallbackPosition(placedItems.length);
+    setPlacedItems((prev) => [...prev, { id: nextIdRef.current++, kind, position: finalPosition }]);
   }
 
   function removeAnimalById(id: number) {
     if (isSolved) return;
     setPlacedItems((prev) => prev.filter((item) => item.id !== id));
-    onHint('');
-  }
-
-  function removeLastAnimal() {
-    if (isSolved || placedItems.length === 0) return;
-    setPlacedItems((prev) => prev.slice(0, -1));
-    onHint('');
   }
 
   useEffect(() => {
@@ -408,7 +457,7 @@ export function CasinhaAnimaisActivity({
 
     function isOverStage(clientX: number, clientY: number): boolean {
       const rect = stageRef.current?.getBoundingClientRect();
-      if (!rect) return clientY < window.innerHeight - 140;
+      if (!rect) return clientY < window.innerHeight - 130;
       return (
         clientX >= rect.left &&
         clientX <= rect.right &&
@@ -441,7 +490,8 @@ export function CasinhaAnimaisActivity({
       }, 60);
 
       if (!isSolved && isOverStage(e.clientX, e.clientY)) {
-        addAnimal(current.kind);
+        const projected = projectorRef.current?.(e.clientX, e.clientY) ?? undefined;
+        addAnimal(current.kind, projected);
         setSelectedKind(null);
       }
     }
@@ -454,61 +504,32 @@ export function CasinhaAnimaisActivity({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [dragState, isSolved, counts, placedItems.length, config]);
+  }, [dragState, isSolved, placedItems.length]);
 
   function handleHouseClick() {
-    if (isSolved) return;
-    if (!selectedKind) {
-      onHint('Arraste um animal até a casinha ou toque em um cartão e depois na casinha.');
-      return;
-    }
+    if (isSolved || !selectedKind) return;
     addAnimal(selectedKind);
   }
 
-  const questionBanner = (
-    <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
-      <p className="text-base sm:text-xl font-extrabold text-ink m-0">{instructionText}</p>
+  const level1Counter = isLevel1 ? (
+    <div className="card-tactile bg-cream px-4 py-2 flex flex-wrap items-center justify-center gap-2 shadow-md pointer-events-auto">
+      {config.animals.map((kind) => {
+        const done = counts[kind] === config.targets[kind];
+        return (
+          <span
+            key={kind}
+            className={`px-3.5 py-1 rounded-full text-sm sm:text-base font-extrabold border-2 ${
+              done
+                ? 'bg-mint-active border-mint-active-b text-ink'
+                : 'bg-card border-soft-border text-ink'
+            }`}
+          >
+            {ANIMAL_META[kind].label}: {counts[kind]}/{config.targets[kind]}
+          </span>
+        );
+      })}
     </div>
-  );
-
-  const actionBar = (
-    <div className="card-tactile bg-cream px-4 py-2.5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 shadow-lg pointer-events-auto">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {config.animals.map((kind) => {
-          const done = counts[kind] === config.targets[kind];
-          return (
-            <span
-              key={kind}
-              className={`px-3 py-1 rounded-full text-sm font-extrabold border-2 ${
-                done
-                  ? 'bg-mint-active border-mint-active-b text-ink'
-                  : 'bg-card border-soft-border text-ink'
-              }`}
-            >
-              {ANIMAL_META[kind].label}: {counts[kind]}/{config.targets[kind]}
-            </span>
-          );
-        })}
-      </div>
-      <button
-        type="button"
-        disabled={isSolved}
-        onClick={handleHouseClick}
-        className="btn-pill bg-mint-active text-ink border-mint-active-b"
-      >
-        Colocar na casinha
-      </button>
-      {placedItems.length > 0 && !isSolved && (
-        <button
-          type="button"
-          onClick={removeLastAnimal}
-          className="btn-pill bg-card text-ink border-soft-border"
-        >
-          Tirar último
-        </button>
-      )}
-    </div>
-  );
+  ) : null;
 
   const animalDock = (
     <div
@@ -538,6 +559,7 @@ export function CasinhaAnimaisActivity({
                 aria-label={`Arrastar ou selecionar ${ANIMAL_META[kind].label}`}
                 onPointerDown={(e) => {
                   if (isSolved || e.button !== 0) return;
+                  e.stopPropagation();
                   setDragState({
                     kind,
                     startX: e.clientX,
@@ -551,7 +573,6 @@ export function CasinhaAnimaisActivity({
                   e.stopPropagation();
                   if (suppressClickRef.current || isSolved) return;
                   setSelectedKind((prev) => (prev === kind ? null : kind));
-                  onHint('');
                 }}
                 className={`w-[5.75rem] h-[5.75rem] sm:w-[6.75rem] sm:h-[6.75rem] shrink-0 rounded-[1.25rem] p-2 transition-transform touch-none select-none cursor-grab active:cursor-grabbing ${
                   isSelected
@@ -571,6 +592,23 @@ export function CasinhaAnimaisActivity({
     </div>
   );
 
+  const dragPreview = dragState?.active ? (
+    <div
+      aria-hidden="true"
+      className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-1/2"
+      style={{ left: dragState.x, top: dragState.y }}
+    >
+      <div
+        className="w-[5.75rem] h-[5.75rem] sm:w-[6.75rem] sm:h-[6.75rem] rounded-[1.25rem] p-2 shadow-2xl scale-105"
+        style={{ backgroundColor: 'var(--deck-card-lilac)' }}
+      >
+        <div className="w-full h-full rounded-[0.875rem] bg-[#FFFDF9] flex items-center justify-center">
+          <AnimalIcon kind={dragState.kind} />
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <div ref={stageRef} className="relative flex flex-col justify-between gap-4 flex-1">
       {stageHovered && !isSolved && (
@@ -580,96 +618,84 @@ export function CasinhaAnimaisActivity({
         />
       )}
 
-      {arPlaced && modoVisual !== 'webar' && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
-          {questionBanner}
-        </div>
-      )}
-
       <SensoryStage3D
         modoVisual={modoVisual}
         onExitAr={onExitAr}
         onPlacedChange={setArPlaced}
         arOverlay={
           <div className="space-y-3">
-            <div className="flex justify-center">{questionBanner}</div>
-            {actionBar}
+            <div className="flex justify-center">
+              <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
+                <p className="text-base sm:text-xl font-extrabold text-ink m-0">{instructionText}</p>
+              </div>
+            </div>
+            {level1Counter && <div className="flex justify-center">{level1Counter}</div>}
             {animalDock}
+            {dragPreview}
           </div>
         }
       >
-        <group
-          onClick={(e) => {
-            e.stopPropagation();
-            handleHouseClick();
-          }}
-        >
-          <mesh position={[0, 0.9, -0.6]} castShadow receiveShadow>
-            <boxGeometry args={[2.6, 1.6, 1.8]} />
-            <meshStandardMaterial color="#F5E07E" roughness={0.7} />
-          </mesh>
-          <mesh position={[0, 0.52, 0.32]}>
-            <boxGeometry args={[0.75, 0.85, 0.08]} />
-            <meshStandardMaterial color="#6B4C35" roughness={0.85} />
-          </mesh>
-          <mesh position={[0, 2.05, -0.6]} rotation={[0, Math.PI / 4, 0]} castShadow>
-            <coneGeometry args={[2.1, 1.1, 4]} />
-            <meshStandardMaterial color="#F2B8C6" roughness={0.65} />
-          </mesh>
-        </group>
+        <AnimalDropProjector sceneGroupRef={sceneGroupRef} projectorRef={projectorRef} />
+        <group ref={sceneGroupRef}>
+          <group
+            onClick={(e) => {
+              e.stopPropagation();
+              handleHouseClick();
+            }}
+          >
+            <mesh position={[0, 0.9, -0.6]} castShadow receiveShadow>
+              <boxGeometry args={[2.6, 1.6, 1.8]} />
+              <meshStandardMaterial color="#F5E07E" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.52, 0.32]}>
+              <boxGeometry args={[0.75, 0.85, 0.08]} />
+              <meshStandardMaterial color="#6B4C35" roughness={0.85} />
+            </mesh>
+            <mesh position={[0, 2.05, -0.6]} rotation={[0, Math.PI / 4, 0]} castShadow>
+              <coneGeometry args={[2.1, 1.1, 4]} />
+              <meshStandardMaterial color="#F2B8C6" roughness={0.65} />
+            </mesh>
+          </group>
 
-        {placedItems.map((item, idx) => {
-          const position = getPlacedPosition(idx, placedItems.length);
-          if (item.kind === 'cat') {
+          {placedItems.map((item) => {
+            if (item.kind === 'cat') {
+              return (
+                <Cat3D
+                  key={item.id}
+                  position={item.position}
+                  onClick={() => removeAnimalById(item.id)}
+                />
+              );
+            }
+            if (item.kind === 'chicken') {
+              return (
+                <Chicken3D
+                  key={item.id}
+                  position={item.position}
+                  onClick={() => removeAnimalById(item.id)}
+                />
+              );
+            }
             return (
-              <Cat3D
+              <Dog3D
                 key={item.id}
-                position={position}
+                position={item.position}
                 onClick={() => removeAnimalById(item.id)}
               />
             );
-          }
-          if (item.kind === 'chicken') {
-            return (
-              <Chicken3D
-                key={item.id}
-                position={position}
-                onClick={() => removeAnimalById(item.id)}
-              />
-            );
-          }
-          return (
-            <Dog3D
-              key={item.id}
-              position={position}
-              onClick={() => removeAnimalById(item.id)}
-            />
-          );
-        })}
+          })}
+        </group>
       </SensoryStage3D>
 
-      {dragState?.active && (
-        <div
-          aria-hidden="true"
-          className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-1/2"
-          style={{ left: dragState.x, top: dragState.y }}
-        >
-          <div
-            className="w-[5.75rem] h-[5.75rem] sm:w-[6.75rem] sm:h-[6.75rem] rounded-[1.25rem] p-2 shadow-2xl scale-105"
-            style={{ backgroundColor: 'var(--deck-card-lilac)' }}
-          >
-            <div className="w-full h-full rounded-[0.875rem] bg-[#FFFDF9] flex items-center justify-center">
-              <AnimalIcon kind={dragState.kind} />
-            </div>
-          </div>
-        </div>
-      )}
+      {modoVisual !== 'webar' && dragPreview}
 
       {arPlaced && modoVisual !== 'webar' && (
         <>
-          <div className="fixed bottom-32 sm:bottom-36 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
-            {actionBar}
-          </div>
+          {level1Counter && (
+            <div className="fixed bottom-32 sm:bottom-36 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
+              {level1Counter}
+            </div>
+          )}
           {animalDock}
         </>
       )}
