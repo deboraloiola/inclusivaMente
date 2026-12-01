@@ -394,15 +394,20 @@ function drawCrayonCircleBadge(canvas: HTMLCanvasElement, seed: number, color: s
   const rng = createRng(seed);
   const cx = w / 2;
   const cy = h / 2;
-  const r = Math.min(w, h) * 0.37;
+  const r = Math.min(w, h) * 0.39;
 
-  const segs = 22;
+  ctx.fillStyle = 'rgba(255, 253, 248, 0.96)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
+  ctx.fill();
+
+  const segs = 26;
   for (let pass = 0; pass < 2; pass++) {
     for (let i = 0; i < segs; i++) {
       const a1 = (i / segs) * Math.PI * 2;
       const a2 = ((i + 1) / segs) * Math.PI * 2;
-      const r1 = r + (rng() - 0.5) * 3.8;
-      const r2 = r + (rng() - 0.5) * 3.8;
+      const r1 = r + (rng() - 0.5) * 4.2;
+      const r2 = r + (rng() - 0.5) * 4.2;
       drawChalkStroke(
         ctx,
         cx + Math.cos(a1) * r1,
@@ -410,9 +415,9 @@ function drawCrayonCircleBadge(canvas: HTMLCanvasElement, seed: number, color: s
         cx + Math.cos(a2) * r2,
         cy + Math.sin(a2) * r2,
         color,
-        4.2,
+        5.2,
         rng,
-        0.9
+        0.95
       );
     }
   }
@@ -746,10 +751,14 @@ export function CartoonCrayonButton({
 export function CartoonBadgeCircle({
   seed,
   color,
+  className = 'w-[4.5rem] h-[4.5rem]',
+  textClassName = 'text-[2.45rem]',
   children
 }: {
   seed: number;
   color: string;
+  className?: string;
+  textClassName?: string;
   children: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -757,13 +766,13 @@ export function CartoonBadgeCircle({
   useCanvasRedraw(canvasRef, (canvas) => drawCrayonCircleBadge(canvas, seed, color));
 
   return (
-    <div className="relative w-[2.85rem] h-[2.85rem] inline-flex items-center justify-center shrink-0">
+    <div className={`relative inline-flex items-center justify-center shrink-0 ${className}`}>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="absolute -inset-[4px] w-[calc(100%+8px)] h-[calc(100%+8px)] pointer-events-none z-0"
+        className="absolute -inset-[5px] w-[calc(100%+10px)] h-[calc(100%+10px)] pointer-events-none z-0"
       />
-      <span className="relative z-10 font-crayon text-[1.45rem] leading-none" style={{ color }}>
+      <span className={`relative z-10 font-crayon leading-none ${textClassName}`} style={{ color }}>
         {children}
       </span>
     </div>

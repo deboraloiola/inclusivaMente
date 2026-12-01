@@ -340,17 +340,17 @@ body.theme-flat:not(.dyslexia-mode) .btn-toy {
 .flat-module-card {
   position: relative;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 214px;
-  padding: 1.45rem 1.45rem 1.3rem;
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 198px;
+  padding: 0;
   border-radius: 28px;
   background-color: #FFFDF5;
   border: none;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  box-shadow: 0 8px 0 var(--mod-shadow, #D6CCB8);
+  box-shadow: 0 7px 0 var(--mod-shadow, #D6CCB8);
   transition: transform 200ms ease, box-shadow 200ms ease;
 }
 

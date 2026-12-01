@@ -21,7 +21,6 @@ import {
 } from '../cartoon/CartoonDoodles';
 import {
   FLAT_MODULE_STYLES,
-  FlatBadgeShape,
   FlatGearIcon,
   FlatModuleIllustration,
   FlatPandaAvatar,
@@ -158,16 +157,21 @@ export function HubTrilhasView({
                 tilt={style.tilt}
                 onClick={() => onSelectModulo(modulo)}
               >
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <CartoonBadgeCircle seed={style.seed + 50} color={style.badgeColor}>
+                <div className="relative z-20 flex items-start justify-between gap-2">
+                  <CartoonBadgeCircle
+                    seed={style.seed + 50}
+                    color={style.badgeColor}
+                    className="w-[4.6rem] h-[4.6rem] -mt-7 -ml-5"
+                    textClassName="text-[2.55rem]"
+                  >
                     {modulo.ordem + 1}
                   </CartoonBadgeCircle>
-                  <span className="font-hand font-bold text-[1.02rem] text-[#5B534A]">
+                  <span className="font-hand font-bold text-[1.02rem] text-[#5B534A] pt-0.5">
                     {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
                   </span>
                 </div>
 
-                <div className="relative z-10 my-3 pr-24 space-y-1">
+                <div className="relative z-10 mt-1 mb-3 pr-24 space-y-1">
                   <h2 className="font-crayon text-[1.55rem] leading-tight text-[#2B2723] m-0">
                     {stripLeadingOrder(modulo.titulo)}
                   </h2>
@@ -277,31 +281,41 @@ export function HubTrilhasView({
                 style={{ '--mod-shadow': style.shadow } as React.CSSProperties}
                 className="flat-module-card"
               >
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <FlatBadgeShape num={modulo.ordem + 1} style={style} />
-                  <span className="pill-phase">
-                    {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
+                <div
+                  className="w-[4.5rem] sm:w-[4.85rem] shrink-0 flex items-center justify-center self-stretch"
+                  style={{ backgroundColor: style.accent, color: style.badgeText }}
+                >
+                  <span className="text-[3.4rem] font-extrabold leading-none select-none">
+                    {modulo.ordem + 1}
                   </span>
                 </div>
 
-                <div className="relative z-10 my-3 pr-24 space-y-1">
-                  <h2 className="font-bold text-[1.35rem] leading-tight text-[#3D2B1F] m-0">
-                    {stripLeadingOrder(modulo.titulo)}
-                  </h2>
-                  <p className="text-[0.94rem] font-bold leading-snug text-[#6B5647] m-0">
-                    {modulo.subtitulo}
-                  </p>
-                </div>
+                <div className="relative flex-1 p-5 flex flex-col justify-between gap-2 min-w-0">
+                  <div className="flex justify-end">
+                    <span className="pill-phase">
+                      {modulo.fases.length} {modulo.fases.length === 1 ? 'fase' : 'fases'}
+                    </span>
+                  </div>
 
-                <div className="relative z-10 pt-1">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-[0.95rem] text-[#1E78D8]">
-                    <span>Preparar atividade</span>
-                    <ForwardIcon />
-                  </span>
-                </div>
+                  <div className="space-y-1 pr-20">
+                    <h2 className="font-bold text-[1.25rem] leading-tight text-[#3D2B1F] m-0">
+                      {stripLeadingOrder(modulo.titulo)}
+                    </h2>
+                    <p className="text-[0.9rem] font-bold leading-snug text-[#6B5647] m-0">
+                      {modulo.subtitulo}
+                    </p>
+                  </div>
 
-                <div className="absolute bottom-2 right-2 z-10 pointer-events-none">
-                  <FlatModuleIllustration ordem={modulo.ordem} />
+                  <div className="pt-2">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[0.92rem] text-[#1E78D8]">
+                      <span>Preparar atividade</span>
+                      <ForwardIcon />
+                    </span>
+                  </div>
+
+                  <div className="absolute bottom-1.5 right-1.5 pointer-events-none scale-90 origin-bottom-right">
+                    <FlatModuleIllustration ordem={modulo.ordem} />
+                  </div>
                 </div>
               </button>
             );
@@ -379,7 +393,7 @@ export function HubTrilhasView({
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center justify-center min-w-[2rem] h-8 px-2.5 rounded-full bg-cream text-ink text-sm font-extrabold border border-soft-border">
+                    <span className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-cream text-ink text-2xl font-extrabold border-2 border-soft-border">
                       {modulo.ordem + 1}
                     </span>
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-cream text-ink text-xs font-extrabold">
