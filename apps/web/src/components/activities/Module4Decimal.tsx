@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useThree } from '@react-three/fiber';
+import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { DezenaRod, UnidadeBlock } from '../hud/GoldenBeadVisuals';
@@ -6,6 +9,81 @@ import { SensoryStage3D } from '../three/SensoryStage3D';
 import { ProceduralAbacus3D } from '../three/ProceduralAbacus3D';
 import { DezenaMesh, UnidadeMesh } from '../three/ProceduralGoldenBeads3D';
 import { DecimalOrderActivity } from './DecimalOrderActivity';
+
+type GoldenPieceKind = 'dezena' | 'unidade';
+
+interface PlacedGoldenPiece {
+  id: string;
+  piece: GoldenPieceKind;
+  position: [number, number, number];
+}
+
+type TableProjectorFn = (
+  clientX: number,
+  clientY: number,
+  piece: GoldenPieceKind
+) => [number, number, number] | null;
+
+function GoldenDropProjector({
+  projectorRef
+}: {
+  projectorRef: React.RefObject<TableProjectorFn | null>;
+}) {
+  const { camera, gl } = useThree();
+
+  useEffect(() => {
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const hitPoint = new THREE.Vector3();
+    const upNormal = new THREE.Vector3(0, 1, 0);
+    const horizontalPlane = new THREE.Plane();
+
+    projectorRef.current = (clientX, clientY, piece) => {
+      const rect = gl.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      camera.updateMatrixWorld();
+      raycaster.setFromCamera(pointer, camera);
+
+      const centerY = piece === 'dezena' ? 1.2 : 0.16;
+      horizontalPlane.set(upNormal, -centerY);
+
+      const hit = raycaster.ray.intersectPlane(horizontalPlane, hitPoint);
+      if (!hit) {
+        const fallbackX = Math.max(-5.2, Math.min(5.2, pointer.x * 4.5));
+        return [fallbackX, centerY, -3.5];
+      }
+
+      const clampedX = Math.max(-5.5, Math.min(5.5, hitPoint.x));
+      const clampedZ = Math.max(-4.5, Math.min(4.2, hitPoint.z));
+      return [clampedX, centerY, clampedZ];
+    };
+
+    return () => {
+      projectorRef.current = null;
+    };
+  }, [camera, gl, projectorRef]);
+
+  return null;
+}
+
+function getDefaultPiecePosition(
+  piece: GoldenPieceKind,
+  existing: PlacedGoldenPiece[]
+): [number, number, number] {
+  const countOfKind = existing.filter((item) => item.piece === piece).length;
+  if (piece === 'dezena') {
+    return [-2.1 + countOfKind * 0.55, 1.2, 0];
+  }
+  return [
+    0.85 + (countOfKind % 3) * 0.55,
+    0.16,
+    Math.floor(countOfKind / 3) * 0.55 - 0.5
+  ];
+}
 
 interface Module4DecimalProps {
   faseId: string;
@@ -36,12 +114,43 @@ export function Module4Decimal({
   onHint,
   onRoundComplete
 }: Module4DecimalProps) {
-  const [activeId, setActiveId] = useState<'dezena' | 'unidade' | null>(null);
+  const [activeId, setActiveId] = useState<GoldenPieceKind | null>(null);
   const [dezenasCount, setDezenasCount] = useState(0);
   const [unidadesCount, setUnidadesCount] = useState(0);
   const [centenasCount, setCentenasCount] = useState(0);
+  const [placedPieces, setPlacedPieces] = useState<PlacedGoldenPiece[]>([]);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
   const [dragState, setDragState] = useState<GoldenDragState | null>(null);
+  const projectorRef = useRef<TableProjectorFn | null>(null);
+  const nextPieceIdRef = useRef(0);
+
+  useEffect(() => {
+    setPlacedPieces([]);
+    setDezenasCount(0);
+    setUnidadesCount(0);
+    setCentenasCount(0);
+    setActiveId(null);
+  }, [faseId, round]);
+
+  const addGoldenPiece = useCallback(
+    (piece: GoldenPieceKind, customPosition?: [number, number, number] | null) => {
+      setPlacedPieces((prev) => {
+        const countOfKind = prev.filter((item) => item.piece === piece).length;
+        if (countOfKind >= 9) return prev;
+        const position = customPosition ?? getDefaultPiecePosition(piece, prev);
+        nextPieceIdRef.current += 1;
+        return [
+          ...prev,
+          {
+            id: `${piece}-${nextPieceIdRef.current}`,
+            piece,
+            position
+          }
+        ];
+      });
+    },
+    []
+  );
 
   useEffect(() => {
     if (!dragState) return;
@@ -64,11 +173,12 @@ export function Module4Decimal({
       if (dragState.isDragging) {
         const droppedOnStage = event.clientY < window.innerHeight - 150;
         if (droppedOnStage) {
-          if (dragState.piece === 'dezena') {
-            setDezenasCount((v) => Math.min(9, v + 1));
-          } else {
-            setUnidadesCount((v) => Math.min(9, v + 1));
-          }
+          const projectedPosition = projectorRef.current?.(
+            event.clientX,
+            event.clientY,
+            dragState.piece
+          );
+          addGoldenPiece(dragState.piece, projectedPosition);
           onHint('');
         }
       }
@@ -83,7 +193,7 @@ export function Module4Decimal({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [dragState, onHint]);
+  }, [dragState, addGoldenPiece, onHint]);
 
   if (
     faseId === 'decimal-cilindros' ||
@@ -224,7 +334,9 @@ export function Module4Decimal({
   }
 
   const target = [13, 24, 31][round % 3];
-  const current = dezenasCount * 10 + unidadesCount;
+  const goldenDezenasCount = placedPieces.filter((item) => item.piece === 'dezena').length;
+  const goldenUnidadesCount = placedPieces.filter((item) => item.piece === 'unidade').length;
+  const current = goldenDezenasCount * 10 + goldenUnidadesCount;
   const isDouradoSolved = current === target;
 
   const scoreboard = (
@@ -235,8 +347,8 @@ export function Module4Decimal({
           <span>{current}</span>
         </div>
         <div className="text-xs sm:text-sm font-bold text-ink-muted">
-          {dezenasCount} {dezenasCount === 1 ? 'dezena' : 'dezenas'} ({dezenasCount * 10}) +{' '}
-          {unidadesCount} {unidadesCount === 1 ? 'unidade' : 'unidades'} ({unidadesCount}) ={' '}
+          {goldenDezenasCount} {goldenDezenasCount === 1 ? 'dezena' : 'dezenas'} ({goldenDezenasCount * 10}) +{' '}
+          {goldenUnidadesCount} {goldenUnidadesCount === 1 ? 'unidade' : 'unidades'} ({goldenUnidadesCount}) ={' '}
           {current}
         </div>
       </div>
@@ -246,11 +358,8 @@ export function Module4Decimal({
           type="button"
           disabled={isDouradoSolved}
           onClick={() => {
-            if (activeId === 'dezena') {
-              setDezenasCount((v) => Math.min(9, v + 1));
-              onHint('');
-            } else if (activeId === 'unidade') {
-              setUnidadesCount((v) => Math.min(9, v + 1));
+            if (activeId === 'dezena' || activeId === 'unidade') {
+              addGoldenPiece(activeId);
               onHint('');
             } else {
               onHint('Arraste Dezena ou Unidade para a mesa, ou toque na peça e depois aqui.');
@@ -260,12 +369,11 @@ export function Module4Decimal({
         >
           Adicionar na mesa
         </button>
-        {(dezenasCount > 0 || unidadesCount > 0) && !isDouradoSolved && (
+        {placedPieces.length > 0 && !isDouradoSolved && (
           <button
             type="button"
             onClick={() => {
-              setDezenasCount(0);
-              setUnidadesCount(0);
+              setPlacedPieces([]);
               onHint('');
             }}
             className="btn-pill bg-card text-ink border-soft-border !min-h-[2.4rem] !py-1 !px-3.5 text-sm"
@@ -336,7 +444,7 @@ export function Module4Decimal({
   );
 
   return (
-    <div className="flex flex-col justify-between gap-4 flex-1">
+    <div className="flex flex-col justify-between gap-4 flex-1 pointer-events-none">
       <SensoryStage3D
         modoVisual={modoVisual}
         onExitAr={onExitAr}
@@ -348,29 +456,35 @@ export function Module4Decimal({
           </div>
         }
       >
-        {Array.from({ length: dezenasCount }).map((_, idx) => (
-          <DezenaMesh
-            key={`d-${idx}`}
-            position={[-2.1 + idx * 0.55, 1.25, 0]}
-            onClick={() => {
-              if (!isDouradoSolved) setDezenasCount((v) => Math.max(0, v - 1));
-            }}
-          />
-        ))}
-        {Array.from({ length: unidadesCount }).map((_, idx) => (
-          <UnidadeMesh
-            key={`u-${idx}`}
-            position={[0.85 + (idx % 3) * 0.55, 0.2, Math.floor(idx / 3) * 0.55 - 0.5]}
-            onClick={() => {
-              if (!isDouradoSolved) setUnidadesCount((v) => Math.max(0, v - 1));
-            }}
-          />
-        ))}
+        <GoldenDropProjector projectorRef={projectorRef} />
+        {placedPieces.map((item) =>
+          item.piece === 'dezena' ? (
+            <DezenaMesh
+              key={item.id}
+              position={item.position}
+              onClick={() => {
+                if (!isDouradoSolved) {
+                  setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
+                }
+              }}
+            />
+          ) : (
+            <UnidadeMesh
+              key={item.id}
+              position={item.position}
+              onClick={() => {
+                if (!isDouradoSolved) {
+                  setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
+                }
+              }}
+            />
+          )
+        )}
       </SensoryStage3D>
 
       {arPlaced && modoVisual !== 'webar' && (
         <>
-          <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-2xl pointer-events-none">
+          <div className="relative z-20 w-full max-w-2xl mx-auto pointer-events-none">
             {scoreboard}
           </div>
           <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-none">
