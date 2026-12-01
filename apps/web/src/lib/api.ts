@@ -83,20 +83,22 @@ export interface ConquistaAlunoDTO {
   desbloqueadaEm: string | null;
 }
 
-const API_BASE = (
-  import.meta.env?.PUBLIC_API_URL ??
-  (import.meta.env?.DEV ? 'http://localhost:3001' : '')
-).replace(/\/$/, '');
+const API_BASE = (import.meta.env?.PUBLIC_API_URL ?? '').replace(/\/$/, '');
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers ?? {})
-    }
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers ?? {})
+      }
+    });
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor. Verifique se a API está ligada.');
+  }
 
   const data = (await response.json().catch(() => ({}))) as T & { error?: string };
   if (!response.ok) {
