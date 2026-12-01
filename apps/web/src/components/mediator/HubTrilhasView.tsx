@@ -417,7 +417,7 @@ export function HubTrilhasView({
 
   if (prefs.temaVisual === 'gradient-glow' && !prefs.highContrast) {
     return (
-      <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-4 sm:px-7 pt-6 sm:pt-8 pb-24 space-y-7 text-white">
+      <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-4 sm:px-7 pt-5 sm:pt-6 pb-8 space-y-5 text-white">
         <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             <GradientGlowPandaAvatar />
@@ -615,7 +615,7 @@ export function HubTrilhasView({
 
   if (prefs.temaVisual === 'cartoon' && !prefs.highContrast) {
     return (
-      <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-5 sm:px-8 pt-8 sm:pt-10 pb-32 space-y-10">
+      <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-5 sm:px-8 pt-5 sm:pt-6 pb-8 space-y-6">
         <CartoonCloudBox seed={777} className="header-cloud-wrap">
           <div className="relative flex flex-col gap-5">
             {!isTutorMode && (
@@ -786,7 +786,7 @@ export function HubTrilhasView({
 
   if (prefs.temaVisual === 'flat' && !prefs.highContrast) {
     return (
-      <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-4 sm:px-7 pt-6 sm:pt-8 pb-24 space-y-7 text-[#3D2B1F]">
+      <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-4 sm:px-7 pt-5 sm:pt-6 pb-8 space-y-5 text-[#3D2B1F]">
         <header className="club-header">
           <div className="scout-ribbon" />
 
@@ -967,7 +967,7 @@ export function HubTrilhasView({
   }
 
   return (
-    <main className="min-h-screen bg-studio text-ink px-5 py-8 flex flex-col items-center">
+    <main className="min-h-screen bg-studio text-ink px-5 py-5 flex flex-col items-center">
       <div className="w-full max-w-5xl space-y-6">
         <header className="card-tactile p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">

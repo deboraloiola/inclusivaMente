@@ -25,6 +25,11 @@ import { MediatorApp } from '../components/mediator/MediatorApp';
 </BaseLayout>
 
 <style>
+  :global(html.splash-active),
+  :global(html.splash-active body) {
+    overflow: hidden;
+  }
+
   .app-splash {
     position: fixed;
     inset: 0;
@@ -137,11 +142,13 @@ import { MediatorApp } from '../components/mediator/MediatorApp';
   (function () {
     const splash = document.getElementById('app-splash');
     if (!splash) return;
+    document.documentElement.classList.add('splash-active');
     let dismissed = false;
     function dismiss() {
       if (dismissed) return;
       dismissed = true;
       splash.classList.add('is-hidden');
+      document.documentElement.classList.remove('splash-active');
       window.setTimeout(function () {
         splash.remove();
       }, 520);
