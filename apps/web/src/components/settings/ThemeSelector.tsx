@@ -151,7 +151,7 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
           border: 'none',
           borderRadius: '28px',
           boxShadow: isFlat ? '0 8px 0 #89C9A5' : '0 8px 0 #D6CCB8',
-          fontFamily: "'Coolvetica', 'Fredoka', 'Nunito', system-ui, sans-serif",
+          fontFamily: "'Nunito', 'Fredoka', system-ui, sans-serif",
           color: '#3D2B1F'
         }}
         className="relative overflow-hidden text-left flex flex-col justify-between cursor-pointer transition-transform hover:-translate-y-1"
@@ -182,7 +182,7 @@ export function ThemeSelector({ value, onChange }: ThemeSelectorProps) {
             <div className="space-y-1">
               <div
                 className="font-bold text-lg leading-tight"
-                style={{ fontFamily: "'Coolvetica', 'Fredoka', system-ui, sans-serif", color: '#3D2B1F' }}
+                style={{ fontFamily: "'Fredoka', 'Nunito', system-ui, sans-serif", color: '#3D2B1F' }}
               >
                 Flat
               </div>

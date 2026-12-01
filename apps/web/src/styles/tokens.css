@@ -268,7 +268,7 @@ body.theme-flat {
   --deck-card-mint: #DFF5E8;
   --deck-card-sky: #C2F0FF;
   --deck-card-peach: #FFE0BA;
-  --font-ui: 'Coolvetica', 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Nunito', 'Fredoka', system-ui, -apple-system, sans-serif;
 }
 
 body.theme-flat:not(.dyslexia-mode) h1,
@@ -276,7 +276,7 @@ body.theme-flat:not(.dyslexia-mode) h2,
 body.theme-flat:not(.dyslexia-mode) h3,
 body.theme-flat:not(.dyslexia-mode) .btn-pill,
 body.theme-flat:not(.dyslexia-mode) .btn-toy {
-  font-family: 'Coolvetica', 'Fredoka', system-ui, sans-serif;
+  font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
   letter-spacing: 0.01em;
 }
 
