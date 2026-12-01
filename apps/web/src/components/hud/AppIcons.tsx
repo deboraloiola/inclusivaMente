@@ -118,3 +118,13 @@ export function RepeatIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
     </svg>
   );
 }
+
+export function LightbulbIcon({ className = 'w-5 h-5 shrink-0' }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="M9 18h6" />
+      <path d="M10 22h4" />
+      <path d="M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z" />
+    </svg>
+  );
+}

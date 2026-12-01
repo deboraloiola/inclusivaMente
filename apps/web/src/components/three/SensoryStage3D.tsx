@@ -20,6 +20,8 @@ interface SensoryStage3DProps {
   canPlaceInAr?: boolean;
   arOverlay?: React.ReactNode;
   cameraPosition?: [number, number, number];
+  cameraTarget?: [number, number, number];
+  lockCamera?: boolean;
   children: React.ReactNode;
 }
 
@@ -31,6 +33,8 @@ interface XrWorldProps {
   onSurfaceDetected: (detected: boolean) => void;
   stageBg: string;
   tableColor: string;
+  lockCamera: boolean;
+  cameraTarget: [number, number, number];
   children: React.ReactNode;
 }
 
@@ -42,6 +46,8 @@ function XrWorld({
   onSurfaceDetected,
   stageBg,
   tableColor,
+  lockCamera,
+  cameraTarget,
   children
 }: XrWorldProps) {
   const session = useXR((state) => state.session);
@@ -142,6 +148,9 @@ function XrWorld({
       {!isInXr && (
         <OrbitControls
           makeDefault
+          target={cameraTarget}
+          enableRotate={!lockCamera}
+          enableZoom={!lockCamera}
           enablePan={false}
           enableDamping
           dampingFactor={0.08}
@@ -161,6 +170,8 @@ export function SensoryStage3D({
   canPlaceInAr = true,
   arOverlay,
   cameraPosition = [0, 4.2, 6.2],
+  cameraTarget = [0, 0, 0],
+  lockCamera = false,
   children
 }: SensoryStage3DProps) {
   const { prefs } = useSensory();
@@ -340,6 +351,8 @@ export function SensoryStage3D({
               onSurfaceDetected={setSurfaceDetected}
               stageBg={stageBg}
               tableColor={tableColor}
+              lockCamera={lockCamera}
+              cameraTarget={cameraTarget}
             >
               {children}
             </XrWorld>

@@ -26,9 +26,34 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corBorda: '#53B0DC',
     fases: [
       {
-        id: 'seriacao-cilindros',
-        titulo: 'Cilindros na base',
-        descricao: 'Encaixar cilindros 3D sem número por altura'
+        id: 'seriacao-sim-nao',
+        titulo: 'Fase 1: Sim ou Não (2 cilindros)',
+        descricao: 'Observar 2 cilindros na base e indicar se estão em ordem',
+        exercicios: 3
+      },
+      {
+        id: 'seriacao-2-cilindros',
+        titulo: 'Fase 2: 2 cilindros',
+        descricao: 'Ordenar 2 cilindros 3D do menor para o maior',
+        exercicios: 3
+      },
+      {
+        id: 'seriacao-3-cilindros',
+        titulo: 'Fase 3: 3 cilindros',
+        descricao: 'Ordenar 3 cilindros 3D do menor para o maior',
+        exercicios: 3
+      },
+      {
+        id: 'seriacao-4-cilindros',
+        titulo: 'Fase 4: 4 cilindros',
+        descricao: 'Ordenar 4 cilindros 3D do menor para o maior',
+        exercicios: 3
+      },
+      {
+        id: 'seriacao-5-cilindros',
+        titulo: 'Fase 5: 5 cilindros',
+        descricao: 'Ordenar 5 cilindros 3D do menor para o maior',
+        exercicios: 3
       }
     ]
   },

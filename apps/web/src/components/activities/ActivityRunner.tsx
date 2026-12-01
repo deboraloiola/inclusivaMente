@@ -27,7 +27,12 @@ interface ActivityRunnerProps {
 }
 
 function getPrompt(moduloId: string, faseId: string): string {
-  if (moduloId === 'seriacao') return 'Organize os cilindros do menor para o maior';
+  if (moduloId === 'seriacao') {
+    if (faseId === 'seriacao-sim-nao') {
+      return 'Os cilindros estão em ordem do menor para o maior?';
+    }
+    return 'Organize os cilindros do menor para o maior';
+  }
   if (moduloId === 'numeros-associacao') {
     return faseId === 'numeros-combinacoes'
       ? 'Combine cada peça na janela igual'
@@ -173,6 +178,7 @@ export function ActivityRunner({
   }
 
   const prompt = getPrompt(modulo.id, faseId);
+  const seriacaoComCor = currentItem?.comCor ?? true;
 
   return (
     <ActivityShell
@@ -184,7 +190,9 @@ export function ActivityRunner({
     >
       {modulo.id === 'seriacao' && (
         <Module0Seriacao
-          key={`${faseId}-${round}`}
+          key={`${faseId}-${seriacaoComCor}-${round}`}
+          faseId={faseId}
+          comCor={seriacaoComCor}
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}

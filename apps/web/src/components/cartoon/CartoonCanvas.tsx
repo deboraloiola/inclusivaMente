@@ -640,9 +640,10 @@ function CartoonSurfaceObserver() {
       el: HTMLElement,
       meta: { canvas: HTMLCanvasElement; seed: number; kind: 'card' | 'btn'; lastKey: string }
     ) {
-      const rect = el.getBoundingClientRect();
-      const elW = Math.round(rect.width);
-      const elH = Math.round(rect.height);
+      const style = window.getComputedStyle(el);
+      if (style.visibility === 'hidden' || style.display === 'none') return;
+      const elW = Math.round(el.offsetWidth);
+      const elH = Math.round(el.offsetHeight);
       if (elW < 12 || elH < 12) return;
 
       const toneKey = meta.kind === 'card' ? getAutoCardColors(el).tintRgba : getAutoBtnVariant(el);
@@ -710,6 +711,8 @@ function CartoonSurfaceObserver() {
         canvas.style.zIndex = '-1';
         canvas.style.left = isCard ? '-10px' : '-8px';
         canvas.style.top = isCard ? '-10px' : '-6px';
+        canvas.style.width = '0px';
+        canvas.style.height = '0px';
 
         el.classList.add('cartoon-decorated');
         el.setAttribute('data-cartoon-decorated', 'true');
