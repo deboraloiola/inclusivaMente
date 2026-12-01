@@ -147,6 +147,8 @@ interface HubTrilhasViewProps {
   onOpenPerformance: () => void;
   onOpenAchievements: () => void;
   onOpenAccountSettings: () => void;
+  onLogoutTutor: () => void;
+  onOpenAuth: () => void;
   onToggleTutorMode: () => void;
 }
 
@@ -162,6 +164,8 @@ export function HubTrilhasView({
   onOpenPerformance,
   onOpenAchievements,
   onOpenAccountSettings,
+  onLogoutTutor,
+  onOpenAuth,
   onToggleTutorMode
 }: HubTrilhasViewProps) {
   const { prefs } = useSensory();
@@ -461,10 +465,20 @@ export function HubTrilhasView({
                   <span>Desempenho</span>
                 </button>
 
-                {hasEducador && (
-                  <button type="button" onClick={onOpenAccountSettings} className="glow-top-btn">
+                {hasEducador ? (
+                  <>
+                    <button type="button" onClick={onOpenAccountSettings} className="glow-top-btn">
+                      <AccountIcon className="w-5 h-5 text-[#CFC2E8] shrink-0" />
+                      <span>Minha Conta</span>
+                    </button>
+                    <button type="button" onClick={onLogoutTutor} className="glow-top-btn">
+                      <span>Sair da conta</span>
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={onOpenAuth} className="glow-top-btn">
                     <AccountIcon className="w-5 h-5 text-[#CFC2E8] shrink-0" />
-                    <span>Minha Conta</span>
+                    <span>Entrar / Criar conta</span>
                   </button>
                 )}
 
@@ -686,10 +700,20 @@ export function HubTrilhasView({
                   <span>Desempenho</span>
                 </CartoonCrayonButton>
 
-                {hasEducador && (
-                  <CartoonCrayonButton seed={289} variant="cream" onClick={onOpenAccountSettings}>
+                {hasEducador ? (
+                  <>
+                    <CartoonCrayonButton seed={289} variant="cream" onClick={onOpenAccountSettings}>
+                      <AccountIcon />
+                      <span>Minha Conta</span>
+                    </CartoonCrayonButton>
+                    <CartoonCrayonButton seed={295} variant="cream" onClick={onLogoutTutor}>
+                      <span>Sair da conta</span>
+                    </CartoonCrayonButton>
+                  </>
+                ) : (
+                  <CartoonCrayonButton seed={289} variant="cream" onClick={onOpenAuth}>
                     <AccountIcon />
-                    <span>Minha Conta</span>
+                    <span>Entrar / Criar conta</span>
                   </CartoonCrayonButton>
                 )}
 
@@ -841,10 +865,20 @@ export function HubTrilhasView({
                   <span>Desempenho</span>
                 </button>
 
-                {hasEducador && (
-                  <button type="button" onClick={onOpenAccountSettings} className="btn-toy btn-sand">
+                {hasEducador ? (
+                  <>
+                    <button type="button" onClick={onOpenAccountSettings} className="btn-toy btn-sand">
+                      <AccountIcon />
+                      <span>Minha Conta</span>
+                    </button>
+                    <button type="button" onClick={onLogoutTutor} className="btn-toy btn-sand">
+                      <span>Sair da conta</span>
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={onOpenAuth} className="btn-toy btn-sand">
                     <AccountIcon />
-                    <span>Minha Conta</span>
+                    <span>Entrar / Criar conta</span>
                   </button>
                 )}
 
@@ -1024,14 +1058,32 @@ export function HubTrilhasView({
                   <ChartIcon />
                   <span>Desempenho</span>
                 </button>
-                {hasEducador && (
+                {hasEducador ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={onOpenAccountSettings}
+                      className="btn-pill bg-card text-ink border-soft-border"
+                    >
+                      <AccountIcon />
+                      <span>Minha Conta</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onLogoutTutor}
+                      className="btn-pill bg-card text-ink border-soft-border"
+                    >
+                      <span>Sair da conta</span>
+                    </button>
+                  </>
+                ) : (
                   <button
                     type="button"
-                    onClick={onOpenAccountSettings}
+                    onClick={onOpenAuth}
                     className="btn-pill bg-card text-ink border-soft-border"
                   >
                     <AccountIcon />
-                    <span>Minha Conta</span>
+                    <span>Entrar / Criar conta</span>
                   </button>
                 )}
                 <button

@@ -131,6 +131,12 @@ export const api = {
       body: JSON.stringify(payload)
     }),
 
+  deleteAccount: (confirmacao: string) =>
+    request<{ ok: boolean }>('/api/auth/me', {
+      method: 'DELETE',
+      body: JSON.stringify({ confirmacao })
+    }),
+
   listAlunos: () => request<{ alunos: PerfilAlunoDTO[] }>('/api/alunos'),
 
   createAluno: (payload: CreateAlunoInput) =>

@@ -153,7 +153,7 @@ export function AuthPerfilView({
             className="btn-pill bg-cream text-ink border-soft-border"
           >
             <BackIcon />
-            <span>Voltar</span>
+            <span>{step === 'auth' ? 'Ver apresentação' : 'Voltar'}</span>
           </button>
 
           <div className="flex gap-2">

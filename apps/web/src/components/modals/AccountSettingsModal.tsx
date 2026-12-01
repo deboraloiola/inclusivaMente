@@ -8,6 +8,7 @@ export interface AccountSettingsModalProps {
   open: boolean;
   educador: EducadorPublico | null;
   onUpdated: (educador: EducadorPublico) => void;
+  onDeleted?: () => void;
   onClose: () => void;
 }
 
@@ -15,6 +16,7 @@ export function AccountSettingsModal({
   open,
   educador,
   onUpdated,
+  onDeleted,
   onClose
 }: AccountSettingsModalProps) {
   const { prefs } = useSensory();
@@ -30,6 +32,9 @@ export function AccountSettingsModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deletePhrase, setDeletePhrase] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (open && educador) {
@@ -40,6 +45,9 @@ export function AccountSettingsModal({
       setShowPass(false);
       setErrorMessage('');
       setSuccessMessage('');
+      setShowDeleteConfirm(false);
+      setDeletePhrase('');
+      setIsDeleting(false);
     }
   }, [open, educador]);
 
@@ -273,6 +281,85 @@ export function AccountSettingsModal({
             >
               {isSubmitting ? 'Salvando...' : 'Salvar alterações'}
             </button>
+          </div>
+
+          <div className="mt-5 pt-4 border-t border-current/15 space-y-3">
+            {!showDeleteConfirm ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-extrabold m-0">Excluir conta do InclusivaMente</p>
+                  <p className="text-xs opacity-75 m-0">
+                    Remove permanentemente sua conta e todos os perfis de alunos vinculados (LGPD).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDeleteConfirm(true);
+                    setDeletePhrase('');
+                    setErrorMessage('');
+                  }}
+                  style={buttonStyle('secondary')}
+                  className="px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer"
+                >
+                  Excluir minha conta
+                </button>
+              </div>
+            ) : (
+              <div
+                style={feedbackStyle('error')}
+                className="p-3.5 rounded-xl space-y-3"
+              >
+                <p className="text-xs sm:text-sm font-bold m-0">
+                  Esta ação exclui definitivamente a sua conta e todos os perfis de alunos vinculados a ela. Para confirmar, digite <strong>InclusivaMente</strong> abaixo:
+                </p>
+                <input
+                  type="text"
+                  value={deletePhrase}
+                  onChange={(e) => setDeletePhrase(e.target.value)}
+                  placeholder="Digite InclusivaMente"
+                  aria-label="Digite InclusivaMente para confirmar a exclusão da conta"
+                  style={inputStyle()}
+                  className="w-full min-h-[2.75rem] px-3.5 rounded-xl text-sm font-bold"
+                />
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={isDeleting}
+                    onClick={() => {
+                      setShowDeleteConfirm(false);
+                      setDeletePhrase('');
+                    }}
+                    style={buttonStyle('secondary')}
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDeleting || deletePhrase.trim() !== 'InclusivaMente'}
+                    onClick={async () => {
+                      setErrorMessage('');
+                      setIsDeleting(true);
+                      try {
+                        await api.deleteAccount(deletePhrase.trim());
+                        onDeleted?.();
+                        onClose();
+                      } catch (err) {
+                        setErrorMessage(
+                          err instanceof Error ? err.message : 'Não foi possível excluir a conta.'
+                        );
+                      } finally {
+                        setIsDeleting(false);
+                      }
+                    }}
+                    className="px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer bg-[#D96B6B] text-[#FAF7F2] border-2 border-[#B34A4A] disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    {isDeleting ? 'Excluindo...' : 'Confirmar exclusão definitiva'}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </form>
       )}

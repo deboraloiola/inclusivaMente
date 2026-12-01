@@ -1,12 +1,13 @@
 import type { FastifyInstance } from 'fastify';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, inArray, ne } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   registerSchema,
   loginSchema,
   updateEducadorSchema
 } from '@inclusivamente/shared';
 import { db } from '../db/index.js';
-import { educadores } from '../db/schema.js';
+import { educadores, perfisAluno, vinculosAluno } from '../db/schema.js';
 import { hashPassword, verifyPassword, signSessionToken } from '../lib/security.js';
 import { getAuthSecret, requireAuth, SESSION_COOKIE } from '../lib/auth-plugin.js';
 import {
@@ -226,5 +227,60 @@ export async function authRoutes(app: FastifyInstance) {
     }
 
     return reply.send({ educador: updated });
+  });
+
+  const deleteAccountSchema = z.object({
+    confirmacao: z.literal('InclusivaMente', {
+      errorMap: () => ({ message: 'Digite exatamente InclusivaMente para confirmar a exclusão' })
+    })
+  });
+
+  app.delete('/api/auth/me', { preHandler: requireAuth }, async (request, reply) => {
+    const parsed = deleteAccountSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({
+        error: 'Digite exatamente InclusivaMente para confirmar a exclusão',
+        details: parsed.error.flatten()
+      });
+    }
+
+    const educadorId = request.educadorId!;
+
+    await db.transaction(async (tx) => {
+      const ownLinks = await tx
+        .select({ alunoId: vinculosAluno.alunoId })
+        .from(vinculosAluno)
+        .where(eq(vinculosAluno.educadorId, educadorId));
+
+      const ownAlunoIds = ownLinks.map((row) => row.alunoId);
+
+      if (ownAlunoIds.length > 0) {
+        const sharedLinks = await tx
+          .select({ alunoId: vinculosAluno.alunoId })
+          .from(vinculosAluno)
+          .where(
+            and(
+              inArray(vinculosAluno.alunoId, ownAlunoIds),
+              ne(vinculosAluno.educadorId, educadorId)
+            )
+          );
+
+        const sharedSet = new Set(sharedLinks.map((row) => row.alunoId));
+        const exclusiveAlunoIds = ownAlunoIds.filter((id) => !sharedSet.has(id));
+
+        if (exclusiveAlunoIds.length > 0) {
+          await tx.delete(perfisAluno).where(inArray(perfisAluno.id, exclusiveAlunoIds));
+        }
+      }
+
+      await tx.delete(educadores).where(eq(educadores.id, educadorId));
+    });
+
+    if (isNeonAuthEnabled()) {
+      await neonAuthSignOut(request.headers.authorization ?? request.headers.cookie);
+    }
+
+    reply.clearCookie(SESSION_COOKIE, { path: '/' });
+    return reply.send({ ok: true });
   });
 }

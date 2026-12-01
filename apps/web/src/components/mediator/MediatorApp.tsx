@@ -247,6 +247,20 @@ function MediatorContent() {
             onOpenAccountSettings={() => {
               if (isTutorMode && educador) setShowAccountModal(true);
             }}
+            onLogoutTutor={() => {
+              void api.logout().catch(() => {});
+              setEducador(null);
+              setAluno(null);
+              setAlunoId(null);
+              saveSelectedAluno(null);
+              setIsTutorMode(false);
+              setShowAccountModal(false);
+              setScreen('auth-perfil');
+            }}
+            onOpenAuth={() => {
+              setIsTutorMode(false);
+              setScreen('auth-perfil');
+            }}
             onToggleTutorMode={handleToggleTutorMode}
           />
 
@@ -290,6 +304,19 @@ function MediatorContent() {
             open={isTutorMode && showAccountModal}
             educador={educador}
             onUpdated={(updatedEducador) => setEducador(updatedEducador)}
+            onDeleted={() => {
+              for (const item of alunos) {
+                removeLocalAluno(item.id);
+              }
+              setEducador(null);
+              setAlunos([]);
+              setAluno(null);
+              setAlunoId(null);
+              saveSelectedAluno(null);
+              setIsTutorMode(false);
+              setShowAccountModal(false);
+              setScreen('auth-perfil');
+            }}
             onClose={() => setShowAccountModal(false)}
           />
 
