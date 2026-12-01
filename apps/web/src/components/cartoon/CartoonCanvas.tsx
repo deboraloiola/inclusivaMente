@@ -323,13 +323,16 @@ function drawCardPaper(
   ctx.globalAlpha = 1;
 }
 
-type CrayonBtnVariant = 'cream' | 'blue' | 'green' | 'amber';
+type CrayonBtnVariant = 'cream' | 'blue' | 'green' | 'amber' | 'lilac' | 'coral' | 'yellow';
 
 const CRAYON_BTN_PALETTES: Record<CrayonBtnVariant, { fill: string; stroke: string; grain: string }> = {
   cream: { fill: '#F8EFE0', stroke: '#3E3730', grain: 'rgba(130, 105, 75, 0.08)' },
   blue: { fill: '#2E6F9E', stroke: '#1D4B6D', grain: 'rgba(255, 255, 255, 0.12)' },
   green: { fill: '#7AD46B', stroke: '#2E7A26', grain: 'rgba(255, 255, 255, 0.14)' },
-  amber: { fill: '#F8B96B', stroke: '#9C4E12', grain: 'rgba(255, 255, 255, 0.14)' }
+  amber: { fill: '#F8B96B', stroke: '#9C4E12', grain: 'rgba(255, 255, 255, 0.14)' },
+  lilac: { fill: '#DFC8F5', stroke: '#7E43A8', grain: 'rgba(126, 67, 168, 0.08)' },
+  coral: { fill: '#FFB088', stroke: '#C8501C', grain: 'rgba(200, 80, 28, 0.09)' },
+  yellow: { fill: '#FCE896', stroke: '#C89B22', grain: 'rgba(200, 155, 34, 0.09)' }
 };
 
 function drawCrayonButton(
@@ -475,6 +478,11 @@ function getAutoCardColors(el: HTMLElement): { tintRgba: string; scribbleColor: 
 
 function getAutoBtnVariant(el: HTMLElement): CrayonBtnVariant {
   const cls = el.className || '';
+  if (cls.includes('btn-geo-inactive')) return 'cream';
+  if (cls.includes('btn-geo-solid')) return 'blue';
+  if (cls.includes('btn-geo-faces')) return 'lilac';
+  if (cls.includes('btn-geo-edges')) return 'coral';
+  if (cls.includes('btn-geo-vertices')) return 'yellow';
   if (cls.includes('is-active') || cls.includes('bg-mint-active')) return 'green';
   if (cls.includes('bg-deep-blue') || cls.includes('bg-hud-blue') || cls.includes('hud-deck') || cls.includes('hud-slot')) {
     return 'blue';
