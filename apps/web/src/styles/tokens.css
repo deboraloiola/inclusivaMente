@@ -164,6 +164,7 @@ body.theme-cartoon {
   .header-cloud-wrap {
     padding: 1.6rem 1.25rem 1.8rem;
   }
+
   .cartoon-module-card {
     min-height: 200px;
   }
@@ -204,11 +205,11 @@ body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile {
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  filter: none !important;
   padding-left: 2rem;
   color: #24211E;
   --sticker-bg: #FBE6A2;
-  filter: drop-shadow(0 6px 4px rgba(45, 42, 38, 0.2));
-  transition: transform 160ms ease, filter 160ms ease;
+  transition: transform 160ms ease;
 }
 
 body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile::before {
@@ -220,26 +221,9 @@ body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile::before {
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%);
 }
 
-body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:nth-child(4n + 1) {
-  --sticker-bg: #FBE6A2;
-}
-
-body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:nth-child(4n + 2) {
-  --sticker-bg: #BCEEE2;
-}
-
-body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:nth-child(4n + 3) {
-  --sticker-bg: #C3E2FA;
-}
-
-body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:nth-child(4n + 4) {
-  --sticker-bg: #E2CDF8;
-}
-
 body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile.bg-mint,
 body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile[aria-pressed='true'] {
   --sticker-bg: #B9E8BE;
-  filter: drop-shadow(0 8px 6px rgba(46, 122, 38, 0.28));
 }
 
 body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:hover {
@@ -251,8 +235,16 @@ body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile .text-ink-mut
 }
 
 body.theme-cartoon:not(.dyslexia-mode) .card-tactile .card-tactile {
-  font-family: 'Gaegu', 'Patrick Hand', cursive;
-  font-size: 1.06rem;
+  font-family: 'Nunito', 'Lexend', system-ui, sans-serif;
+  font-size: 1.12rem;
+}
+
+body.theme-cartoon:not(.dyslexia-mode) .card-tactile .card-tactile .text-base {
+  font-size: 1.16rem;
+}
+
+body.theme-cartoon:not(.dyslexia-mode) .card-tactile .card-tactile .text-sm {
+  font-size: 0.98rem;
 }
 
 .cartoon-auto-canvas {
@@ -583,7 +575,9 @@ body.dyslexia-mode {
   line-height: 1.65;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -788,12 +782,15 @@ input[type='range']::-moz-range-thumb {
   0% {
     transform: translateY(58%) scaleX(1.16) scaleY(0.76);
   }
+
   45% {
     transform: translateY(-10%) scaleX(0.92) scaleY(1.1);
   }
+
   72% {
     transform: translateY(4%) scaleX(1.06) scaleY(0.93);
   }
+
   100% {
     transform: translateY(0) scaleX(1) scaleY(1);
   }
@@ -805,7 +802,10 @@ input[type='range']::-moz-range-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }
