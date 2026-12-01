@@ -96,14 +96,12 @@ function MediatorContent() {
   }
 
   function handleToggleTutorMode() {
-    setIsTutorMode((prev) => {
-      const next = !prev;
-      if (!next) {
-        setShowThemeModal(false);
-        setConfigModulo(null);
-      }
-      return next;
-    });
+    const next = !isTutorMode;
+    setIsTutorMode(next);
+    if (!next) {
+      setShowThemeModal(false);
+      setConfigModulo(null);
+    }
   }
 
   function handleSelectModulo(modulo: ModuloCatalogo) {

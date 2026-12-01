@@ -32,7 +32,7 @@ const STEPS: Array<{
     {
       step: 4,
       title: 'Escolha o estilo visual do aplicativo',
-      description: 'Cada criança tem uma preferência visual. Selecione o tema mais confortável — você pode mudar depois nas configurações.',
+      description: 'Cada criança tem uma preferência visual. Selecione o tema mais confortável — você pode mudar depois no Modo Tutor.',
       animation: 'celebrating',
       showThemePicker: true
     }
@@ -100,7 +100,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
               : isFlat
                 ? 'bg-[#FFFDF5] text-[#3D2B1F] shadow-[0_4px_0_#D6CCB8]'
                 : isGradientGlow
-                  ? 'bg-white/12 text-[#FFE838] border border-[#CFC2E8]/35'
+                  ? 'bg-white/[0.12] text-[#FFE838] border border-[#CFC2E8]/35'
                   : 'bg-[#FAF7F2]/20'
           }`}
         >

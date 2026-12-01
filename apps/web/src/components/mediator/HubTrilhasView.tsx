@@ -130,6 +130,23 @@ export function HubTrilhasView({
     }, 50);
   }
 
+  const holdButtonProps = {
+    onPointerDown: startHold,
+    onPointerUp: stopHold,
+    onPointerLeave: stopHold,
+    onPointerCancel: stopHold,
+    onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === ' ') {
+        e.preventDefault();
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && timerRef.current === null) {
+        startHold();
+      }
+    },
+    onKeyUp: stopHold,
+    onBlur: stopHold
+  };
+
   useEffect(() => () => stopHold(), []);
 
   const subtitle = isTutorMode
@@ -188,16 +205,7 @@ export function HubTrilhasView({
 
             <button
               type="button"
-              onPointerDown={startHold}
-              onPointerUp={stopHold}
-              onPointerLeave={stopHold}
-              onPointerCancel={stopHold}
-              onKeyDown={(e) => {
-                if ((e.key === 'Enter' || e.key === ' ') && timerRef.current === null) {
-                  startHold();
-                }
-              }}
-              onKeyUp={stopHold}
+              {...holdButtonProps}
               title="Segure por 3 segundos com mouse, toque ou Enter/Espaço"
               className="glow-top-btn"
               style={{
@@ -360,16 +368,7 @@ export function HubTrilhasView({
                 seed={303}
                 variant="blue"
                 progress={holdProgress / 100}
-                onPointerDown={startHold}
-                onPointerUp={stopHold}
-                onPointerLeave={stopHold}
-                onPointerCancel={stopHold}
-                onKeyDown={(e) => {
-                  if ((e.key === 'Enter' || e.key === ' ') && timerRef.current === null) {
-                    startHold();
-                  }
-                }}
-                onKeyUp={stopHold}
+                {...holdButtonProps}
               >
                 <CartoonShieldIcon />
                 <span>{holdLabel}</span>
@@ -493,16 +492,7 @@ export function HubTrilhasView({
 
               <button
                 type="button"
-                onPointerDown={startHold}
-                onPointerUp={stopHold}
-                onPointerLeave={stopHold}
-                onPointerCancel={stopHold}
-                onKeyDown={(e) => {
-                  if ((e.key === 'Enter' || e.key === ' ') && timerRef.current === null) {
-                    startHold();
-                  }
-                }}
-                onKeyUp={stopHold}
+                {...holdButtonProps}
                 className="btn-toy btn-tutor"
               >
                 {holdProgress > 0 && (
@@ -635,16 +625,7 @@ export function HubTrilhasView({
             )}
             <button
               type="button"
-              onPointerDown={startHold}
-              onPointerUp={stopHold}
-              onPointerLeave={stopHold}
-              onPointerCancel={stopHold}
-              onKeyDown={(e) => {
-                if ((e.key === 'Enter' || e.key === ' ') && timerRef.current === null) {
-                  startHold();
-                }
-              }}
-              onKeyUp={stopHold}
+              {...holdButtonProps}
               className="btn-pill relative overflow-hidden bg-deep-blue text-[#FAF7F2] border-[#254961]"
             >
               {holdProgress > 0 && (
