@@ -32,6 +32,7 @@ interface AuthPerfilViewProps {
   initialEducador: EducadorPublico | null;
   initialAlunos: PerfilAlunoDTO[];
   selectedAlunoId: string | null;
+  initialStep?: 'auth' | 'select-aluno';
   onAuthenticated: (educador: EducadorPublico, alunos: PerfilAlunoDTO[]) => void;
   onLogout: () => void;
   onSelectAluno: (aluno: PerfilAlunoDTO) => void;
@@ -42,12 +43,15 @@ export function AuthPerfilView({
   initialEducador,
   initialAlunos,
   selectedAlunoId,
+  initialStep,
   onAuthenticated,
   onLogout,
   onSelectAluno,
   onBack
 }: AuthPerfilViewProps) {
-  const [step, setStep] = useState<AuthStep>(initialEducador || initialAlunos.length > 0 ? 'select-aluno' : 'auth');
+  const [step, setStep] = useState<AuthStep>(
+    initialStep ?? (initialEducador || initialAlunos.length > 0 ? 'select-aluno' : 'auth')
+  );
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [educador, setEducador] = useState<EducadorPublico | null>(initialEducador);
   const [alunos, setAlunos] = useState<PerfilAlunoDTO[]>(initialAlunos);

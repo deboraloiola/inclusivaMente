@@ -42,6 +42,7 @@ type Screen = 'onboarding' | 'auth-perfil' | 'hub' | 'atividade';
 function MediatorContent() {
   const { setAlunoId } = useSensory();
   const [screen, setScreen] = useState<Screen>('onboarding');
+  const [authInitialStep, setAuthInitialStep] = useState<'auth' | 'select-aluno' | undefined>(undefined);
   const [educador, setEducador] = useState<EducadorPublico | null>(null);
   const [alunos, setAlunos] = useState<PerfilAlunoDTO[]>([]);
   const [aluno, setAluno] = useState<PerfilAlunoDTO | null>(null);
@@ -196,6 +197,7 @@ function MediatorContent() {
         <OnboardingView
           onFinish={() => {
             markOnboardingDone();
+            setAuthInitialStep(educador ? 'select-aluno' : 'auth');
             setScreen('auth-perfil');
           }}
         />
@@ -206,6 +208,7 @@ function MediatorContent() {
           initialEducador={educador}
           initialAlunos={alunos}
           selectedAlunoId={aluno?.id ?? null}
+          initialStep={authInitialStep}
           onBack={() => setScreen('onboarding')}
           onAuthenticated={(loggedEducador, fetchedAlunos) => {
             setEducador(loggedEducador);
@@ -255,10 +258,12 @@ function MediatorContent() {
               saveSelectedAluno(null);
               setIsTutorMode(false);
               setShowAccountModal(false);
+              setAuthInitialStep('auth');
               setScreen('auth-perfil');
             }}
             onOpenAuth={() => {
               setIsTutorMode(false);
+              setAuthInitialStep('auth');
               setScreen('auth-perfil');
             }}
             onToggleTutorMode={handleToggleTutorMode}
@@ -272,6 +277,7 @@ function MediatorContent() {
             onSelectAluno={handleSwitchAlunoInHub}
             onCreateNew={() => {
               setShowProfileModal(false);
+              setAuthInitialStep('select-aluno');
               setScreen('auth-perfil');
             }}
             onUpdateAluno={handleUpdateAluno}

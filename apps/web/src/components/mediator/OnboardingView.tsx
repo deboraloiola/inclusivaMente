@@ -132,9 +132,9 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             : 'md:grid md:grid-cols-[1fr_auto] md:items-center md:py-8'
         }`}
       >
-        <div className="text-left space-y-4">
+        <div className={`text-left space-y-4 ${current.showThemePicker ? '' : 'md:-translate-y-12'}`}>
           <h1
-            className={`text-3xl sm:text-4xl font-extrabold leading-tight m-0 ${
+            className={`text-[48px] md:text-[72px] font-extrabold leading-[1.08] m-0 ${
               isCartoon
                 ? 'crayon-title text-[#2B2723]'
                 : isFlat
