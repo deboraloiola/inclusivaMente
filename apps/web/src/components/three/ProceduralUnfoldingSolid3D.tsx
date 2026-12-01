@@ -172,8 +172,8 @@ function createNormalizedTriangleGeometry(
     0, 0, height + zOffset
   ]);
   const uvs = flipNormal
-    ? new Float32Array([1, 0, 0, 0, 0.5, 1])
-    : new Float32Array([0, 0, 1, 0, 0.5, 1]);
+    ? new Float32Array([0, 0, 1, 0, 0.5, 1])
+    : new Float32Array([1, 0, 0, 0, 0.5, 1]);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
@@ -300,6 +300,10 @@ function DoubleRectFace({
   outsideFlipZ?: number;
   position?: [number, number, number];
 }) {
+  const isQuarterTurn = Math.abs(Math.sin(outsideFlipZ)) > 0.5;
+  const outsideWidth = isQuarterTurn ? height : width;
+  const outsideHeight = isQuarterTurn ? width : height;
+
   return (
     <group position={position}>
       <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} castShadow={showFaces} receiveShadow>
@@ -314,7 +318,7 @@ function DoubleRectFace({
         />
       </mesh>
       <mesh position={[0, -0.002, 0]} rotation={[Math.PI / 2, 0, outsideFlipZ]} castShadow={showFaces}>
-        <planeGeometry args={[width, height]} />
+        <planeGeometry args={[outsideWidth, outsideHeight]} />
         <meshStandardMaterial
           map={showFaces ? (texture ?? undefined) : undefined}
           color={showFaces ? (texture ? '#FAF7F2' : fallbackColor) : fallbackColor}

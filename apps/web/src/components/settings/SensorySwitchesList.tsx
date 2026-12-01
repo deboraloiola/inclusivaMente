@@ -119,6 +119,25 @@ export function SensorySwitchesList() {
           onChange={(next) => updatePrefs({ openDyslexic: next })}
         />
       </div>
+
+      <div
+        style={rowStyle}
+        className="flex items-center justify-between gap-4 p-4 rounded-2xl"
+      >
+        <div className="space-y-0.5">
+          <div id={`${baseId}-enunciado`} className="font-extrabold text-[0.95rem]">
+            Enunciados abertos por padrão
+          </div>
+          <p className="text-sm m-0" style={{ color: mutedColor }}>
+            Mostra a pergunta da atividade aberta automaticamente ao entrar na tela.
+          </p>
+        </div>
+        <SwitchToggle
+          checked={prefs.enunciadoAbertoPorPadrao}
+          ariaLabelledBy={`${baseId}-enunciado`}
+          onChange={(next) => updatePrefs({ enunciadoAbertoPorPadrao: next })}
+        />
+      </div>
     </div>
   );
 }

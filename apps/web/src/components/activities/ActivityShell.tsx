@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSensory } from '../../context/SensoryContext';
 import { BackIcon, EyeIcon, LightbulbIcon } from '../hud/AppIcons';
 
 interface ActivityShellProps {
@@ -16,7 +17,12 @@ export function ActivityShell({
   onExit,
   children
 }: ActivityShellProps) {
-  const [showPrompt, setShowPrompt] = useState(false);
+  const { prefs } = useSensory();
+  const [showPrompt, setShowPrompt] = useState(prefs.enunciadoAbertoPorPadrao);
+
+  useEffect(() => {
+    setShowPrompt(prefs.enunciadoAbertoPorPadrao);
+  }, [prefs.enunciadoAbertoPorPadrao]);
 
   return (
     <main className="relative min-h-screen w-full text-ink px-3 pt-3 pb-32 sm:px-4 sm:pt-4 sm:pb-40 flex flex-col justify-between gap-2 pointer-events-none">
@@ -43,8 +49,10 @@ export function ActivityShell({
         </header>
 
         {showPrompt && (
-          <div className="card-tactile bg-cream px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-            <h1 className="text-base sm:text-lg font-extrabold m-0 max-w-[54ch]">{prompt}</h1>
+          <div className="card-tactile bg-cream px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <h1 className="text-xl sm:text-2xl font-extrabold leading-snug m-0 max-w-[54ch]">
+              {prompt}
+            </h1>
           </div>
         )}
 
