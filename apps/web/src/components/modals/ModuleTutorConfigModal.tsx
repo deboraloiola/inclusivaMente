@@ -463,6 +463,12 @@ export function ModuleTutorConfigModal({
                                     >
                                       {is3d ? '3D / AR' : '2D'}
                                     </span>
+                                    <span
+                                      style={styles.getModeTagStyle(false)}
+                                      className="inline-flex items-center px-2 py-0.5 rounded-full text-[0.72rem] font-extrabold shrink-0"
+                                    >
+                                      {`${fase.exercicios ?? 3} ${(fase.exercicios ?? 3) === 1 ? 'exercício' : 'exercícios'}`}
+                                    </span>
                                   </div>
 
                                   <p className="text-sm m-0" style={{ color: styles.mutedColor }}>

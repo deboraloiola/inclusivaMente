@@ -385,7 +385,19 @@ const LEVEL_PROMPTS: Record<Module1Level, string> = {
   7: 'Desafio avançado: combine as quantidades equivalentes'
 };
 
+const SINGLE_LEVEL_PHASE_MAP: Record<string, Module1Level> = {
+  'numeros-nivel-1': 1,
+  'numeros-nivel-2': 2,
+  'numeros-nivel-3': 3,
+  'numeros-nivel-4': 4,
+  'numeros-nivel-5': 5,
+  'numeros-nivel-6': 6,
+  'numeros-nivel-7': 7
+};
+
 function getPhaseLevels(faseId: string): Module1Level[] {
+  const single = SINGLE_LEVEL_PHASE_MAP[faseId];
+  if (single) return [single];
   if (faseId === 'numeros-bolinhas') return [1, 2, 3];
   if (faseId === 'numeros-combinacoes') return [4, 5, 6, 7];
   return [1, 2, 3, 4, 5, 6, 7];
