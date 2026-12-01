@@ -8,25 +8,27 @@ const STEPS: Array<{
   step: number;
   title: string;
   description: string;
+  highlightPill?: string;
   animation: MascotAnimationName;
   showThemePicker?: boolean;
 }> = [
     {
       step: 1,
       title: 'Matemática no seu ritmo',
-      description: 'Cada atividade mostra uma coisa por vez, sem pressa e sem cronômetros.',
+      description: 'Cada atividade é personalizável por aluno e o foco é aprender sem pressa.',
+      highlightPill: 'Nada de cronômetros',
       animation: 'happy'
     },
     {
       step: 2,
-      title: 'Toque para selecionar e confirmar',
-      description: 'Escolha a peça no painel de baixo e toque onde ela deve ficar.',
+      title: 'Repetir é aprender',
+      description: 'Escolha a peça no painel, arraste para onde ela deve ficar. Repita.',
       animation: 'pointing'
     },
     {
       step: 3,
       title: 'Aprender sem medo de errar',
-      description: 'Se precisar tentar de novo, o aplicativo ajuda com dicas visuais calmas.',
+      description: 'O ensino sem erros previne a frustração da criança com as atividades.',
       animation: 'counting'
     },
     {
@@ -159,6 +161,21 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
           >
             {current.description}
           </p>
+          {current.highlightPill && (
+            <div>
+              <span
+                className={`inline-flex items-center rounded-full px-4 py-1 text-base sm:text-lg font-extrabold ${
+                  isGradientGlow
+                    ? 'bg-[#F7B928] text-[#1D1033]'
+                    : isCartoon
+                      ? 'bg-[#FFE169] text-[#2D2A26] border-2 border-[#3E3730]'
+                      : 'bg-amber text-[#3D2B1F]'
+                }`}
+              >
+                {current.highlightPill}
+              </span>
+            </div>
+          )}
         </div>
 
         {current.showThemePicker ? (
