@@ -114,9 +114,28 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
         descricao: 'Conhecer unidade, dezena, centena e milhar sem operações'
       },
       {
-        id: 'sapos-contagem',
-        titulo: 'Eu vejo X sapos',
-        descricao: 'Contagem associativa com animais'
+        id: 'sapos-nivel-1',
+        titulo: 'Eu vejo X sapos — Nível 1',
+        descricao: 'Apenas sapos com quantidades variadas',
+        exercicios: 2
+      },
+      {
+        id: 'sapos-nivel-2',
+        titulo: 'Eu vejo X sapos — Nível 2',
+        descricao: 'Sapos e gato com dois espaços de resposta',
+        exercicios: 2
+      },
+      {
+        id: 'sapos-nivel-3',
+        titulo: 'Eu vejo X sapos — Nível 3',
+        descricao: 'Sapos, 2 gatos e cachorro',
+        exercicios: 2
+      },
+      {
+        id: 'sapos-nivel-4',
+        titulo: 'Eu vejo X sapos — Nível 4',
+        descricao: 'Sapos, gatos, cachorro e 1 dinossauro',
+        exercicios: 2
       },
       {
         id: 'cachorros-casinha',

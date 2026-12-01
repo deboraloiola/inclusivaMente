@@ -16,6 +16,7 @@ import { Module5Operacoes } from './Module5Operacoes';
 import { Module6Geometria } from './Module6Geometria';
 import { api } from '../../lib/api';
 import { getModule1TotalRounds } from '../../lib/module1Levels';
+import { getSaposTotalRounds, isSaposPhase } from '../../lib/saposLevels';
 
 interface ActivityRunnerProps {
   aluno: PerfilAlunoDTO;
@@ -101,7 +102,11 @@ export function ActivityRunner({
   const faseId = currentItem?.faseId ?? modulo.fases[0]?.id ?? '';
   const subetapa = currentItem?.subetapa ?? modulo.fases[0]?.subetapas?.[0] ?? '';
   const totalRounds =
-    modulo.id === 'numeros-associacao' ? getModule1TotalRounds(faseId) : 3;
+    modulo.id === 'numeros-associacao'
+      ? getModule1TotalRounds(faseId)
+      : modulo.id === 'associacao-um-para-um' && isSaposPhase(faseId)
+        ? getSaposTotalRounds(faseId)
+        : 3;
 
   function persistProgress(
     targetFaseId: string,
@@ -211,10 +216,11 @@ export function ActivityRunner({
 
       {modulo.id === 'associacao-um-para-um' && (
         <Module3Associacao
-          key={`${faseId}-${subetapa}-${round}`}
+          key={`${faseId}-${subetapa}-${sessionSeed}-${round}`}
           faseId={faseId}
           subetapa={subetapa}
           round={round}
+          sessionSeed={sessionSeed}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
           onHint={setHint}

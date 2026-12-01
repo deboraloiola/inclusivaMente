@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
+import { isSaposPhase } from '../../lib/saposLevels';
 import { BottomHud, getDecimalHudSlots, type HudSlotItem } from '../hud/BottomHud';
 import { MontessoriNumberBlock } from '../hud/MontessoriNumberBlock';
 import { SensoryStage3D } from '../three/SensoryStage3D';
@@ -9,27 +10,17 @@ import {
   MilharMesh,
   UnidadeMesh
 } from '../three/ProceduralGoldenBeads3D';
+import { SaposContagemActivity } from './SaposContagemActivity';
 
 interface Module3AssociacaoProps {
   faseId: string;
   subetapa: string;
   round: number;
+  sessionSeed?: number;
   modoVisual: ModoSensorialVisual;
   onExitAr: () => void;
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
-}
-
-function FrogSvg() {
-  return (
-    <svg width="46" height="40" viewBox="0 0 46 40" fill="none" aria-hidden="true">
-      <ellipse cx="23" cy="24" rx="16" ry="11" fill="#4EC58E" stroke="#218358" strokeWidth="2" />
-      <circle cx="15" cy="12" r="5" fill="#B0DDC1" stroke="#218358" strokeWidth="2" />
-      <circle cx="31" cy="12" r="5" fill="#B0DDC1" stroke="#218358" strokeWidth="2" />
-      <circle cx="15" cy="12" r="2" fill="#2D3138" />
-      <circle cx="31" cy="12" r="2" fill="#2D3138" />
-    </svg>
-  );
 }
 
 function DogSvg() {
@@ -49,6 +40,7 @@ export function Module3Associacao({
   faseId,
   subetapa,
   round,
+  sessionSeed = 1,
   modoVisual,
   onExitAr,
   onHint,
@@ -60,6 +52,18 @@ export function Module3Associacao({
   const [placedCount, setPlacedCount] = useState(0);
   const [placedAnswer, setPlacedAnswer] = useState<number | null>(null);
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
+
+  if (isSaposPhase(faseId)) {
+    return (
+      <SaposContagemActivity
+        faseId={faseId}
+        round={round}
+        sessionSeed={sessionSeed}
+        onHint={onHint}
+        onRoundComplete={onRoundComplete}
+      />
+    );
+  }
 
   if (faseId === 'dourado-exploracao') {
     const slots = getDecimalHudSlots(1000);
@@ -251,71 +255,13 @@ export function Module3Associacao({
     );
   }
 
-  const targetFrogs = [3, 5, 4][round % 3];
-  const isFrogsSolved = placedAnswer === targetFrogs;
-  const frogOptions = [2, 3, 4, 5];
-  const frogSlots: HudSlotItem[] = frogOptions.map((n) => ({
-    id: String(n),
-    label: `Número ${n}`,
-    disabled: placedAnswer === n,
-    visual: <MontessoriNumberBlock value={n} />
-  }));
-
   return (
-    <div className="flex flex-col justify-between gap-4 flex-1">
-      <div className="card-tactile p-6 flex flex-col items-center justify-center gap-5 flex-1">
-        <div className="flex flex-wrap justify-center gap-4">
-          {Array.from({ length: targetFrogs }).map((_, idx) => (
-            <FrogSvg key={idx} />
-          ))}
-        </div>
-
-        <button
-          type="button"
-          disabled={isFrogsSolved}
-          onClick={() => {
-            if (!activeId) {
-              if (placedAnswer !== null) {
-                setPlacedAnswer(null);
-                onHint('');
-              } else {
-                onHint('Passo 1: toque no número de sapos lá embaixo.');
-              }
-              return;
-            }
-            const chosen = Number(activeId);
-            setPlacedAnswer(chosen);
-            setActiveId(null);
-            if (chosen === targetFrogs) {
-              onHint('');
-            } else {
-              onHint('Toque na resposta se quiser trocar por outro número.');
-            }
-          }}
-          className={`btn-pill ${
-            isFrogsSolved
-              ? 'bg-mint-active text-ink border-mint-active-b cursor-default'
-              : 'bg-card text-ink border-hud-blue'
-          }`}
-        >
-          {placedAnswer !== null
-            ? `Eu vejo ${placedAnswer} sapos`
-            : activeId
-              ? `Colocar ${activeId} sapos`
-              : 'Eu vejo [ ] sapos'}
-        </button>
-      </div>
-
-      <BottomHud
-        slots={frogSlots}
-        activeSlotId={activeId}
-        celebrating={isFrogsSolved}
-        onContinue={onRoundComplete}
-        onSelectSlot={(id) => {
-          setActiveId((prev) => (prev === id ? null : id));
-          onHint('');
-        }}
-      />
-    </div>
+    <SaposContagemActivity
+      faseId={faseId}
+      round={round}
+      sessionSeed={sessionSeed}
+      onHint={onHint}
+      onRoundComplete={onRoundComplete}
+    />
   );
 }
