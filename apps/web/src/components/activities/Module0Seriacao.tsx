@@ -329,13 +329,32 @@ export function Module0Seriacao({
       </div>
     );
 
+    const yesNoQuestionBanner = (
+      <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
+        <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
+          <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+            Os cilindros estão do menor para o maior?
+          </p>
+        </div>
+      </div>
+    );
+
     return (
       <>
         <SensoryStage3D
           modoVisual={modoVisual}
           onExitAr={onExitAr}
           onPlacedChange={setArPlaced}
-          arOverlay={yesNoDeck}
+          arOverlay={
+            <div className="w-full space-y-3">
+              <div className="card-tactile bg-cream px-4 py-2 text-center shadow-md">
+                <p className="text-sm sm:text-base font-extrabold text-ink m-0">
+                  Os cilindros estão do menor para o maior?
+                </p>
+              </div>
+              {yesNoDeck}
+            </div>
+          }
           cameraPosition={[0, 2.35, 6.4]}
           cameraTarget={[0, 0.85, 0]}
           lockCamera
@@ -348,6 +367,7 @@ export function Module0Seriacao({
           />
         </SensoryStage3D>
 
+        {arPlaced && !isWebAr && yesNoQuestionBanner}
         {arPlaced && !isWebAr && yesNoDeck}
       </>
     );
@@ -463,13 +483,32 @@ export function Module0Seriacao({
     </div>
   );
 
+  const orderingQuestionBanner = (
+    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-xl flex justify-center pointer-events-none">
+      <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
+        <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+          Organize os cilindros do menor para o maior
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <>
       <SensoryStage3D
         modoVisual={modoVisual}
         onExitAr={onExitAr}
         onPlacedChange={setArPlaced}
-        arOverlay={cardDeck}
+        arOverlay={
+          <div className="w-full space-y-3">
+            <div className="card-tactile bg-cream px-4 py-2 text-center shadow-md">
+              <p className="text-sm sm:text-base font-extrabold text-ink m-0">
+                Organize os cilindros do menor para o maior
+              </p>
+            </div>
+            {cardDeck}
+          </div>
+        }
         cameraPosition={[0, 2.45, cylinderCount >= 5 ? 8.2 : cylinderCount === 4 ? 7.4 : 6.6]}
         cameraTarget={[0, 0.85, 0]}
         lockCamera
@@ -484,6 +523,7 @@ export function Module0Seriacao({
         />
       </SensoryStage3D>
 
+      {arPlaced && !isWebAr && orderingQuestionBanner}
       {arPlaced && !isWebAr && cardDeck}
 
       {dragState?.active && (
