@@ -83,9 +83,9 @@ export function SaposContagemActivity({
     setShowIntro(true);
     const timeout = window.setTimeout(() => {
       setShowIntro(false);
-    }, prefs.lowSensory ? 1200 : 1650);
+    }, 3000);
     return () => window.clearTimeout(timeout);
-  }, [faseId, round, sessionSeed, prefs.lowSensory]);
+  }, [faseId, round, sessionSeed]);
 
   const cardById = useMemo(
     () => new Map(exercise.cards.map((card) => [card.id, card])),
@@ -357,22 +357,22 @@ export function SaposContagemActivity({
 
   const animalImgClass =
     exercise.animalRows.length >= 3
-      ? 'w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20'
-      : 'w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24';
+      ? 'w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28'
+      : 'w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32';
 
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
-      <div className="flex-1 flex flex-col items-center justify-center gap-3 py-1">
+      <div className="flex-1 flex flex-col items-center justify-stretch gap-2.5 py-1">
         <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
           Nível {exercise.level} · {exercise.exerciseInLevel} de {exercise.totalInLevel}
         </span>
 
         <section
           aria-label="Quadro de contagem de animais"
-          className="w-full max-w-4xl rounded-[1.75rem] p-4 sm:p-6 md:p-7 space-y-5 sm:space-y-6 border-[3px] border-b-[5px] border-yellow-b shadow-md"
+          className="w-full max-w-4xl flex-1 flex flex-col justify-between rounded-[1.75rem] p-3.5 sm:p-6 md:p-7 gap-4 sm:gap-6 border-[3px] border-b-[5px] border-yellow-b shadow-md"
           style={{ backgroundColor: 'var(--yellow)' }}
         >
-          <div className="w-full bg-cream border-[2.5px] border-ink/75 rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-3 shadow-sm">
+          <div className="w-full bg-cream border-[2.5px] border-ink/75 rounded-2xl px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3 gap-y-2.5 shadow-sm">
             <span className="text-xl sm:text-2xl md:text-3xl font-extrabold text-ink">
               Eu vejo
             </span>
@@ -390,10 +390,9 @@ export function SaposContagemActivity({
               const isReady = (Boolean(activeCardId) && !placedCard) || isHovered;
               const isLast = idx === exercise.slots.length - 1;
               const isSecondToLast = idx === exercise.slots.length - 2;
-              const meta = ANIMAL_META[slot.animal];
 
               return (
-                <div key={slot.id} className="inline-flex items-center gap-2.5 sm:gap-3">
+                <div key={slot.id} className="inline-flex items-center gap-2 sm:gap-3">
                   {placedCard ? (
                     <button
                       ref={(node) => {
@@ -460,17 +459,9 @@ export function SaposContagemActivity({
                     </button>
                   )}
 
-                  <span className="inline-flex flex-col items-center leading-none">
-                    <img
-                      src={meta.image}
-                      alt=""
-                      aria-hidden="true"
-                      className="w-7 h-7 sm:w-8 sm:h-8 object-contain mb-0.5 select-none pointer-events-none"
-                    />
-                    <span className="text-lg sm:text-2xl md:text-3xl font-extrabold text-ink">
-                      {slot.label}
-                      {isLast ? '.' : isSecondToLast ? '' : ','}
-                    </span>
+                  <span className="text-lg sm:text-2xl md:text-3xl font-extrabold text-ink leading-none">
+                    {slot.label}
+                    {isLast ? '.' : isSecondToLast ? '' : ','}
                   </span>
 
                   {isSecondToLast && (
@@ -483,15 +474,15 @@ export function SaposContagemActivity({
             })}
           </div>
 
-          <div className="space-y-4 sm:space-y-5 py-1">
+          <div className="flex-1 flex flex-col justify-evenly gap-3 sm:gap-5 py-2">
             {exercise.animalRows.map((row, rowIdx) => (
               <div
                 key={rowIdx}
-                className="relative flex items-center justify-evenly gap-3 sm:gap-5 px-3 sm:px-6 min-h-[4.75rem] sm:min-h-[6rem]"
+                className="relative flex items-center justify-center gap-1.5 sm:gap-4 md:gap-6 px-2 sm:px-6 min-h-[5.5rem] sm:min-h-[7rem]"
               >
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-2 sm:inset-x-4 top-1/2 -translate-y-1/2 h-10 sm:h-12 rounded-xl bg-cream/95 shadow-sm"
+                  className="absolute inset-x-1 sm:inset-x-4 top-1/2 -translate-y-1/2 h-12 sm:h-14 rounded-xl bg-cream/95 shadow-sm"
                 />
                 {row.map((animal, colIdx) => {
                   const meta = ANIMAL_META[animal];
@@ -500,7 +491,7 @@ export function SaposContagemActivity({
                       key={`${rowIdx}-${colIdx}`}
                       src={meta.image}
                       alt={meta.singular}
-                      className={`relative z-10 ${animalImgClass} object-contain select-none pointer-events-none drop-shadow-sm`}
+                      className={`relative z-10 ${animalImgClass} object-contain select-none pointer-events-none drop-shadow-sm shrink-0`}
                     />
                   );
                 })}
