@@ -6,7 +6,6 @@ import {
   getCanonicalLineRows,
   isCardMatchForSlot,
   MODULE1_WORDS,
-  REPRESENTATION_LABELS,
   type Module1CardSpec,
   type Module1SlotSpec,
   type RepresentationKind
@@ -39,7 +38,7 @@ function RepresentationVisual({
 }) {
   if (kind === 'numeral') {
     const sizeClass =
-      variant === 'header' ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl';
+      variant === 'header' ? 'text-4xl sm:text-5xl md:text-6xl' : 'text-3xl sm:text-4xl md:text-5xl';
     return (
       <span className={`${sizeClass} font-extrabold text-ink leading-none select-none`}>
         {value}
@@ -52,11 +51,11 @@ function RepresentationVisual({
     const sizeClass =
       variant === 'header'
         ? word.length >= 6
-          ? 'text-xl sm:text-2xl'
-          : 'text-2xl sm:text-3xl'
+          ? 'text-2xl sm:text-3xl'
+          : 'text-3xl sm:text-4xl'
         : word.length >= 6
-          ? 'text-base sm:text-lg'
-          : 'text-lg sm:text-xl';
+          ? 'text-lg sm:text-xl md:text-2xl'
+          : 'text-xl sm:text-2xl md:text-3xl';
     return (
       <span className={`${sizeClass} font-extrabold text-ink leading-none select-none`}>
         {word}
@@ -71,19 +70,19 @@ function RepresentationVisual({
       variant === 'header'
         ? isMultiRow
           ? 'w-2 h-6 sm:w-2.5 sm:h-7'
-          : 'w-2.5 h-10 sm:w-3 sm:h-11'
+          : 'w-2.5 h-10 sm:w-3 sm:h-12'
         : isMultiRow
-          ? 'w-1.5 h-4 sm:w-1.5 sm:h-5'
-          : 'w-2 h-7 sm:w-2 sm:h-8';
-    const rowGapClass = variant === 'header' ? 'gap-1.5' : 'gap-1';
+          ? 'w-1.5 h-5 sm:w-2 sm:h-6'
+          : 'w-2 h-9 sm:w-2.5 sm:h-10';
+    const rowGapClass = variant === 'header' ? 'gap-1.5' : 'gap-1.5';
     const colGapClass =
       variant === 'header'
         ? isMultiRow
           ? 'gap-1.5'
-          : 'gap-2'
+          : 'gap-2.5'
         : isMultiRow
-          ? 'gap-1'
-          : 'gap-1.5';
+          ? 'gap-1.5'
+          : 'gap-2';
 
     return (
       <span
@@ -110,23 +109,23 @@ function RepresentationVisual({
   const dotClass =
     variant === 'header'
       ? isThreeRows || maxCols >= 5
-        ? 'w-4 h-4 sm:w-5 sm:h-5'
+        ? 'w-4.5 h-4.5 sm:w-5 sm:h-5'
         : dotRows.length === 2
-          ? 'w-5 h-5 sm:w-6 sm:h-6'
-          : 'w-7 h-7 sm:w-8 sm:h-8'
+          ? 'w-5.5 h-5.5 sm:w-6.5 sm:h-6.5'
+          : 'w-7 h-7 sm:w-8.5 sm:h-8.5'
       : isThreeRows || maxCols >= 5
-        ? 'w-3 h-3 sm:w-3.5 sm:h-3.5'
+        ? 'w-3.5 h-3.5 sm:w-4.5 sm:h-4.5'
         : dotRows.length === 2
-          ? 'w-4 h-4 sm:w-4.5 sm:h-4.5'
-          : 'w-5 h-5 sm:w-6 sm:h-6';
+          ? 'w-4.5 h-4.5 sm:w-5.5 sm:h-5.5'
+          : 'w-5.5 h-5.5 sm:w-7 sm:h-7';
   const dotGapClass =
     variant === 'header'
       ? isThreeRows || maxCols >= 5
         ? 'gap-1'
-        : 'gap-1.5'
+        : 'gap-2'
       : isThreeRows || maxCols >= 5
-        ? 'gap-0.5'
-        : 'gap-1';
+        ? 'gap-1'
+        : 'gap-1.5';
 
   return (
     <span
@@ -159,23 +158,14 @@ function DeckRepresentationCard({
   value: number;
   className?: string;
 }) {
-  const pillPadding = kind === 'bolinhas' || kind === 'linhas' ? 'px-2.5 py-2' : 'px-3 py-2.5';
-
   return (
     <div
-      className={`w-full h-full rounded-2xl px-2 py-2.5 flex flex-col items-center justify-between select-none ${className}`}
+      className={`w-full h-full rounded-2xl p-2 sm:p-2.5 flex items-center justify-center select-none ${className}`}
       style={{ backgroundColor: CARD_BG_VAR[kind] }}
     >
-      <div className="flex-1 w-full flex items-center justify-center">
-        <div
-          className={`min-w-[3.5rem] sm:min-w-[4.25rem] min-h-[3.1rem] sm:min-h-[3.6rem] ${pillPadding} rounded-2xl bg-cream flex items-center justify-center shadow-[0_3px_8px_rgba(35,42,52,0.12)]`}
-        >
-          <RepresentationVisual kind={kind} value={value} variant="card" />
-        </div>
+      <div className="w-full h-full rounded-xl bg-cream flex items-center justify-center px-2 py-2 shadow-[0_3px_8px_rgba(35,42,52,0.12)]">
+        <RepresentationVisual kind={kind} value={value} variant="card" />
       </div>
-      <span className="deck-card-label text-[0.84rem] sm:text-[0.96rem] font-extrabold tracking-tight leading-none pt-1">
-        {REPRESENTATION_LABELS[kind]}
-      </span>
     </div>
   );
 }
@@ -189,12 +179,25 @@ function describeItem(kind: RepresentationKind, value: number): string {
 
 interface DragState {
   card: Module1CardSpec;
+  sourceSlotId: string | null;
   pointerId: number;
   startX: number;
   startY: number;
   x: number;
   y: number;
   isDragging: boolean;
+}
+
+interface SwapAnimationState {
+  card: Module1CardSpec;
+  targetSlotId: string;
+  fromLeft: number;
+  fromTop: number;
+  width: number;
+  height: number;
+  dx: number;
+  dy: number;
+  started: boolean;
 }
 
 export function Module1Numeros({
@@ -214,8 +217,11 @@ export function Module1Numeros({
   const [placements, setPlacements] = useState<Record<string, string>>({});
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [hoveredSlotId, setHoveredSlotId] = useState<string | null>(null);
+  const [hoveredToolbar, setHoveredToolbar] = useState(false);
+  const [swapAnim, setSwapAnim] = useState<SwapAnimationState | null>(null);
 
   const slotRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
+  const toolbarRef = useRef<HTMLElement | null>(null);
   const suppressNextClickRef = useRef(false);
 
   const cardById = useMemo(
@@ -224,6 +230,10 @@ export function Module1Numeros({
   );
 
   const placedCardIds = useMemo(() => new Set(Object.values(placements)), [placements]);
+  const unplacedCards = useMemo(
+    () => exercise.cards.filter((card) => !placedCardIds.has(card.id)),
+    [exercise.cards, placedCardIds]
+  );
 
   const isSolved = useMemo(
     () =>
@@ -235,6 +245,20 @@ export function Module1Numeros({
       }),
     [exercise.slots, placements, cardById]
   );
+
+  useEffect(() => {
+    if (!swapAnim) return;
+    if (!swapAnim.started) {
+      const frame = window.requestAnimationFrame(() => {
+        setSwapAnim((prev) => (prev ? { ...prev, started: true } : null));
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+    const timeout = window.setTimeout(() => {
+      setSwapAnim(null);
+    }, 260);
+    return () => window.clearTimeout(timeout);
+  }, [swapAnim]);
 
   function evaluatePlacements(nextPlacements: Record<string, string>) {
     const allFilled = exercise.slots.every((s) => Boolean(nextPlacements[s.id]));
@@ -248,23 +272,79 @@ export function Module1Numeros({
     if (allCorrect) {
       onHint('');
     } else if (allFilled) {
-      onHint('Quase lá! Toque em uma peça que queira trocar para devolvê-la.');
+      onHint('Quase lá! Arraste uma peça para trocar de lugar ou devolver.');
     } else {
       onHint('');
     }
   }
 
-  function placeCardInSlot(slotId: string, cardId: string) {
+  function triggerSwapAnimation(
+    displacedCard: Module1CardSpec,
+    fromSlotId: string,
+    toSlotId: string
+  ) {
+    if (prefs.lowSensory) return;
+    const fromEl = slotRefs.current.get(fromSlotId);
+    const toEl = slotRefs.current.get(toSlotId);
+    if (!fromEl || !toEl) return;
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+    setSwapAnim({
+      card: displacedCard,
+      targetSlotId: toSlotId,
+      fromLeft: fromRect.left,
+      fromTop: fromRect.top,
+      width: fromRect.width,
+      height: fromRect.height,
+      dx: toRect.left - fromRect.left,
+      dy: toRect.top - fromRect.top,
+      started: false
+    });
+  }
+
+  function moveOrSwapCard(
+    targetSlotId: string,
+    cardId: string,
+    sourceSlotId: string | null
+  ) {
+    if (sourceSlotId === targetSlotId) {
+      setActiveCardId(null);
+      return;
+    }
+
     const nextPlacements: Record<string, string> = { ...placements };
-    for (const [existingSlotId, existingCardId] of Object.entries(nextPlacements)) {
-      if (existingCardId === cardId) {
-        delete nextPlacements[existingSlotId];
+    const existingInTarget = nextPlacements[targetSlotId];
+
+    if (sourceSlotId) {
+      delete nextPlacements[sourceSlotId];
+      if (existingInTarget && existingInTarget !== cardId) {
+        nextPlacements[sourceSlotId] = existingInTarget;
+        const displacedCard = cardById.get(existingInTarget);
+        if (displacedCard) {
+          triggerSwapAnimation(displacedCard, targetSlotId, sourceSlotId);
+        }
+      }
+    } else {
+      for (const [sId, cId] of Object.entries(nextPlacements)) {
+        if (cId === cardId) {
+          delete nextPlacements[sId];
+        }
       }
     }
-    nextPlacements[slotId] = cardId;
+
+    nextPlacements[targetSlotId] = cardId;
     setPlacements(nextPlacements);
     setActiveCardId(null);
     evaluatePlacements(nextPlacements);
+  }
+
+  function returnSlotCardToToolbar(slotId: string) {
+    if (!placements[slotId]) return;
+    const nextPlacements = { ...placements };
+    delete nextPlacements[slotId];
+    setPlacements(nextPlacements);
+    setActiveCardId(null);
+    onHint('');
   }
 
   function handleSlotClick(slot: Module1SlotSpec) {
@@ -274,17 +354,16 @@ export function Module1Numeros({
 
     if (!activeCardId) {
       if (currentCardId) {
-        const nextPlacements = { ...placements };
-        delete nextPlacements[slot.id];
-        setPlacements(nextPlacements);
-        onHint('');
+        returnSlotCardToToolbar(slot.id);
       } else {
         onHint('Arraste uma carta lá de baixo ou toque nela e depois no espaço.');
       }
       return;
     }
 
-    placeCardInSlot(slot.id, activeCardId);
+    const activeSourceSlot =
+      Object.entries(placements).find(([, cId]) => cId === activeCardId)?.[0] ?? null;
+    moveOrSwapCard(slot.id, activeCardId, activeSourceSlot);
   }
 
   function findSlotAtPoint(clientX: number, clientY: number): string | null {
@@ -293,15 +372,27 @@ export function Module1Numeros({
       if (!el) continue;
       const rect = el.getBoundingClientRect();
       if (
-        clientX >= rect.left - 8 &&
-        clientX <= rect.right + 8 &&
-        clientY >= rect.top - 8 &&
-        clientY <= rect.bottom + 8
+        clientX >= rect.left - 10 &&
+        clientX <= rect.right + 10 &&
+        clientY >= rect.top - 10 &&
+        clientY <= rect.bottom + 10
       ) {
         return slot.id;
       }
     }
     return null;
+  }
+
+  function isPointOverToolbar(clientX: number, clientY: number): boolean {
+    const el = toolbarRef.current;
+    if (!el) return false;
+    const rect = el.getBoundingClientRect();
+    return (
+      clientX >= rect.left - 16 &&
+      clientX <= rect.right + 16 &&
+      clientY >= rect.top - 24 &&
+      clientY <= rect.bottom + 16
+    );
   }
 
   useEffect(() => {
@@ -315,7 +406,11 @@ export function Module1Numeros({
 
       if (movedEnough) {
         event.preventDefault();
-        setHoveredSlotId(findSlotAtPoint(event.clientX, event.clientY));
+        const overSlot = findSlotAtPoint(event.clientX, event.clientY);
+        setHoveredSlotId(overSlot);
+        setHoveredToolbar(
+          Boolean(dragState.sourceSlotId) && !overSlot && isPointOverToolbar(event.clientX, event.clientY)
+        );
       }
 
       setDragState((prev) =>
@@ -336,13 +431,18 @@ export function Module1Numeros({
       if (dragState.isDragging) {
         suppressNextClickRef.current = true;
         const targetSlotId = findSlotAtPoint(event.clientX, event.clientY);
-        if (targetSlotId && !isSolved) {
-          placeCardInSlot(targetSlotId, dragState.card.id);
+        if (!isSolved) {
+          if (targetSlotId) {
+            moveOrSwapCard(targetSlotId, dragState.card.id, dragState.sourceSlotId);
+          } else if (dragState.sourceSlotId) {
+            returnSlotCardToToolbar(dragState.sourceSlotId);
+          }
         }
       }
 
       setDragState(null);
       setHoveredSlotId(null);
+      setHoveredToolbar(false);
     }
 
     window.addEventListener('pointermove', handlePointerMove, { passive: false });
@@ -354,23 +454,23 @@ export function Module1Numeros({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [dragState, isSolved, placements, exercise.slots]);
+  }, [dragState, isSolved, placements, exercise.slots, prefs.lowSensory]);
 
-  const gridColsClass = exercise.slots.length === 3 ? 'grid-cols-3' : 'grid-cols-2';
-  const boardMaxWidthClass = exercise.slots.length === 3 ? 'max-w-2xl' : 'max-w-xl';
   const isThreeCols = exercise.slots.length === 3;
+  const gridColsClass = isThreeCols ? 'grid-cols-3' : 'grid-cols-2';
+  const boardMaxWidthClass = isThreeCols ? 'max-w-4xl' : 'max-w-3xl';
   const slotSizeClass = isThreeCols
-    ? 'w-full max-w-[5.75rem] h-[6.6rem] sm:w-[6.75rem] sm:max-w-none sm:h-[8.35rem]'
-    : 'w-[5.75rem] h-[7.15rem] sm:w-[6.75rem] sm:h-[8.35rem]';
+    ? 'w-full max-w-[6.75rem] h-[6.75rem] sm:w-[8.25rem] sm:max-w-none sm:h-[8.25rem] md:w-[9.5rem] md:h-[9.25rem]'
+    : 'w-full max-w-[7.5rem] h-[6.75rem] sm:w-[8.5rem] sm:max-w-none sm:h-[8.25rem] md:w-[9.75rem] md:h-[9rem]';
 
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
       <div className="flex-1 flex flex-col items-center justify-center gap-3 py-1">
         <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
             Nível {exercise.level} · {exercise.exerciseInLevel} de {exercise.totalInLevel}
           </span>
-          <span className="text-sm sm:text-base font-extrabold text-ink bg-cream/85 px-3 py-1 rounded-full">
+          <span className="text-sm sm:text-base font-extrabold text-ink bg-cream/85 px-3.5 py-1 rounded-full">
             {exercise.prompt}
           </span>
         </div>
@@ -383,7 +483,13 @@ export function Module1Numeros({
             {exercise.slots.map((slot) => {
               const placedCardId = placements[slot.id];
               const placedCard = placedCardId ? cardById.get(placedCardId) : undefined;
-              const isHovered = hoveredSlotId === slot.id && Boolean(dragState?.isDragging);
+              const isDraggingThisSlot =
+                dragState?.isDragging && dragState.sourceSlotId === slot.id;
+              const isHiddenForSwap = swapAnim?.targetSlotId === slot.id;
+              const isHovered =
+                hoveredSlotId === slot.id &&
+                Boolean(dragState?.isDragging) &&
+                dragState?.sourceSlotId !== slot.id;
               const isReady = (Boolean(activeCardId) && !placedCard) || isHovered;
               const slotDescription = describeItem(slot.targetKind, slot.targetValue);
 
@@ -391,10 +497,12 @@ export function Module1Numeros({
                 <div
                   key={slot.id}
                   className={`bg-cream ${
-                    isThreeCols ? 'px-2 py-3 sm:px-5 sm:py-4' : 'px-3 py-3.5 sm:px-5 sm:py-4'
-                  } flex flex-col items-center justify-between gap-2.5`}
+                    isThreeCols
+                      ? 'px-2.5 py-4 sm:px-6 sm:py-5'
+                      : 'px-4 py-4 sm:px-8 sm:py-5'
+                  } flex flex-col items-center justify-between gap-3`}
                 >
-                  <div className="min-h-[2.75rem] sm:min-h-[3.25rem] flex items-center justify-center">
+                  <div className="min-h-[3.25rem] sm:min-h-[3.75rem] flex items-center justify-center">
                     <RepresentationVisual
                       kind={slot.targetKind}
                       value={slot.targetValue}
@@ -409,15 +517,42 @@ export function Module1Numeros({
                       }}
                       type="button"
                       disabled={isSolved}
-                      onClick={() => handleSlotClick(slot)}
+                      onPointerDown={(e) => {
+                        if (isSolved || e.button !== 0) return;
+                        setDragState({
+                          card: placedCard,
+                          sourceSlotId: slot.id,
+                          pointerId: e.pointerId,
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          x: e.clientX,
+                          y: e.clientY,
+                          isDragging: false
+                        });
+                      }}
+                      onClick={() => {
+                        if (suppressNextClickRef.current) {
+                          suppressNextClickRef.current = false;
+                          return;
+                        }
+                        handleSlotClick(slot);
+                      }}
                       aria-label={
                         isSolved
                           ? `Carta ${describeItem(placedCard.kind, placedCard.value)} encaixada em ${slotDescription}`
-                          : `Devolver carta ${describeItem(placedCard.kind, placedCard.value)} do espaço de ${slotDescription}`
+                          : `Arrastar ou devolver carta ${describeItem(placedCard.kind, placedCard.value)} do espaço de ${slotDescription}`
                       }
-                      className={`${slotSizeClass} rounded-2xl p-0 border-0 bg-transparent shadow-sm transition-transform ${
-                        isHovered ? 'scale-105 ring-[3px] ring-hud-blue' : ''
-                      } ${isSolved ? 'cursor-default' : 'cursor-pointer'}`}
+                      className={`${slotSizeClass} rounded-2xl p-0 border-0 bg-transparent shadow-sm touch-none select-none transition-transform duration-150 ${
+                        isHiddenForSwap
+                          ? 'opacity-0'
+                          : isDraggingThisSlot
+                            ? 'opacity-25 scale-95 cursor-grabbing'
+                            : isHovered
+                              ? 'scale-105 ring-[3px] ring-hud-blue'
+                              : isSolved
+                                ? 'cursor-default'
+                                : 'cursor-grab hover:scale-[1.02]'
+                      }`}
                     >
                       <DeckRepresentationCard
                         kind={placedCard.kind}
@@ -438,7 +573,7 @@ export function Module1Numeros({
                       }
                       className={`${slotSizeClass} rounded-2xl border-[2.5px] border-solid flex items-center justify-center cursor-pointer transition-all ${
                         isHovered
-                          ? 'bg-sky-pastel/40 border-hud-blue scale-[1.03] shadow-md'
+                          ? 'bg-sky-pastel/40 border-hud-blue scale-[1.04] shadow-md'
                           : isReady
                             ? 'bg-sky-pastel/20 border-hud-blue hover:bg-sky-pastel/35'
                             : 'bg-card border-soft-border hover:border-hud-blue'
@@ -456,30 +591,22 @@ export function Module1Numeros({
         </section>
       </div>
 
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-0.75rem)] pointer-events-auto overflow-visible">
+      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] max-w-4xl pointer-events-auto overflow-visible">
         <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
         <nav
+          ref={toolbarRef}
           aria-label="Cartas disponíveis para arrastar ou selecionar"
           onClick={(e) => e.stopPropagation()}
-          className="relative z-10 rounded-[1.25rem] px-3 pb-2.5 pt-0 sm:px-7 sm:pb-3.5 shadow-xl overflow-visible"
+          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.5rem] rounded-[1.35rem] px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
+            hoveredToolbar ? 'ring-4 ring-sky-pastel/80 scale-[1.01]' : ''
+          }`}
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >
-          <div className="flex flex-nowrap items-end gap-2 sm:gap-3.5 overflow-visible">
-            {exercise.cards.map((card) => {
-              const alreadyPlaced = placedCardIds.has(card.id);
+          <div className="w-full flex flex-nowrap items-end justify-start gap-2 sm:gap-3.5 overflow-visible">
+            {unplacedCards.map((card) => {
               const isActive = activeCardId === card.id;
               const isBeingDragged =
                 dragState?.isDragging && dragState.card.id === card.id;
-
-              if (alreadyPlaced) {
-                return (
-                  <div
-                    key={card.id}
-                    aria-hidden="true"
-                    className="w-[5.15rem] h-[6.5rem] sm:w-[6.5rem] sm:h-[8rem] shrink-0 -mt-3 sm:-mt-5 pointer-events-none"
-                  />
-                );
-              }
 
               return (
                 <button
@@ -491,6 +618,7 @@ export function Module1Numeros({
                     if (isSolved || e.button !== 0) return;
                     setDragState({
                       card,
+                      sourceSlotId: null,
                       pointerId: e.pointerId,
                       startX: e.clientX,
                       startY: e.clientY,
@@ -508,7 +636,7 @@ export function Module1Numeros({
                     setActiveCardId((prev) => (prev === card.id ? null : card.id));
                     onHint('');
                   }}
-                  className={`w-[5.15rem] h-[6.5rem] sm:w-[6.5rem] sm:h-[8rem] shrink-0 -mt-3 sm:-mt-5 rounded-2xl p-0 border-0 bg-transparent touch-none select-none transition-transform duration-150 ${
+                  className={`flex-1 min-w-0 max-w-[6.75rem] sm:max-w-[8.25rem] md:max-w-[9rem] h-[6.25rem] sm:h-[7.5rem] md:h-[8.25rem] -mt-3 sm:-mt-4 rounded-2xl p-0 border-0 bg-transparent touch-none select-none transition-all duration-150 ${
                     isBeingDragged
                       ? 'opacity-30 scale-95 cursor-grabbing'
                       : isActive
@@ -524,10 +652,29 @@ export function Module1Numeros({
         </nav>
       </div>
 
+      {swapAnim && (
+        <div
+          aria-hidden="true"
+          className="fixed z-40 pointer-events-none"
+          style={{
+            left: swapAnim.fromLeft,
+            top: swapAnim.fromTop,
+            width: swapAnim.width,
+            height: swapAnim.height,
+            transform: swapAnim.started
+              ? `translate(${swapAnim.dx}px, ${swapAnim.dy}px)`
+              : 'translate(0px, 0px)',
+            transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+          }}
+        >
+          <DeckRepresentationCard kind={swapAnim.card.kind} value={swapAnim.card.value} />
+        </div>
+      )}
+
       {dragState?.isDragging && (
         <div
           aria-hidden="true"
-          className="fixed z-50 pointer-events-none w-[5.75rem] h-[7.15rem] sm:w-[6.75rem] sm:h-[8.35rem]"
+          className="fixed z-50 pointer-events-none w-[6.75rem] h-[6.75rem] sm:w-[8.25rem] sm:h-[8.25rem]"
           style={{
             left: dragState.x,
             top: dragState.y,
