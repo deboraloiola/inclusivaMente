@@ -356,9 +356,12 @@ export function Module1Numeros({
     };
   }, [dragState, isSolved, placements, exercise.slots]);
 
-  const gridColsClass =
-    exercise.slots.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2';
+  const gridColsClass = exercise.slots.length === 3 ? 'grid-cols-3' : 'grid-cols-2';
   const boardMaxWidthClass = exercise.slots.length === 3 ? 'max-w-2xl' : 'max-w-xl';
+  const isThreeCols = exercise.slots.length === 3;
+  const slotSizeClass = isThreeCols
+    ? 'w-full max-w-[5.75rem] h-[6.6rem] sm:w-[6.75rem] sm:max-w-none sm:h-[8.35rem]'
+    : 'w-[5.75rem] h-[7.15rem] sm:w-[6.75rem] sm:h-[8.35rem]';
 
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
@@ -387,7 +390,9 @@ export function Module1Numeros({
               return (
                 <div
                   key={slot.id}
-                  className="bg-cream px-3 py-3.5 sm:px-5 sm:py-4 flex flex-col items-center justify-between gap-2.5"
+                  className={`bg-cream ${
+                    isThreeCols ? 'px-2 py-3 sm:px-5 sm:py-4' : 'px-3 py-3.5 sm:px-5 sm:py-4'
+                  } flex flex-col items-center justify-between gap-2.5`}
                 >
                   <div className="min-h-[2.75rem] sm:min-h-[3.25rem] flex items-center justify-center">
                     <RepresentationVisual
@@ -410,7 +415,7 @@ export function Module1Numeros({
                           ? `Carta ${describeItem(placedCard.kind, placedCard.value)} encaixada em ${slotDescription}`
                           : `Devolver carta ${describeItem(placedCard.kind, placedCard.value)} do espaço de ${slotDescription}`
                       }
-                      className={`w-[5.75rem] h-[7.15rem] sm:w-[6.75rem] sm:h-[8.35rem] rounded-2xl p-0 border-0 bg-transparent shadow-sm transition-transform ${
+                      className={`${slotSizeClass} rounded-2xl p-0 border-0 bg-transparent shadow-sm transition-transform ${
                         isHovered ? 'scale-105 ring-[3px] ring-hud-blue' : ''
                       } ${isSolved ? 'cursor-default' : 'cursor-pointer'}`}
                     >
@@ -431,7 +436,7 @@ export function Module1Numeros({
                           ? `Colocar carta selecionada no espaço de ${slotDescription}`
                           : `Espaço vazio de ${slotDescription}`
                       }
-                      className={`w-[5.75rem] h-[7.15rem] sm:w-[6.75rem] sm:h-[8.35rem] rounded-2xl border-[2.5px] border-solid flex items-center justify-center cursor-pointer transition-all ${
+                      className={`${slotSizeClass} rounded-2xl border-[2.5px] border-solid flex items-center justify-center cursor-pointer transition-all ${
                         isHovered
                           ? 'bg-sky-pastel/40 border-hud-blue scale-[1.03] shadow-md'
                           : isReady
