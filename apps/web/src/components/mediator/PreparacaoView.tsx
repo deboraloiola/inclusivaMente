@@ -35,11 +35,6 @@ const MODOS: { id: ModoSensorialVisual; titulo: string; descricao: string }[] = 
     id: 'webar',
     titulo: 'Modo WebAR Portátil',
     descricao: 'Projeção local na mesa física com fallback automático para Mesa 3D.'
-  },
-  {
-    id: 'vr-box',
-    titulo: 'Modo Binóculo VR (Opcional)',
-    descricao: 'Uso breve (3 a 5 min), sem alça na cabeça e cenário estacionário.'
   }
 ];
 
@@ -51,7 +46,6 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
 
   const [subetapa, setSubetapa] = useState(activeFase?.subetapas?.[0] ?? '');
   const [modoVisual, setModoVisual] = useState<ModoSensorialVisual>('mesa-3d');
-  const [vrAceito, setVrAceito] = useState(false);
   const [arSupported, setArSupported] = useState<boolean>(false);
 
   useEffect(() => {
@@ -289,30 +283,10 @@ export function PreparacaoView({ modulo, onBack, onStartActivity }: PreparacaoVi
               })}
             </div>
 
-            {modoVisual === 'vr-box' && (
-              <label className="flex items-start gap-3 p-4 rounded-xl bg-yellow border-2 border-yellow-b cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={vrAceito}
-                  onChange={(e) => setVrAceito(e.target.checked)}
-                  className="mt-1 w-5 h-5 shrink-0"
-                />
-                <div className="space-y-1.5 text-sm font-bold text-ink">
-                  <div>Protocolo de Aceitação VR (obrigatório):</div>
-                  <ul className="m-0 pl-4 space-y-1 font-semibold">
-                    <li>Confirmei ausência de desconforto sensorial.</li>
-                    <li>O adulto acompanhará a criança durante o uso breve (3 a 5 min).</li>
-                    <li>O visor será usado sem prender alça na cabeça.</li>
-                  </ul>
-                </div>
-              </label>
-            )}
-
             <button
               type="button"
-              disabled={modoVisual === 'vr-box' && !vrAceito}
               onClick={() => onStartActivity({ faseId, subetapa, modoVisual })}
-              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b"
             >
               <span>Iniciar atividade</span>
               <ForwardIcon />

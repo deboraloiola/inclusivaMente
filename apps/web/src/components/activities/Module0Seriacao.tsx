@@ -11,7 +11,6 @@ interface Module0SeriacaoProps {
   round: number;
   modoVisual: ModoSensorialVisual;
   onExitAr: () => void;
-  onExitVr: () => void;
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
 }
@@ -73,7 +72,6 @@ export function Module0Seriacao({
   round,
   modoVisual,
   onExitAr,
-  onExitVr,
   onHint,
   onRoundComplete
 }: Module0SeriacaoProps) {
@@ -161,7 +159,6 @@ export function Module0Seriacao({
       <SensoryStage3D
         modoVisual={modoVisual}
         onExitAr={onExitAr}
-        onExitVr={onExitVr}
         onPlacedChange={setArPlaced}
         arOverlay={hudElement}
         cameraPosition={[0, 3.8, 6.4]}

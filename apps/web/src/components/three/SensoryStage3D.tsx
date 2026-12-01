@@ -16,7 +16,6 @@ import { useSensory } from '../../context/SensoryContext';
 interface SensoryStage3DProps {
   modoVisual: ModoSensorialVisual;
   onExitAr?: () => void;
-  onExitVr?: () => void;
   onPlacedChange?: (placed: boolean) => void;
   canPlaceInAr?: boolean;
   arOverlay?: React.ReactNode;
@@ -158,7 +157,6 @@ function XrWorld({
 export function SensoryStage3D({
   modoVisual,
   onExitAr,
-  onExitVr,
   onPlacedChange,
   canPlaceInAr = true,
   arOverlay,
@@ -308,24 +306,7 @@ export function SensoryStage3D({
         </div>
       )}
 
-      {modoVisual === 'vr-box' && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-30 flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-2xl bg-yellow border-2 border-yellow-b shadow-md">
-          <span className="text-xs sm:text-sm font-bold text-ink">
-            Modo Binóculo VR (3 a 5 min)
-          </span>
-          {onExitVr && (
-            <button
-              type="button"
-              onClick={onExitVr}
-              className="btn-pill bg-cream text-ink border-soft-border !min-h-[2.25rem] !py-0.5 !px-3 text-xs"
-            >
-              Sair do Binóculo
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className={`relative z-10 w-full h-full ${modoVisual === 'vr-box' ? 'grid grid-cols-2 divide-x-4 divide-[#2D3138]' : ''}`}>
+      <div className="relative z-10 w-full h-full">
         <Canvas
           dpr={[1, 1.75]}
           shadows={!inXrSession}
@@ -382,15 +363,6 @@ export function SensoryStage3D({
             </XRDomOverlay>
           </XR>
         </Canvas>
-
-        {modoVisual === 'vr-box' && (
-          <div className="flex flex-col items-center justify-center p-4 text-center bg-card">
-            <p className="font-extrabold text-base m-0">Visão Estereoscópica Opcional</p>
-            <p className="text-sm text-ink-muted m-0 mt-1 max-w-[32ch]">
-              Use apenas com acompanhamento do mediador e sem alça na cabeça.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

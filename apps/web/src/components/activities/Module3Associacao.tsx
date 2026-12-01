@@ -16,7 +16,6 @@ interface Module3AssociacaoProps {
   round: number;
   modoVisual: ModoSensorialVisual;
   onExitAr: () => void;
-  onExitVr: () => void;
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
 }
@@ -52,7 +51,6 @@ export function Module3Associacao({
   round,
   modoVisual,
   onExitAr,
-  onExitVr,
   onHint,
   onRoundComplete
 }: Module3AssociacaoProps) {
@@ -78,7 +76,6 @@ export function Module3Associacao({
         <SensoryStage3D
           modoVisual={modoVisual}
           onExitAr={onExitAr}
-          onExitVr={onExitVr}
           onPlacedChange={setArPlaced}
           arOverlay={hudElement}
         >
@@ -115,7 +112,7 @@ export function Module3Associacao({
 
     return (
       <div className="flex flex-col justify-between gap-4 flex-1">
-        <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
+        <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr}>
           <mesh position={[0, 0.9, -0.6]} castShadow receiveShadow>
             <boxGeometry args={[2.6, 1.6, 1.8]} />
             <meshStandardMaterial color="#F5E07E" roughness={0.7} />

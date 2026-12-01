@@ -13,7 +13,6 @@ interface Module4DecimalProps {
   round: number;
   modoVisual: ModoSensorialVisual;
   onExitAr: () => void;
-  onExitVr: () => void;
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
 }
@@ -24,7 +23,6 @@ export function Module4Decimal({
   round,
   modoVisual,
   onExitAr,
-  onExitVr,
   onHint,
   onRoundComplete
 }: Module4DecimalProps) {
@@ -41,7 +39,7 @@ export function Module4Decimal({
 
     return (
       <div className="flex flex-col justify-between gap-4 flex-1">
-        <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
+        <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr}>
           <ProceduralAbacus3D
             centenas={centenasCount}
             dezenas={dezenasCount}
@@ -138,7 +136,6 @@ export function Module4Decimal({
         <SensoryStage3D
           modoVisual={modoVisual}
           onExitAr={onExitAr}
-          onExitVr={onExitVr}
           onPlacedChange={setArPlaced}
           arOverlay={hudElement}
         >
@@ -189,7 +186,7 @@ export function Module4Decimal({
 
   return (
     <div className="flex flex-col justify-between gap-4 flex-1">
-      <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr} onExitVr={onExitVr}>
+      <SensoryStage3D modoVisual={modoVisual} onExitAr={onExitAr}>
         {Array.from({ length: dezenasCount }).map((_, idx) => (
           <DezenaMesh key={`d-${idx}`} position={[-1.8 + idx * 0.65, 1.25, 0]} />
         ))}

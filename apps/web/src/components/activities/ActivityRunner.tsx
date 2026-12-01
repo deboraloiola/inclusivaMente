@@ -123,7 +123,6 @@ export function ActivityRunner({
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
-          onExitVr={() => setModoVisual('mesa-3d')}
           onHint={setHint}
           onRoundComplete={handleRoundComplete}
         />
@@ -157,7 +156,6 @@ export function ActivityRunner({
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
-          onExitVr={() => setModoVisual('mesa-3d')}
           onHint={setHint}
           onRoundComplete={handleRoundComplete}
         />
@@ -171,7 +169,6 @@ export function ActivityRunner({
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
-          onExitVr={() => setModoVisual('mesa-3d')}
           onHint={setHint}
           onRoundComplete={handleRoundComplete}
         />
@@ -194,7 +191,6 @@ export function ActivityRunner({
           round={round}
           modoVisual={modoVisual}
           onExitAr={() => setModoVisual('mesa-3d')}
-          onExitVr={() => setModoVisual('mesa-3d')}
           onHint={setHint}
           onRoundComplete={handleRoundComplete}
         />

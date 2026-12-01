@@ -10,7 +10,6 @@ interface Module6GeometriaProps {
   round: number;
   modoVisual: ModoSensorialVisual;
   onExitAr: () => void;
-  onExitVr: () => void;
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
 }
@@ -28,7 +27,6 @@ export function Module6Geometria({
   round,
   modoVisual,
   onExitAr,
-  onExitVr,
   onHint,
   onRoundComplete
 }: Module6GeometriaProps) {
@@ -91,7 +89,6 @@ export function Module6Geometria({
         <SensoryStage3D
           modoVisual={modoVisual}
           onExitAr={onExitAr}
-          onExitVr={onExitVr}
           onPlacedChange={setArPlaced}
           arOverlay={sliderCard}
           cameraPosition={[0, 5.2, 6.2]}
@@ -136,7 +133,6 @@ export function Module6Geometria({
       <SensoryStage3D
         modoVisual={modoVisual}
         onExitAr={onExitAr}
-        onExitVr={onExitVr}
         onPlacedChange={setArPlaced}
         arOverlay={quizOverlay}
         cameraPosition={[0, 4.6, 5.8]}

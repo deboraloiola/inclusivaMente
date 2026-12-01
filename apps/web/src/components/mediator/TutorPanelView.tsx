@@ -50,35 +50,24 @@ export function TutorPanelView({ aluno, onBack }: TutorPanelViewProps) {
           </p>
         </header>
 
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="card-tactile p-6 space-y-3">
-            <h2 className="text-lg font-extrabold m-0">Resumo do perfil</h2>
-            <ul className="m-0 pl-5 text-sm space-y-2 font-semibold text-ink-muted">
-              <li>Faixa etária: {aluno.faixaEtaria} anos</li>
-              <li>
-                Estilo visual:{' '}
-                {prefs.temaVisual === 'cartoon'
-                  ? 'Cartoon'
-                  : prefs.temaVisual === 'flat'
-                  ? 'Flat'
-                  : 'Padrão'}
-              </li>
-              <li>
-                Modo visual ativo:{' '}
-                {prefs.lowSensory ? 'Low-Sensory' : prefs.highContrast ? 'Alto Contraste' : 'Tema Pastel Padrão'}
-              </li>
-              <li>Fonte OpenDyslexic: {prefs.openDyslexic ? 'Ativada' : 'Desativada'}</li>
-            </ul>
-          </div>
-
-          <div className="card-tactile p-6 space-y-3">
-            <h2 className="text-lg font-extrabold m-0">Protocolo de Aceitação VR (Modo Binóculo)</h2>
-            <ul className="m-0 pl-5 text-sm space-y-2 max-w-[54ch]">
-              <li>Triagem sensorial prévia com o mediador.</li>
-              <li>Habituação curta de 3 a 5 minutos sem alça na cabeça.</li>
-              <li>Cenário estacionário 3DoF com saída em 1 toque.</li>
-            </ul>
-          </div>
+        <section className="card-tactile p-6 space-y-3">
+          <h2 className="text-lg font-extrabold m-0">Resumo do perfil</h2>
+          <ul className="m-0 pl-5 text-sm space-y-2 font-semibold text-ink-muted">
+            <li>Faixa etária: {aluno.faixaEtaria} anos</li>
+            <li>
+              Estilo visual:{' '}
+              {prefs.temaVisual === 'cartoon'
+                ? 'Cartoon'
+                : prefs.temaVisual === 'flat'
+                ? 'Flat'
+                : 'Padrão'}
+            </li>
+            <li>
+              Modo visual ativo:{' '}
+              {prefs.lowSensory ? 'Low-Sensory' : prefs.highContrast ? 'Alto Contraste' : 'Tema Pastel Padrão'}
+            </li>
+            <li>Fonte OpenDyslexic: {prefs.openDyslexic ? 'Ativada' : 'Desativada'}</li>
+          </ul>
         </section>
 
         <section className="card-tactile p-6 flex flex-wrap items-center justify-between gap-4">

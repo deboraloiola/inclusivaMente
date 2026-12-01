@@ -1,4 +1,4 @@
-export type ModoSensorialVisual = 'mesa-3d' | 'webar' | 'vr-box';
+export type ModoSensorialVisual = 'mesa-3d' | 'webar';
 
 export interface ModuloCatalogo {
   id: string;
