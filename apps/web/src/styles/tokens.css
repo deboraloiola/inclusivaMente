@@ -198,21 +198,61 @@ body.theme-cartoon:not(.high-contrast) .cartoon-decorated {
 }
 
 body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile {
-  background-color: #FFF8E6;
-  border: 2px dashed rgba(62, 55, 48, 0.52);
-  border-radius: 0;
-  box-shadow: 3px 3px 0 rgba(62, 55, 48, 0.14);
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 2rem;
+  color: #24211E;
+  --sticker-bg: #FBE6A2;
+  filter: drop-shadow(0 6px 4px rgba(45, 42, 38, 0.2));
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--sticker-bg);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%);
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:nth-child(4n + 1) {
+  --sticker-bg: #FBE6A2;
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:nth-child(4n + 2) {
+  --sticker-bg: #BCEEE2;
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:nth-child(4n + 3) {
+  --sticker-bg: #C3E2FA;
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:nth-child(4n + 4) {
+  --sticker-bg: #E2CDF8;
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile.bg-mint,
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile[aria-pressed='true'] {
+  --sticker-bg: #B9E8BE;
+  filter: drop-shadow(0 8px 6px rgba(46, 122, 38, 0.28));
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile:hover {
+  transform: translateY(-2px);
+}
+
+body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile .text-ink-muted {
+  color: #3A342E;
 }
 
 body.theme-cartoon:not(.dyslexia-mode) .card-tactile .card-tactile {
   font-family: 'Gaegu', 'Patrick Hand', cursive;
   font-size: 1.06rem;
-}
-
-body.theme-cartoon:not(.high-contrast) .card-tactile .card-tactile.bg-mint {
-  background-color: #DDF2D8;
-  border: 2px dashed #2E7A26;
-  box-shadow: 3px 3px 0 rgba(46, 122, 38, 0.22);
 }
 
 .cartoon-auto-canvas {
