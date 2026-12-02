@@ -366,8 +366,16 @@ export function Module4Decimal({
           onPlacedChange={setArPlaced}
           arTopOverlay={
             <div className="flex justify-center">
-              <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
-                <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+              <div className="card-tactile bg-cream px-5 py-3 text-center shadow-md pointer-events-auto space-y-1.5">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-amber/70 border border-amber-b text-ink text-sm font-extrabold">
+                    Ábaco 3D
+                  </span>
+                  <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-sky-pastel/75 border border-sky-pastel-b text-ink text-sm font-extrabold">
+                    {(round % ABACUS_TARGETS.length) + 1} de {ABACUS_TARGETS.length}
+                  </span>
+                </div>
+                <p className="text-lg sm:text-2xl font-extrabold text-ink m-0">
                   Monte {target} no ábaco
                 </p>
               </div>
@@ -495,8 +503,16 @@ export function Module4Decimal({
         onPlacedChange={setArPlaced}
         arTopOverlay={
           <div className="flex justify-center">
-            <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
-              <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+            <div className="card-tactile bg-cream px-5 py-3 text-center shadow-md pointer-events-auto space-y-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-amber/70 border border-amber-b text-ink text-sm font-extrabold">
+                  Dezena e Unidade
+                </span>
+                <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-sky-pastel/75 border border-sky-pastel-b text-ink text-sm font-extrabold">
+                  {(round % DOURADO_TARGETS.length) + 1} de {DOURADO_TARGETS.length}
+                </span>
+              </div>
+              <p className="text-lg sm:text-2xl font-extrabold text-ink m-0">
                 Monte {target} usando o Material Dourado
               </p>
             </div>

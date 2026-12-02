@@ -5,6 +5,7 @@ import { BackIcon, EyeIcon, VolumeIcon } from '../hud/AppIcons';
 
 interface ActivityShellProps {
   prompt: string;
+  faseLabel?: string;
   round?: number;
   totalRounds?: number;
   hint?: string;
@@ -16,6 +17,9 @@ interface ActivityShellProps {
 
 export function ActivityShell({
   prompt,
+  faseLabel,
+  round,
+  totalRounds,
   ritmo = 'padrao',
   transitionKey,
   onExit,
@@ -72,26 +76,42 @@ export function ActivityShell({
         </header>
 
         {showPrompt && (
-          <div className="card-tactile bg-cream px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-            <h1 className="text-xl sm:text-2xl font-extrabold leading-snug m-0 max-w-[54ch]">
-              {prompt}
-            </h1>
-            {ttsSupported && (
-              <button
-                type="button"
-                onClick={() =>
-                  speakText(prompt, {
-                    volume: prefs.volVoz > 0 ? prefs.volVoz : 85,
-                    ritmo
-                  })
-                }
-                className="btn-pill bg-card text-ink border-soft-border !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm shrink-0"
-                aria-label="Ouvir enunciado"
-              >
-                <VolumeIcon />
-                <span>Ouvir</span>
-              </button>
+          <div className="card-tactile bg-cream px-5 py-3.5 space-y-2 shadow-sm">
+            {(faseLabel || (typeof round === 'number' && typeof totalRounds === 'number' && totalRounds > 1)) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {faseLabel && (
+                  <span className="inline-flex items-center px-3.5 py-0.5 rounded-full bg-amber/70 border border-amber-b text-ink text-sm sm:text-base font-extrabold leading-snug">
+                    {faseLabel}
+                  </span>
+                )}
+                {typeof round === 'number' && typeof totalRounds === 'number' && totalRounds > 1 && (
+                  <span className="inline-flex items-center px-3.5 py-0.5 rounded-full bg-sky-pastel/75 border border-sky-pastel-b text-ink text-sm sm:text-base font-extrabold leading-snug">
+                    {round + 1} de {totalRounds}
+                  </span>
+                )}
+              </div>
             )}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-2xl sm:text-[1.75rem] font-extrabold leading-snug m-0 max-w-[54ch]">
+                {prompt}
+              </h1>
+              {ttsSupported && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakText(prompt, {
+                      volume: prefs.volVoz > 0 ? prefs.volVoz : 85,
+                      ritmo
+                    })
+                  }
+                  className="btn-pill bg-card text-ink border-soft-border !min-h-[2.4rem] !py-1 !px-3.5 text-sm sm:text-base shrink-0"
+                  aria-label="Ouvir enunciado"
+                >
+                  <VolumeIcon />
+                  <span>Ouvir</span>
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>

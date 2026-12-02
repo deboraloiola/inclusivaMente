@@ -334,10 +334,16 @@ export function ActivityRunner({
   const seriacaoComCor = currentItem?.comCor ?? true;
 
   const isActiveArPhase = currentPhaseSupportsAr && modoVisual === 'webar';
+  const rawFaseTitle = currentCatalogFase?.titulo ?? '';
+  const nivelMatch = rawFaseTitle.match(/Nível\s+\d+/i);
+  const faseLabel = nivelMatch
+    ? nivelMatch[0]
+    : rawFaseTitle || `Fase ${faseIndex + 1}`;
 
   return (
     <ActivityShell
       prompt={prompt}
+      faseLabel={faseLabel}
       round={round}
       totalRounds={totalRounds}
       hint={hint}
