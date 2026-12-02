@@ -195,14 +195,14 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             animation={current.animation}
             preloadAnimations={ONBOARDING_ANIMATIONS}
             paused={isAnimationPaused}
-            className="w-[min(14.5rem,56vw)] h-[min(14.5rem,56vw)] sm:w-[20rem] sm:h-[20rem] md:w-96 md:h-96 self-end mt-auto -mr-4 sm:-mr-6 md:self-auto md:mt-0 md:mr-0"
+            className="w-[min(27rem,92vw)] h-[min(27rem,92vw)] max-h-[44dvh] sm:w-[26rem] sm:h-[26rem] sm:max-h-none md:w-96 md:h-96 self-end mt-auto -mr-10 -mb-6 pointer-events-none md:self-auto md:mt-0 md:mr-0 md:mb-0"
           />
         )}
       </section>
 
       <footer
-        className={`w-full ${containerWidthClass} mx-auto shrink-0 flex flex-wrap items-center justify-between gap-3 pt-2 pb-[max(0.25rem,env(safe-area-inset-bottom))] ${
-          current.showThemePicker ? 'sticky bottom-0 z-20' : ''
+        className={`relative z-20 w-full ${containerWidthClass} mx-auto shrink-0 flex flex-wrap items-center justify-between gap-3 pt-2 pb-[max(0.25rem,env(safe-area-inset-bottom))] ${
+          current.showThemePicker ? 'sticky bottom-0' : ''
         }`}
       >
         <div className="flex gap-2" aria-hidden="true">
