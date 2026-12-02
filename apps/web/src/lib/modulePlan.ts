@@ -11,7 +11,6 @@ const PHASES_WITH_3D_AR = new Set([
   'seriacao-2-cilindros',
   'seriacao-3-cilindros',
   'seriacao-4-cilindros',
-  'seriacao-5-cilindros',
   'dourado-exploracao',
   'cachorros-casinha',
   'casinha-nivel-1',

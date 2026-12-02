@@ -256,7 +256,7 @@ function XrWorld({
           enableDamping
           dampingFactor={0.08}
           minDistance={3.5}
-          maxDistance={12}
+          maxDistance={32}
           maxPolarAngle={Math.PI / 2.15}
         />
       )}

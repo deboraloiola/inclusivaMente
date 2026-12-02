@@ -48,12 +48,6 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
         titulo: 'Fase 4: 4 cilindros',
         descricao: 'Ordenar 4 cilindros 3D do menor para o maior',
         exercicios: 3
-      },
-      {
-        id: 'seriacao-5-cilindros',
-        titulo: 'Fase 5: 5 cilindros',
-        descricao: 'Ordenar 5 cilindros 3D do menor para o maior',
-        exercicios: 3
       }
     ]
   },

@@ -27,13 +27,12 @@ interface Module0SeriacaoProps {
   onRoundComplete: () => void;
 }
 
-type CylinderCount = 2 | 3 | 4 | 5;
+type CylinderCount = 2 | 3 | 4;
 
 const HEIGHTS_BY_COUNT: Record<CylinderCount, number[]> = {
   2: [0.95, 2.05],
   3: [0.75, 1.4, 2.05],
-  4: [0.65, 1.15, 1.65, 2.15],
-  5: [0.6, 1.0, 1.4, 1.8, 2.2]
+  4: [0.65, 1.15, 1.65, 2.15]
 };
 
 const YES_NO_ROUNDS: { heights: [number, number]; isOrdered: boolean }[] = [
@@ -132,11 +131,38 @@ function CylinderDropProjector({
   return null;
 }
 
+function CylinderCameraRig({ slotCount }: { slotCount: number }) {
+  const { camera, gl, size } = useThree();
+
+  useEffect(() => {
+    if (gl.xr.isPresenting) return;
+    const persp = camera as THREE.PerspectiveCamera;
+    const aspect = Math.max(0.35, size.width / Math.max(1, size.height));
+    const vFovRad = ((persp.fov || 42) * Math.PI) / 180;
+    const tanHalfV = Math.tan(vFovRad / 2);
+    const tanHalfH = tanHalfV * aspect;
+
+    const baseWidth = slotCount * 1.4 + 1.0;
+    const halfWidth = (baseWidth / 2) * 1.24;
+    const distH = halfWidth / tanHalfH;
+    const distV = 2.65 / tanHalfV;
+    const dist = Math.max(distH, distV, 6.4);
+
+    const targetY = 0.7;
+    camera.position.set(0, targetY + dist * 0.62, dist * 0.78);
+    camera.lookAt(0, targetY, 0);
+    if ('updateProjectionMatrix' in camera) {
+      persp.updateProjectionMatrix();
+    }
+  }, [camera, gl, size.width, size.height, slotCount]);
+
+  return null;
+}
+
 function parseCountFromFaseId(faseId: string): CylinderCount {
   if (faseId === 'seriacao-2-cilindros') return 2;
   if (faseId === 'seriacao-3-cilindros') return 3;
   if (faseId === 'seriacao-4-cilindros') return 4;
-  if (faseId === 'seriacao-5-cilindros') return 5;
   return 2;
 }
 
@@ -151,18 +177,10 @@ function getDeckOrder(heights: number[], round: number): number[] {
     ];
     return patterns[round % patterns.length].map((i) => heights[i]);
   }
-  if (n === 4) {
-    const patterns = [
-      [2, 0, 3, 1],
-      [3, 1, 0, 2],
-      [1, 3, 2, 0]
-    ];
-    return patterns[round % patterns.length].map((i) => heights[i]);
-  }
   const patterns = [
-    [3, 0, 4, 1, 2],
-    [4, 2, 0, 3, 1],
-    [2, 4, 1, 3, 0]
+    [2, 0, 3, 1],
+    [3, 1, 0, 2],
+    [1, 3, 2, 0]
   ];
   return patterns[round % patterns.length].map((i) => heights[i]);
 }
@@ -514,10 +532,10 @@ export function Module0Seriacao({
       <nav
         aria-label="Cartas de cilindros disponíveis"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full rounded-t-[1.25rem] rounded-b-none px-3 pb-3 pt-0 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
+        className="relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
         style={{ backgroundColor: 'var(--deck-navy)' }}
       >
-        <div className="max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-2 sm:gap-3.5 overflow-x-auto sm:overflow-visible pt-1 min-h-[6.5rem] sm:min-h-[7.75rem]">
+        <div className="w-full max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-2 sm:gap-3.5 overflow-visible">
           {deckHeights
             .filter((h) => !placed.some((v) => v !== null && Math.abs(v - h) < 0.01))
             .map((h, i) => {
@@ -557,7 +575,7 @@ export function Module0Seriacao({
                     onHint('');
                   }}
                   style={{ touchAction: 'none' }}
-                  className={`w-[4.75rem] h-[7.25rem] sm:w-[6rem] sm:h-[8.5rem] shrink-0 -mt-3 sm:-mt-4 rounded-2xl p-1.5 bg-cream border-[2.5px] border-b-[4px] border-ink/75 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-transform duration-150 ${
+                  className={`flex-1 min-w-0 max-w-[5.25rem] h-[7.25rem] sm:max-w-[6rem] sm:h-[8.5rem] -mt-3 sm:-mt-4 rounded-2xl p-1.5 bg-cream border-[2.5px] border-b-[4px] border-ink/75 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-transform duration-150 ${
                     isDraggingThis
                       ? 'opacity-35 scale-95'
                       : isActive
@@ -626,14 +644,11 @@ export function Module0Seriacao({
             {dragPreview}
           </div>
         }
-        cameraPosition={[
-          0,
-          isYesNoStage ? 2.35 : 2.45,
-          isYesNoStage ? 6.4 : cylinderCount >= 5 ? 8.2 : cylinderCount === 4 ? 7.4 : 6.6
-        ]}
-        cameraTarget={[0, 0.85, 0]}
+        cameraPosition={[0, 5.2, 6.5]}
+        cameraTarget={[0, 0.7, 0]}
         lockCamera
       >
+        <CylinderCameraRig slotCount={isYesNoStage ? 2 : cylinderCount} />
         <group ref={sceneGroupRef}>
           {!isYesNoStage && (
             <>
