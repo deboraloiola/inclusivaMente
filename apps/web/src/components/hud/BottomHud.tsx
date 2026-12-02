@@ -1,4 +1,5 @@
 import React from 'react';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from './CelebrationBunnyPeek';
 import {
   CentenaPlate,
@@ -72,6 +73,7 @@ export function BottomHud({
                 aria-pressed={isActive}
                 onClick={(e) => {
                   e.stopPropagation();
+                  playUiSound('click');
                   onSelectSlot(slot.id);
                 }}
                 className={`hud-slot shrink-0 flex flex-col items-center justify-between px-2.5 pt-2 pb-1.5 ${

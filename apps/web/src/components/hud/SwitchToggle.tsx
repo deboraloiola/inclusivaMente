@@ -1,4 +1,5 @@
 import { useSensory } from '../../context/SensoryContext';
+import { playToggleSound } from '../../lib/uiSounds';
 
 interface SwitchToggleProps {
   checked: boolean;
@@ -56,7 +57,10 @@ export function SwitchToggle({
       disabled={disabled}
       data-on={checked ? 'true' : 'false'}
       onClick={() => {
-        if (!disabled) onChange(!checked);
+        if (!disabled) {
+          playToggleSound(!checked);
+          onChange(!checked);
+        }
       }}
       style={{
         width: '54px',

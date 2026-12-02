@@ -10,6 +10,7 @@ import {
   type Module1SlotSpec,
   type RepresentationKind
 } from '../../lib/module1Levels';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
 interface Module1NumerosProps {
@@ -336,10 +337,12 @@ export function Module1Numeros({
     const nextPlacements: Record<string, string> = { ...placements };
     const existingInTarget = nextPlacements[targetSlotId];
 
+    let didSwap = false;
     if (sourceSlotId) {
       delete nextPlacements[sourceSlotId];
       if (existingInTarget && existingInTarget !== cardId) {
         nextPlacements[sourceSlotId] = existingInTarget;
+        didSwap = true;
         const displacedCard = cardById.get(existingInTarget);
         if (displacedCard) {
           triggerSwapAnimation(displacedCard, targetSlotId, sourceSlotId);
@@ -356,6 +359,7 @@ export function Module1Numeros({
     nextPlacements[targetSlotId] = cardId;
     setPlacements(nextPlacements);
     setActiveCardId(null);
+    playUiSound(didSwap ? 'swap' : 'slotPlace');
     evaluatePlacements(nextPlacements);
   }
 
@@ -365,6 +369,7 @@ export function Module1Numeros({
     delete nextPlacements[slotId];
     setPlacements(nextPlacements);
     setActiveCardId(null);
+    playUiSound('clickSoft');
     onHint('');
   }
 
@@ -645,6 +650,7 @@ export function Module1Numeros({
                       suppressNextClickRef.current = false;
                       return;
                     }
+                    playUiSound('click');
                     setActiveCardId((prev) => (prev === card.id ? null : card.id));
                     onHint('');
                   }}

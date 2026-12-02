@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { DezenaRod, UnidadeBlock } from '../hud/GoldenBeadVisuals';
 import { SensoryStage3D } from '../three/SensoryStage3D';
@@ -197,6 +198,7 @@ export function Module4Decimal({
       setPlacedPieces((prev) => {
         const countOfKind = prev.filter((item) => item.piece === piece).length;
         if (countOfKind >= 9) return prev;
+        playUiSound('slotPlace');
         const position = customPosition ?? getDefaultPiecePosition(piece, prev);
         nextPieceIdRef.current += 1;
         const nextItems: PlacedGoldenPiece[] = [
@@ -303,24 +305,42 @@ export function Module4Decimal({
                   label: 'Centena',
                   value: centenasCount,
                   tone: 'bg-sky-pastel border-sky-pastel-b',
-                  dec: () => setCentenasCount((v) => Math.max(0, v - 1)),
-                  inc: () => setCentenasCount((v) => Math.min(9, v + 1))
+                  dec: () => {
+                    playUiSound('clickSoft');
+                    setCentenasCount((v) => Math.max(0, v - 1));
+                  },
+                  inc: () => {
+                    playUiSound('slotPlace');
+                    setCentenasCount((v) => Math.min(9, v + 1));
+                  }
                 },
                 {
                   key: 'dezena',
                   label: 'Dezena',
                   value: dezenasCount,
                   tone: 'bg-amber border-amber-b',
-                  dec: () => setDezenasCount((v) => Math.max(0, v - 1)),
-                  inc: () => setDezenasCount((v) => Math.min(9, v + 1))
+                  dec: () => {
+                    playUiSound('clickSoft');
+                    setDezenasCount((v) => Math.max(0, v - 1));
+                  },
+                  inc: () => {
+                    playUiSound('slotPlace');
+                    setDezenasCount((v) => Math.min(9, v + 1));
+                  }
                 },
                 {
                   key: 'unidade',
                   label: 'Unidade',
                   value: unidadesCount,
                   tone: 'bg-mint border-mint-b',
-                  dec: () => setUnidadesCount((v) => Math.max(0, v - 1)),
-                  inc: () => setUnidadesCount((v) => Math.min(9, v + 1))
+                  dec: () => {
+                    playUiSound('clickSoft');
+                    setUnidadesCount((v) => Math.max(0, v - 1));
+                  },
+                  inc: () => {
+                    playUiSound('slotPlace');
+                    setUnidadesCount((v) => Math.min(9, v + 1));
+                  }
                 }
               ] as const
             ).map((col) => (
@@ -402,12 +422,14 @@ export function Module4Decimal({
             unidades={unidadesCount}
             onIncrementRod={(rod) => {
               if (isSolved) return;
+              playUiSound('slotPlace');
               if (rod === 'unidade') setUnidadesCount((v) => Math.min(9, v + 1));
               if (rod === 'dezena') setDezenasCount((v) => Math.min(9, v + 1));
               if (rod === 'centena') setCentenasCount((v) => Math.min(9, v + 1));
             }}
             onDecrementRod={(rod) => {
               if (isSolved) return;
+              playUiSound('clickSoft');
               if (rod === 'unidade') setUnidadesCount((v) => Math.max(0, v - 1));
               if (rod === 'dezena') setDezenasCount((v) => Math.max(0, v - 1));
               if (rod === 'centena') setCentenasCount((v) => Math.max(0, v - 1));
@@ -467,6 +489,7 @@ export function Module4Decimal({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
+                  playUiSound('click');
                   setActiveId((prev) => (prev === item.id ? null : item.id));
                   onHint('');
                 }}

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { playUiSound } from '../../lib/uiSounds';
 import { ForwardIcon } from './AppIcons';
 import { MascotSequence } from './MascotSequence';
 
@@ -11,6 +12,14 @@ interface CelebrationBunnyPeekProps {
 export function CelebrationBunnyPeek({ visible, onContinue }: CelebrationBunnyPeekProps) {
   const { prefs } = useSensory();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const wasVisibleRef = useRef(false);
+
+  useEffect(() => {
+    if (visible && !wasVisibleRef.current) {
+      playUiSound('roundSuccess');
+    }
+    wasVisibleRef.current = visible;
+  }, [visible]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;

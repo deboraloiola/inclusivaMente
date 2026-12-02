@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { playUiSound } from '../../lib/uiSounds';
 import { BackIcon, CheckIcon, RepeatIcon } from '../hud/AppIcons';
 import { MascotSequence } from '../hud/MascotSequence';
 
@@ -16,6 +17,10 @@ export function CelebrationView({
 }: CelebrationViewProps) {
   const { prefs } = useSensory();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    playUiSound('activitySuccess');
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;

@@ -2,6 +2,7 @@ import type React from 'react';
 import { useId } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { syncBackgroundMusic } from '../../lib/bgMusic';
+import { playUiSound } from '../../lib/uiSounds';
 import { SwitchToggle } from '../hud/SwitchToggle';
 
 export function SensorySwitchesList() {
@@ -209,7 +210,26 @@ export function SensorySwitchesList() {
       </div>
 
       <div style={rowStyle} className="p-4 rounded-2xl space-y-3.5">
-        <div className="font-extrabold text-[0.95rem]">Controles de áudio</div>
+        <div className="flex items-center justify-between gap-3">
+          <div id={`${baseId}-mute-all`} className="font-extrabold text-[0.95rem]">
+            Controles de áudio
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+            <span style={{ color: mutedColor }}>Silenciar tudo</span>
+            <SwitchToggle
+              checked={prefs.volEfeitos === 0 && prefs.volMusica === 0 && prefs.volVoz === 0 && !prefs.ttsAtivo}
+              ariaLabel="Silenciar todos os sons"
+              onChange={(muteAll) => {
+                if (muteAll) {
+                  updatePrefs({ volEfeitos: 0, volMusica: 0, volVoz: 0, ttsAtivo: false });
+                  syncBackgroundMusic(0, prefs.lowSensory);
+                } else {
+                  updatePrefs({ volEfeitos: 70, volMusica: 0, volVoz: 85 });
+                }
+              }}
+            />
+          </label>
+        </div>
         <div className="space-y-3">
           {volumeControls.map(({ key, label, value }) => {
             const sliderId = `${baseId}-${key}`;
@@ -235,6 +255,8 @@ export function SensorySwitchesList() {
                     updatePrefs({ [key]: nextValue });
                     if (key === 'volMusica') {
                       syncBackgroundMusic(nextValue, prefs.lowSensory);
+                    } else if (key === 'volEfeitos' && nextValue > 0) {
+                      playUiSound('click', { volume: nextValue, lowSensory: prefs.lowSensory });
                     }
                   }}
                   style={{ accentColor }}

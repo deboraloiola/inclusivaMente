@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import {
   DropShadowSpot3D,
@@ -457,6 +458,7 @@ export function CasinhaAnimaisActivity({
 
   function addAnimal(kind: CasinhaAnimalKind, position?: [number, number, number]) {
     if (isSolved || placedItems.length >= 10) return;
+    playUiSound('slotPlace');
     const finalPosition = position ?? getFallbackPosition(placedItems.length);
     setPlacedItems((prev) =>
       resolveOverlapPositions(
@@ -469,6 +471,7 @@ export function CasinhaAnimaisActivity({
 
   function removeAnimalById(id: number) {
     if (isSolved) return;
+    playUiSound('clickSoft');
     setPlacedItems((prev) => prev.filter((item) => item.id !== id));
   }
 
@@ -595,6 +598,7 @@ export function CasinhaAnimaisActivity({
                 onClick={(e) => {
                   e.stopPropagation();
                   if (suppressClickRef.current || isSolved) return;
+                  playUiSound('click');
                   setSelectedKind((prev) => (prev === kind ? null : kind));
                 }}
                 className={`w-[5.75rem] h-[5.75rem] sm:w-[6.75rem] sm:h-[6.75rem] shrink-0 rounded-[1.25rem] p-2 transition-transform touch-none select-none cursor-grab active:cursor-grabbing ${

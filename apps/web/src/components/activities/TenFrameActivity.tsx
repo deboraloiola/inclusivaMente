@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
 interface TenFrameActivityProps {
@@ -220,6 +221,7 @@ export function TenFrameActivity({
     if (!card) return;
     setPlacedCardId(cardId);
     setActiveCardId(null);
+    playUiSound('slotPlace');
     if (card.value === target) {
       onHint('');
     } else {
@@ -230,6 +232,7 @@ export function TenFrameActivity({
   function returnCardToToolbar() {
     setPlacedCardId(null);
     setActiveCardId(null);
+    playUiSound('clickSoft');
     onHint('');
   }
 
@@ -494,6 +497,7 @@ export function TenFrameActivity({
                       suppressNextClickRef.current = false;
                       return;
                     }
+                    playUiSound('click');
                     setActiveCardId((prev) => (prev === card.id ? null : card.id));
                     onHint('');
                   }}

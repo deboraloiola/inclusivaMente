@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { getCanonicalDotRows } from '../../lib/module1Levels';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
 interface Module5OperacoesProps {
@@ -195,6 +196,7 @@ export function Module5Operacoes({
     if (!card) return;
     setPlacedCardId(cardId);
     setActiveCardId(null);
+    playUiSound('slotPlace');
     if (card.value === problem.ans) {
       onHint('');
     } else {
@@ -412,6 +414,7 @@ export function Module5Operacoes({
                       suppressNextClickRef.current = false;
                       return;
                     }
+                    playUiSound('click');
                     setActiveCardId((prev) => (prev === card.id ? null : card.id));
                     onHint('');
                   }}

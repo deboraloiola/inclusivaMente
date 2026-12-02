@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { DEFAULT_PREFERENCIAS, type PreferenciaSensorialInput } from '@inclusivamente/shared';
 import { api } from '../lib/api';
 import { syncBackgroundMusic } from '../lib/bgMusic';
+import { playKeyTypeSound, setUiSoundPreferences } from '../lib/uiSounds';
 import { CartoonBackdrop } from '../components/cartoon/CartoonCanvas';
 import { FlatBackdrop } from '../components/flat/FlatThemeAssets';
 import { GradientGlowBackdrop } from '../components/glow/GradientGlowAssets';
@@ -65,7 +66,29 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     syncBackgroundMusic(prefs.volMusica, prefs.lowSensory);
-  }, [prefs.volMusica, prefs.lowSensory]);
+    setUiSoundPreferences(prefs.volEfeitos, prefs.lowSensory);
+  }, [prefs.volMusica, prefs.volEfeitos, prefs.lowSensory]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const handleTextInput = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLTextAreaElement) {
+        playKeyTypeSound();
+        return;
+      }
+      if (target instanceof HTMLInputElement) {
+        const excludedTypes = new Set(['range', 'checkbox', 'radio', 'file', 'color', 'hidden', 'button', 'submit']);
+        if (!excludedTypes.has(target.type)) {
+          playKeyTypeSound();
+        }
+      }
+    };
+    document.addEventListener('input', handleTextInput, true);
+    return () => {
+      document.removeEventListener('input', handleTextInput, true);
+    };
+  }, []);
 
   const persistRemote = useCallback(async (targetAlunoId: string, nextPrefs: PreferenciaSensorialInput) => {
     try {

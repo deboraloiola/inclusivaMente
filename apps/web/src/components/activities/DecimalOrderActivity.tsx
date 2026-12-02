@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
 interface DecimalOrderActivityProps {
@@ -221,10 +222,12 @@ export function DecimalOrderActivity({
     const next = [...placements];
     const existingTarget = next[targetIdx];
 
+    let didSwap = false;
     if (sourceIdx !== null) {
       next[sourceIdx] = null;
       if (existingTarget && existingTarget !== cardId) {
         next[sourceIdx] = existingTarget;
+        didSwap = true;
         const displaced = cardById.get(existingTarget);
         if (displaced) {
           triggerSwap(displaced, targetIdx, sourceIdx);
@@ -239,6 +242,7 @@ export function DecimalOrderActivity({
     next[targetIdx] = cardId;
     setPlacements(next);
     setActiveCardId(null);
+    playUiSound(didSwap ? 'swap' : 'slotPlace');
     evaluateOrder(next);
   }
 
@@ -500,6 +504,7 @@ export function DecimalOrderActivity({
                       suppressNextClickRef.current = false;
                       return;
                     }
+                    playUiSound('click');
                     setActiveCardId((prev) => (prev === card.id ? null : card.id));
                     onHint('');
                   }}

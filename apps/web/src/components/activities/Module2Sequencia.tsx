@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
 interface Module2SequenciaProps {
@@ -90,6 +91,7 @@ export function Module2Sequencia({
   function placeValue(value: number) {
     setPlacedValue(value);
     setSelectedValue(null);
+    playUiSound('slotPlace');
     if (value === config.answer) {
       onHint('');
     } else {
@@ -100,6 +102,7 @@ export function Module2Sequencia({
   function clearSlot() {
     setPlacedValue(null);
     setSelectedValue(null);
+    playUiSound('clickSoft');
     onHint('');
   }
 
@@ -317,6 +320,7 @@ export function Module2Sequencia({
                   onClick={(e) => {
                     e.stopPropagation();
                     if (suppressClickRef.current || isSolved) return;
+                    playUiSound('click');
                     setSelectedValue((prev) => (prev === n ? null : n));
                     onHint('');
                   }}

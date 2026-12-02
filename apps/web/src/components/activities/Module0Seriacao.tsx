@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { CheckIcon } from '../hud/AppIcons';
 import {
@@ -344,11 +345,13 @@ export function Module0Seriacao({
     const next = [...placed];
     const displacedHeight = next[slotIndex];
 
+    let didSwap = false;
     if (sourceSlotIdx !== null) {
       next[sourceSlotIdx] = null;
       if (displacedHeight !== null && Math.abs(displacedHeight - chosenHeight) >= 0.01) {
         next[sourceSlotIdx] = displacedHeight;
         swapIdRef.current += 1;
+        didSwap = true;
         setSwapAnim({
           id: swapIdRef.current,
           fromSlotIdx: slotIndex,
@@ -365,6 +368,7 @@ export function Module0Seriacao({
     next[slotIndex] = chosenHeight;
     setPlaced(next);
     setActiveHeight(null);
+    playUiSound(didSwap ? 'swap' : 'slotPlace');
     evaluatePlaced(next);
   }
 
@@ -374,6 +378,7 @@ export function Module0Seriacao({
     next[sourceSlotIdx] = null;
     setPlaced(next);
     setActiveHeight(null);
+    playUiSound('clickSoft');
     onHint('');
   }
 
@@ -591,6 +596,7 @@ export function Module0Seriacao({
             disabled={isSolvedYesNo}
             aria-pressed={yesNoAnswer === 'sim'}
             onClick={() => {
+              playUiSound('click');
               setYesNoAnswer('sim');
               if (expectedYesNo === 'sim') {
                 onHint('');
@@ -614,6 +620,7 @@ export function Module0Seriacao({
             disabled={isSolvedYesNo}
             aria-pressed={yesNoAnswer === 'nao'}
             onClick={() => {
+              playUiSound('click');
               setYesNoAnswer('nao');
               if (expectedYesNo === 'nao') {
                 onHint('');
@@ -699,6 +706,7 @@ export function Module0Seriacao({
                   onClick={(e) => {
                     e.stopPropagation();
                     if (suppressClickRef.current || isSolvedOrdering) return;
+                    playUiSound('click');
                     setActiveHeight((prev) =>
                       prev !== null && Math.abs(prev - h) < 0.01 ? null : h
                     );

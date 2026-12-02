@@ -6,6 +6,7 @@ import {
   type SaposNumberCard,
   type SaposSlotSpec
 } from '../../lib/saposLevels';
+import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
 interface SaposContagemActivityProps {
@@ -178,10 +179,12 @@ export function SaposContagemActivity({
     const nextPlacements: Record<string, string> = { ...placements };
     const existingInTarget = nextPlacements[targetSlotId];
 
+    let didSwap = false;
     if (sourceSlotId) {
       delete nextPlacements[sourceSlotId];
       if (existingInTarget && existingInTarget !== cardId) {
         nextPlacements[sourceSlotId] = existingInTarget;
+        didSwap = true;
         const displacedCard = cardById.get(existingInTarget);
         if (displacedCard) {
           triggerSwapAnimation(displacedCard, targetSlotId, sourceSlotId);
@@ -198,6 +201,7 @@ export function SaposContagemActivity({
     nextPlacements[targetSlotId] = cardId;
     setPlacements(nextPlacements);
     setActiveCardId(null);
+    playUiSound(didSwap ? 'swap' : 'slotPlace');
     evaluatePlacements(nextPlacements);
   }
 
@@ -207,6 +211,7 @@ export function SaposContagemActivity({
     delete nextPlacements[slotId];
     setPlacements(nextPlacements);
     setActiveCardId(null);
+    playUiSound('clickSoft');
     onHint('');
   }
 
@@ -539,6 +544,7 @@ export function SaposContagemActivity({
                       suppressNextClickRef.current = false;
                       return;
                     }
+                    playUiSound('click');
                     setActiveCardId((prev) => (prev === card.id ? null : card.id));
                     onHint('');
                   }}
