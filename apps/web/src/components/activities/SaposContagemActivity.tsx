@@ -339,9 +339,6 @@ export function SaposContagemActivity({
           className="w-full max-w-3xl rounded-[2rem] px-8 py-14 sm:py-20 text-center shadow-lg border-[3px] border-soft-border"
           style={{ backgroundColor: 'var(--lilac)' }}
         >
-          <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-ink-muted m-0 mb-4">
-            Nível {exercise.level} · {exercise.exerciseInLevel} de {exercise.totalInLevel}
-          </p>
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-ink m-0 leading-tight">
             {exercise.introQuestion}
           </h2>
@@ -366,10 +363,6 @@ export function SaposContagemActivity({
   return (
     <div className="flex flex-col justify-between gap-2 flex-1">
       <div className="flex-1 flex flex-col items-center justify-stretch gap-2 py-0.5">
-        <span className="inline-flex items-center px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
-          Nível {exercise.level} · {exercise.exerciseInLevel} de {exercise.totalInLevel}
-        </span>
-
         <section
           aria-label="Quadro de contagem de animais"
           className="w-full max-w-4xl flex-1 flex flex-col justify-between rounded-[1.75rem] p-3 sm:p-4 md:p-5 gap-2.5 sm:gap-3.5 border-[3px] border-b-[5px] border-yellow-b shadow-md"
@@ -504,14 +497,14 @@ export function SaposContagemActivity({
         </section>
       </div>
 
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] max-w-4xl pointer-events-auto overflow-visible">
+      <div className="fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible">
         <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
         <nav
           ref={toolbarRef}
           aria-label="Números disponíveis para arrastar ou selecionar"
           onClick={(e) => e.stopPropagation()}
-          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-[1.35rem] px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
-            hoveredToolbar ? 'ring-4 ring-sky-pastel/80 scale-[1.01]' : ''
+          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
+            hoveredToolbar ? 'ring-4 ring-sky-pastel/80' : ''
           }`}
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >

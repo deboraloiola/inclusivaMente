@@ -237,14 +237,14 @@ export function Module6Geometria({
           </div>
         </div>
 
-        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-auto overflow-visible">
+        <div className="fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible">
           <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
           <nav
             aria-label="Opções de figuras planas"
-            className="relative z-10 rounded-[1.25rem] px-3 pb-3 pt-2 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
+            className="relative z-10 w-full rounded-t-[1.25rem] rounded-b-none px-3 pb-3 pt-2 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
             style={{ backgroundColor: 'var(--deck-navy)' }}
           >
-            <div className="flex flex-nowrap items-center justify-start gap-2.5 sm:gap-3.5 overflow-x-auto sm:overflow-visible min-h-[6.25rem] sm:min-h-[7.5rem] md:min-h-[8.25rem]">
+            <div className="max-w-4xl mx-auto flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3.5 overflow-x-auto sm:overflow-visible min-h-[6.25rem] sm:min-h-[7.5rem] md:min-h-[8.25rem]">
               {FLAT_SHAPES.map((option) => {
                 const isSelected = selectedShapeId === option.id;
                 const isCorrectSelected = isSolved && option.id === targetShape.id;
@@ -357,7 +357,7 @@ export function Module6Geometria({
         </SensoryStage3D>
 
         {arPlaced && modoVisual !== 'webar' && (
-          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-2xl md:max-w-3xl lg:max-w-4xl">
+          <div className="fixed bottom-0 left-0 right-0 z-20 w-full">
             {sliderCard}
           </div>
         )}
@@ -467,7 +467,7 @@ export function Module6Geometria({
       </SensoryStage3D>
 
       {arPlaced && modoVisual !== 'webar' && (
-        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-3xl lg:max-w-4xl">
+        <div className="fixed bottom-0 left-0 right-0 z-20 w-full">
           {explorerControls}
         </div>
       )}

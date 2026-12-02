@@ -50,14 +50,14 @@ export function BottomHud({
   ariaLabel = 'Peças disponíveis para selecionar'
 }: BottomHudProps) {
   const wrapperClass = floating
-    ? 'fixed bottom-2 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] max-w-2xl pointer-events-auto overflow-visible'
+    ? 'fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible'
     : 'relative w-full pointer-events-auto overflow-visible';
 
   return (
     <div className={wrapperClass}>
       <CelebrationBunnyPeek visible={celebrating} onContinue={onContinue} />
       <nav
-        className="relative z-10 hud-deck px-2.5 py-2 sm:px-4 sm:py-3 w-full rounded-2xl shadow-xl"
+        className="relative z-10 hud-deck px-2.5 py-2 sm:px-4 sm:py-3 w-full rounded-t-2xl rounded-b-none shadow-xl"
         aria-label={ariaLabel}
         onClick={(e) => e.stopPropagation()}
       >

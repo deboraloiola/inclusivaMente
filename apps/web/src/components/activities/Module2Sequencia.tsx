@@ -281,16 +281,16 @@ export function Module2Sequencia({
         </div>
       )}
 
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-auto overflow-visible">
+      <div className="fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible">
         <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
         <nav
           ref={deckRef}
           aria-label="Números disponíveis para completar a sequência"
           onClick={(e) => e.stopPropagation()}
-          className="relative z-10 rounded-[1.25rem] px-3 pb-3 pt-2 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
+          className="relative z-10 w-full rounded-t-[1.25rem] rounded-b-none px-3 pb-3 pt-2 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >
-          <div className="flex flex-nowrap items-center justify-start gap-2.5 sm:gap-3.5 overflow-x-auto sm:overflow-visible min-h-[6rem] sm:min-h-[7.5rem] md:min-h-[8.25rem]">
+          <div className="max-w-4xl mx-auto flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3.5 overflow-x-auto sm:overflow-visible min-h-[6rem] sm:min-h-[7.5rem] md:min-h-[8.25rem]">
             {availableOptions.map((n) => {
               const isSelected = selectedValue === n;
               const isDraggingThis =

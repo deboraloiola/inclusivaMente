@@ -466,15 +466,6 @@ export function Module1Numeros({
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
       <div className="flex-1 flex flex-col items-center justify-center gap-3 py-1">
-        <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-          <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
-            Nível {exercise.level} · {exercise.exerciseInLevel} de {exercise.totalInLevel}
-          </span>
-          <span className="text-sm sm:text-base font-extrabold text-ink bg-cream/85 px-3.5 py-1 rounded-full">
-            {exercise.prompt}
-          </span>
-        </div>
-
         <section
           aria-label={`Desafio de associação — Nível ${exercise.level}`}
           className={`w-full ${boardMaxWidthClass} bg-cream border-[3px] border-b-[5px] border-ink/75 rounded-2xl overflow-hidden shadow-sm`}
@@ -591,18 +582,18 @@ export function Module1Numeros({
         </section>
       </div>
 
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] max-w-4xl pointer-events-auto overflow-visible">
+      <div className="fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible">
         <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
         <nav
           ref={toolbarRef}
           aria-label="Cartas disponíveis para arrastar ou selecionar"
           onClick={(e) => e.stopPropagation()}
-          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-[1.35rem] px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
-            hoveredToolbar ? 'ring-4 ring-sky-pastel/80 scale-[1.01]' : ''
+          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
+            hoveredToolbar ? 'ring-4 ring-sky-pastel/80' : ''
           }`}
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >
-          <div className="w-full flex flex-nowrap items-end justify-start gap-2.5 sm:gap-3.5 overflow-visible">
+          <div className="w-full max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-2.5 sm:gap-3.5 overflow-visible">
             {unplacedCards.map((card) => {
               const isActive = activeCardId === card.id;
               const isBeingDragged =

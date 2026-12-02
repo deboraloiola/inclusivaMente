@@ -297,10 +297,6 @@ export function Module5Operacoes({
   return (
     <div className="flex flex-col justify-between gap-3 flex-1">
       <div className="flex-1 flex flex-col items-center justify-center gap-3 py-1">
-        <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-cream text-ink border-2 border-soft-border shadow-sm">
-          {subetapa || 'Adição'} · Nível {level} · {round + 1} de 3
-        </span>
-
         <section
           aria-label="Quadro de operação matemática"
           className="w-full max-w-4xl bg-cream border-[3px] border-b-[5px] border-ink/75 rounded-[1.75rem] px-4 py-8 sm:px-8 sm:py-12 shadow-sm"
@@ -375,18 +371,18 @@ export function Module5Operacoes({
         </section>
       </div>
 
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] max-w-4xl pointer-events-auto overflow-visible">
+      <div className="fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible">
         <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
         <nav
           ref={toolbarRef}
           aria-label="Respostas disponíveis para arrastar ou selecionar"
           onClick={(e) => e.stopPropagation()}
-          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-[1.35rem] px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
-            hoveredToolbar ? 'ring-4 ring-sky-pastel/80 scale-[1.01]' : ''
+          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
+            hoveredToolbar ? 'ring-4 ring-sky-pastel/80' : ''
           }`}
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >
-          <div className="w-full flex flex-nowrap items-end justify-start gap-2.5 sm:gap-3.5 overflow-visible">
+          <div className="w-full max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-2.5 sm:gap-3.5 overflow-visible">
             {unplacedCards.map((card) => {
               const isActive = activeCardId === card.id;
               const isBeingDragged =

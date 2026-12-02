@@ -39,9 +39,13 @@ function getPrompt(moduloId: string, faseId: string, round: number): string {
     return 'Organize os cilindros do menor para o maior';
   }
   if (moduloId === 'numeros-associacao') {
-    return faseId === 'numeros-combinacoes'
-      ? 'Combine cada peça na janela igual'
-      : 'Combine o número e as bolinhas na janela igual';
+    if (faseId === 'numeros-nivel-1') {
+      return 'Combine os números que são iguais';
+    }
+    if (faseId === 'numeros-nivel-2' || faseId === 'numeros-nivel-3') {
+      return 'Combine os números e as bolinhas iguais';
+    }
+    return 'Combine as peças que representam a mesma quantidade';
   }
   if (moduloId === 'contagem-sequencia') return 'Qual número completa a sequência?';
   if (moduloId === 'associacao-um-para-um') {

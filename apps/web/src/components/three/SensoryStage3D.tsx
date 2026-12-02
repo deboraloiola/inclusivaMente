@@ -627,8 +627,8 @@ export function SensoryStage3D({
       {inXrSession &&
         domOverlayRoot &&
         createPortal(
-          <div className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between p-4">
-            <div className="relative z-50 space-y-2.5">
+          <div className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between">
+            <div className="relative z-50 space-y-2.5 px-4 pt-4">
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"

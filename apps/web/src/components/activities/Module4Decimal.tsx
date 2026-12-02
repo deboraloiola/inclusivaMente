@@ -416,7 +416,7 @@ export function Module4Decimal({
         </SensoryStage3D>
 
         {arPlaced && modoVisual !== 'webar' && (
-          <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-2xl pointer-events-none">
+          <div className="fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-none">
             {abacusControls}
           </div>
         )}
@@ -436,7 +436,7 @@ export function Module4Decimal({
       <nav
         aria-label="Peças do Material Dourado para arrastar ou selecionar"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 rounded-[1.35rem] px-4 pb-3 pt-1 sm:px-7 sm:pb-3.5 shadow-xl overflow-visible"
+        className="relative z-10 w-full rounded-t-[1.35rem] rounded-b-none px-4 pb-3 pt-1 sm:px-7 sm:pb-3.5 shadow-xl overflow-visible"
         style={{ backgroundColor: 'var(--deck-navy)' }}
       >
         <div className="flex items-end justify-center gap-3.5 sm:gap-5">
@@ -581,7 +581,7 @@ export function Module4Decimal({
       </SensoryStage3D>
 
       {arPlaced && modoVisual !== 'webar' && (
-        <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1rem)] pointer-events-none">
+        <div className="fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-none">
           {goldenDock}
         </div>
       )}

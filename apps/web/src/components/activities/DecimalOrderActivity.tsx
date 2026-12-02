@@ -459,14 +459,14 @@ export function DecimalOrderActivity({
         </section>
       </div>
 
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1rem)] max-w-4xl pointer-events-auto overflow-visible">
+      <div className="fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible">
         <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
         <nav
           ref={toolbarRef}
           aria-label="Números disponíveis para ordenar"
           onClick={(e) => e.stopPropagation()}
-          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-[1.35rem] px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
-            hoveredToolbar ? 'ring-4 ring-sky-pastel/80 scale-[1.01]' : ''
+          className={`relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150 ${
+            hoveredToolbar ? 'ring-4 ring-sky-pastel/80' : ''
           }`}
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >
