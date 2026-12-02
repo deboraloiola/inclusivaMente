@@ -69,8 +69,8 @@ const FLAT_ROUND_ORDER: FlatShapeId[] = ['circulo', 'triangulo', 'retangulo', 'q
 function FlatShapeGraphic({ shape, size = 'lg' }: { shape: FlatShapeDef; size?: 'lg' | 'sm' }) {
   const isLarge = size === 'lg';
   const svgClass = isLarge
-    ? 'w-44 h-44 sm:w-56 sm:h-56'
-    : 'w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14 shrink-0';
+    ? 'w-36 h-36 sm:w-44 sm:h-44'
+    : 'w-11 h-11 sm:w-14 sm:h-14 shrink-0';
   const cornerFill = '#FFFDF9';
 
   return (
@@ -214,9 +214,9 @@ export function Module6Geometria({
 
     return (
       <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex-1 flex flex-col items-center justify-center px-3 pt-2 pb-36 sm:pb-44">
+        <div className="flex-1 flex flex-col items-center justify-center px-3 pt-1 pb-44 sm:pb-52">
           <div
-            className={`w-full max-w-[34rem] rounded-[1.75rem] px-6 py-6 sm:px-8 sm:py-8 shadow-md border-2 flex flex-col items-center gap-4 transition-colors ${
+            className={`w-full max-w-[34rem] rounded-[1.75rem] px-5 py-4 sm:px-8 sm:py-6 shadow-md border-2 flex flex-col items-center gap-3 transition-colors ${
               isSolved ? 'border-[#4E8C5B] bg-[#E8F6EC]' : 'border-[#D9CCB4] bg-[#FFFDF9]'
             }`}
           >
@@ -243,10 +243,10 @@ export function Module6Geometria({
           <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
           <nav
             aria-label="Opções de figuras planas"
-            className="relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150"
+            className="relative z-10 w-full rounded-t-[1.35rem] rounded-b-none px-4 pb-3.5 pt-2 sm:px-6 sm:pb-4 shadow-xl overflow-visible transition-all duration-150"
             style={{ backgroundColor: 'var(--deck-navy)' }}
           >
-            <div className="w-full max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-2 sm:gap-3.5 overflow-visible">
+            <div className="w-fit mx-auto -mt-5 sm:-mt-6 grid grid-cols-2 gap-3 sm:gap-4 overflow-visible">
               {FLAT_SHAPES.map((option) => {
                 const isSelected = selectedShapeId === option.id;
                 const isCorrectSelected = isSolved && option.id === targetShape.id;
@@ -258,11 +258,11 @@ export function Module6Geometria({
                     aria-pressed={isSelected}
                     aria-label={option.label}
                     onClick={() => handleSelectShape(option.id)}
-                    className={`flex-1 min-w-0 max-w-[6.25rem] sm:max-w-[7.5rem] md:max-w-[8.25rem] aspect-square -mt-3 sm:-mt-4 rounded-2xl p-1.5 sm:p-2.5 transition-all duration-150 select-none cursor-pointer ${
+                    className={`w-[6rem] h-[6rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] rounded-2xl p-2 sm:p-2.5 transition-all duration-150 select-none cursor-pointer ${
                       isCorrectSelected
-                        ? '-translate-y-2.5 ring-[3px] ring-[#4E8C5B] shadow-xl'
+                        ? '-translate-y-1.5 ring-[3px] ring-[#4E8C5B] shadow-xl'
                         : isSelected
-                          ? '-translate-y-2.5 ring-[3px] ring-cream shadow-lg'
+                          ? '-translate-y-1.5 ring-[3px] ring-cream shadow-lg'
                           : 'hover:-translate-y-1 shadow-md'
                     }`}
                     style={{ backgroundColor: 'var(--deck-card-lilac)' }}
@@ -273,7 +273,7 @@ export function Module6Geometria({
                       }`}
                     >
                       <FlatShapeGraphic shape={option} size="sm" />
-                      <span className="font-extrabold text-[clamp(0.65rem,2.6vw,0.85rem)] sm:text-sm md:text-base leading-tight text-ink text-center">
+                      <span className="font-extrabold text-xs sm:text-sm md:text-base leading-tight text-ink text-center">
                         {option.label}
                       </span>
                     </span>
