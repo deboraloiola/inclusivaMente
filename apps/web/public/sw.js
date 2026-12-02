@@ -1,8 +1,7 @@
-const CACHE_VERSION = 'inclusivamente-pwa-v1';
+const CACHE_VERSION = 'inclusivamente-pwa-v2';
 const PRECACHE_URLS = [
   '/',
-  '/configuracoes/',
-  '/manifest.webmanifest',
+  '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
@@ -13,9 +12,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_VERSION)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) =>
+        Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
+      )
       .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
   );
 });
 
@@ -53,7 +53,7 @@ function isCacheableStaticAsset(pathname) {
     pathname.startsWith('/illustrations/') ||
     pathname.startsWith('/audio/') ||
     pathname.startsWith('/models/') ||
-    pathname === '/manifest.webmanifest'
+    pathname === '/manifest.json'
   );
 }
 
