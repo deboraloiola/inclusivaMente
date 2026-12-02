@@ -12,6 +12,7 @@ interface ActivityShellProps {
   hint?: string;
   ritmo?: 'padrao' | 'lento';
   transitionKey?: string;
+  defaultShowPrompt?: boolean;
   onExit: () => void;
   children: React.ReactNode;
 }
@@ -22,11 +23,14 @@ export function ActivityShell({
   moduleTotalSteps,
   ritmo = 'padrao',
   transitionKey,
+  defaultShowPrompt,
   onExit,
   children
 }: ActivityShellProps) {
   const { prefs } = useSensory();
-  const [showPrompt, setShowPrompt] = useState(prefs.enunciadoAbertoPorPadrao);
+  const [showPrompt, setShowPrompt] = useState(
+    defaultShowPrompt ?? prefs.enunciadoAbertoPorPadrao
+  );
   const [ttsSupported, setTtsSupported] = useState(false);
 
   useEffect(() => {
@@ -34,8 +38,8 @@ export function ActivityShell({
   }, []);
 
   useEffect(() => {
-    setShowPrompt(prefs.enunciadoAbertoPorPadrao);
-  }, [prefs.enunciadoAbertoPorPadrao]);
+    setShowPrompt(defaultShowPrompt ?? prefs.enunciadoAbertoPorPadrao);
+  }, [defaultShowPrompt, prefs.enunciadoAbertoPorPadrao]);
 
   useEffect(() => {
     if (!prefs.ttsAtivo || !prompt.trim()) return;

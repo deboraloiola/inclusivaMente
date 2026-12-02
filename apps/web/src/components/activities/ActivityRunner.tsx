@@ -370,6 +370,8 @@ export function ActivityRunner({
   const prompt = getPrompt(modulo.id, faseId, round);
   const seriacaoComCor = currentItem?.comCor ?? true;
   const isActiveArPhase = currentPhaseSupportsAr && modoVisual === 'webar';
+  const defaultShowPrompt =
+    modulo.id === 'associacao-um-para-um' && isSaposPhase(faseId) ? false : undefined;
 
   return (
     <ActivityShell
@@ -380,6 +382,7 @@ export function ActivityRunner({
       totalRounds={totalRounds}
       hint={hint}
       transitionKey={isActiveArPhase ? undefined : `${faseId}-${round}`}
+      defaultShowPrompt={defaultShowPrompt}
       onExit={handleExit}
     >
       {modulo.id === 'seriacao' && (
