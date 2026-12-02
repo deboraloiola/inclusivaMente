@@ -2,7 +2,7 @@ import type React from 'react';
 import { useEffect, useId, useRef } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { BackIcon } from '../hud/AppIcons';
-import { CartoonCloudBox, CartoonCrayonButton } from '../cartoon/CartoonCanvas';
+import { CartoonCrayonButton, CartoonScribbleModalBox } from '../cartoon/CartoonCanvas';
 
 interface ThemedModalProps {
   open: boolean;
@@ -207,9 +207,9 @@ export function ThemedModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 outline-none`}
+          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto p-3 outline-none rounded-none`}
         >
-          <CartoonCloudBox seed={888} className="p-6 sm:p-7 text-[#2D2A26]">
+          <CartoonScribbleModalBox seed={888} className="p-6 sm:p-7 text-[#2D2A26] rounded-none">
             <div className="space-y-5">
               <div className="space-y-1.5">
                 <div className="flex items-start justify-between gap-4">
@@ -232,7 +232,7 @@ export function ThemedModal({
               </div>
               <div>{children}</div>
             </div>
-          </CartoonCloudBox>
+          </CartoonScribbleModalBox>
         </div>
       </div>
     );
