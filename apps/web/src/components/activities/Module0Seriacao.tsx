@@ -220,7 +220,7 @@ function CylinderCardVisual({
       alt=""
       aria-hidden="true"
       draggable={false}
-      className={`absolute bottom-1.5 sm:bottom-2 left-1/2 -translate-x-1/2 w-[66%] h-auto max-w-none select-none pointer-events-none ${
+      className={`absolute bottom-1.5 sm:bottom-2 left-1/2 -translate-x-1/2 w-[132%] h-auto max-w-none select-none pointer-events-none ${
         neutral ? 'grayscale brightness-95 sepia-[.28]' : ''
       }`}
     />
