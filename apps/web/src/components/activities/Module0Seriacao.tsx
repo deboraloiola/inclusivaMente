@@ -5,12 +5,18 @@ import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { CheckIcon } from '../hud/AppIcons';
-import { DropShadowSpot3D, computeLiftNorm } from '../three/DropShadowSpot3D';
+import {
+  DropShadowSpot3D,
+  SmoothPositionedGroup,
+  computeLiftNorm
+} from '../three/DropShadowSpot3D';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import {
   CYLINDER_BASE_TOP_Y,
+  CylinderPieceMesh,
   ProceduralCylinders3D,
   findCylinderSlotFromLocalPoint,
+  getCylinderSlotLocalX,
   isLocalPointOverCylinderBase,
   type CylinderSlot,
   type CylinderSwapAnim,
@@ -671,7 +677,8 @@ export function Module0Seriacao({
     </div>
   );
 
-  const dragPreview = !isYesNoStage && dragState?.active ? (
+  const dragPreview =
+    !isYesNoStage && dragState?.active && dragState.sourceSlotIdx === null ? (
     <div
       aria-hidden="true"
       className="fixed pointer-events-none z-50 w-[5.25rem] h-[7.75rem] rounded-2xl p-1.5 bg-cream border-[3px] border-mint-active-b shadow-2xl flex items-center justify-center"
@@ -686,6 +693,23 @@ export function Module0Seriacao({
       </div>
     </div>
   ) : null;
+
+  const active3dDragPos: [number, number, number] | null =
+    !isYesNoStage && dragState?.active && dragState.sourceSlotIdx !== null
+      ? (() => {
+          const baseX =
+            dropPreviewPos !== null
+              ? dropPreviewPos[0]
+              : getCylinderSlotLocalX(dragState.sourceSlotIdx, cylinderCount);
+          const baseZ = dropPreviewPos !== null ? dropPreviewPos[2] : 0;
+          const liftY =
+            CYLINDER_BASE_TOP_Y +
+            0.55 +
+            computeLiftNorm(dragState.y) * 0.45 +
+            dragState.height / 2;
+          return [baseX, liftY, baseZ];
+        })()
+      : null;
 
   const shadowSurfaceY =
     dropPreviewPos &&
@@ -741,6 +765,16 @@ export function Module0Seriacao({
                 liftHeight={dragState?.active ? computeLiftNorm(dragState.y) : 0}
                 surfaceY={shadowSurfaceY}
               />
+              {active3dDragPos && dragState && (
+                <SmoothPositionedGroup targetPosition={active3dDragPos}>
+                  <CylinderPieceMesh
+                    height={dragState.height}
+                    color={dragState.color}
+                    position={[0, 0, 0]}
+                    animateFit={false}
+                  />
+                </SmoothPositionedGroup>
+              )}
             </>
           )}
           <ProceduralCylinders3D

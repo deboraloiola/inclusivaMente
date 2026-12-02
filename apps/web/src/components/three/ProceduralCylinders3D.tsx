@@ -331,7 +331,7 @@ export function ProceduralCylinders3D({
               <meshStandardMaterial color={isHovered ? '#EAE4DA' : '#C2A880'} />
             </mesh>
 
-            {height !== null && (
+            {height !== null && draggingSlotIdx !== slot.index && (
               <CylinderPieceMesh
                 key={`${slot.index}-${height}-${slot.placedColor ?? ''}`}
                 height={height}
@@ -344,7 +344,6 @@ export function ProceduralCylinders3D({
                     : 0
                 }
                 swapKey={swapAnim && swapAnim.toSlotIdx === slot.index ? swapAnim.id : 0}
-                ghosted={draggingSlotIdx === slot.index}
               />
             )}
           </group>
