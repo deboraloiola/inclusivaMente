@@ -638,6 +638,8 @@ export function CasinhaAnimaisActivity({
         modoVisual={modoVisual}
         onExitAr={onExitAr}
         onPlacedChange={setArPlaced}
+        cameraPosition={[0, 5.8, 10.2]}
+        cameraTarget={[0, 0.65, 0.5]}
         arOverlay={
           <div className="space-y-3">
             <div className="flex justify-center">
