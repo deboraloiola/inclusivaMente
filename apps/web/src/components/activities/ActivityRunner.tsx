@@ -55,11 +55,8 @@ function getPrompt(moduloId: string, faseId: string, round: number): string {
     return 'Combine as peças iguais';
   }
   if (moduloId === 'contagem-sequencia') {
-    if (faseId === 'minhoca-crescente') {
-      return 'Ordene os números do menor para o maior, da cabeça para a cauda';
-    }
-    if (faseId === 'minhoca-decrescente') {
-      return 'Minhoquinha virada! Ordene os números de forma decrescente';
+    if (faseId === 'minhoca-crescente' || faseId === 'minhoca-decrescente') {
+      return 'Ajude a minhoca colocando os números em ordem';
     }
     return 'Qual número completa a sequência?';
   }
