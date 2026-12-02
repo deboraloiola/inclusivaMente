@@ -8,6 +8,7 @@ import {
   DropShadowSpot3D,
   GroundDropZone3D,
   SmoothPositionedGroup,
+  computeLiftNorm,
   resolveOverlapPositions
 } from '../three/DropShadowSpot3D';
 import { SensoryStage3D } from '../three/SensoryStage3D';
@@ -118,18 +119,23 @@ function AnimalDropProjector({
 
     projectorRef.current = (clientX, clientY) => {
       const rect = gl.domElement.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
+      const width = rect.width > 0 ? rect.width : window.innerWidth;
+      const height = rect.height > 0 ? rect.height : window.innerHeight;
+      const left = rect.width > 0 ? rect.left : 0;
+      const top = rect.height > 0 ? rect.top : 0;
+      if (width <= 0 || height <= 0) return null;
 
-      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      pointer.x = ((clientX - left) / width) * 2 - 1;
+      pointer.y = -((clientY - top) / height) * 2 + 1;
 
       camera.updateMatrixWorld();
       raycaster.setFromCamera(pointer, camera);
 
+      const liftY = 0.55 + computeLiftNorm(clientY) * 2.05;
       const group = sceneGroupRef.current;
       if (group) {
         group.updateWorldMatrix(true, false);
-        const worldOrigin = planeOrigin.clone().applyMatrix4(group.matrixWorld);
+        const worldOrigin = planeOrigin.set(0, liftY, 0).clone().applyMatrix4(group.matrixWorld);
         const normalMatrix = new THREE.Matrix3().getNormalMatrix(group.matrixWorld);
         const worldNormal = planeNormal.clone().applyMatrix3(normalMatrix).normalize();
         groundPlane.setFromNormalAndCoplanarPoint(worldNormal, worldOrigin);
@@ -144,7 +150,7 @@ function AnimalDropProjector({
         return [clampedX, 0.05, clampedZ];
       }
 
-      groundPlane.set(planeNormal, -0.05);
+      groundPlane.set(planeNormal, -liftY);
       const hit = raycaster.ray.intersectPlane(groundPlane, hitPoint);
       if (!hit) {
         return [Math.max(-2.35, Math.min(2.35, pointer.x * 2.2)), 0.05, 1.5];
@@ -653,7 +659,11 @@ export function CasinhaAnimaisActivity({
             depth={2.5}
             active={Boolean(stageHovered && !isSolved)}
           />
-          <DropShadowSpot3D position={dropPreviewPos} radius={0.52} />
+          <DropShadowSpot3D
+            position={dropPreviewPos}
+            radius={0.52}
+            liftHeight={dragState?.active ? computeLiftNorm(dragState.y) : 0}
+          />
           <group
             onClick={(e) => {
               e.stopPropagation();

@@ -107,15 +107,29 @@ function getDropShadowTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
+export function computeLiftNorm(clientY: number): number {
+  if (typeof window === 'undefined' || window.innerHeight <= 0) return 0;
+  const dockTopY = window.innerHeight - 150;
+  const highY = window.innerHeight * 0.14;
+  const span = Math.max(120, dockTopY - highY);
+  return Math.max(0, Math.min(1, (dockTopY - clientY) / span));
+}
+
 export function DropShadowSpot3D({
   position,
-  radius = 0.55
+  radius = 0.55,
+  liftHeight = 0
 }: {
   position: [number, number, number] | null;
   radius?: number;
+  liftHeight?: number;
 }) {
   const texture = useMemo(() => getDropShadowTexture(), []);
   if (!position || !texture) return null;
+
+  const clampedLift = Math.max(0, Math.min(1, liftHeight));
+  const scaledRadius = radius * (1 - clampedLift * 0.48);
+  const opacity = 0.95 - clampedLift * 0.32;
 
   return (
     <mesh
@@ -123,11 +137,11 @@ export function DropShadowSpot3D({
       rotation={[-Math.PI / 2, 0, 0]}
       renderOrder={2}
     >
-      <circleGeometry args={[radius, 32]} />
+      <circleGeometry args={[scaledRadius, 32]} />
       <meshBasicMaterial
         map={texture}
         transparent
-        opacity={0.95}
+        opacity={opacity}
         depthWrite={false}
       />
     </mesh>

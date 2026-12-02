@@ -11,6 +11,7 @@ import { DezenaMesh, UnidadeMesh } from '../three/ProceduralGoldenBeads3D';
 import {
   DropShadowSpot3D,
   SmoothPositionedGroup,
+  computeLiftNorm,
   resolveOverlapPositions
 } from '../three/DropShadowSpot3D';
 import { DecimalOrderActivity } from './DecimalOrderActivity';
@@ -77,6 +78,8 @@ function GoldenDropProjector({
       raycaster.setFromCamera(pointer, camera);
 
       const centerY = piece === 'dezena' ? 1.2 : 0.16;
+      const liftNorm = computeLiftNorm(clientY);
+      const liftY = centerY + 0.55 + liftNorm * 2.15;
       const maxX = isWebAr ? 2.3 : 5.5;
       const minZ = isWebAr ? -1.35 : -4.5;
       const maxZ = isWebAr ? 1.35 : 4.2;
@@ -84,7 +87,7 @@ function GoldenDropProjector({
       const group = sceneGroupRef.current;
       if (group) {
         group.updateWorldMatrix(true, false);
-        planeOrigin.set(0, centerY, 0).applyMatrix4(group.matrixWorld);
+        planeOrigin.set(0, liftY, 0).applyMatrix4(group.matrixWorld);
         normalMatrix.getNormalMatrix(group.matrixWorld);
         const worldNormal = upNormal.clone().applyMatrix3(normalMatrix).normalize();
         horizontalPlane.setFromNormalAndCoplanarPoint(worldNormal, planeOrigin);
@@ -100,7 +103,7 @@ function GoldenDropProjector({
         return [clampedX, centerY, clampedZ];
       }
 
-      horizontalPlane.set(upNormal, -centerY);
+      horizontalPlane.set(upNormal, -liftY);
       const hit = raycaster.ray.intersectPlane(horizontalPlane, hitPoint);
       if (!hit) {
         const fallbackX = Math.max(-maxX, Math.min(maxX, pointer.x * maxX));
@@ -503,6 +506,7 @@ export function Module4Decimal({
           <DropShadowSpot3D
             position={dropPreviewPos}
             radius={dragState?.piece === 'dezena' ? 0.56 : 0.42}
+            liftHeight={dragState?.isDragging ? computeLiftNorm(dragState.y) : 0}
           />
           {placedPieces.map((item) => (
             <SmoothPositionedGroup key={item.id} targetPosition={item.position}>
