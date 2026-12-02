@@ -287,12 +287,6 @@ export function SensoryStage3D({
     setArScale((prev) => Number(Math.min(0.28, Math.max(0.07, prev + delta)).toFixed(2)));
   }
 
-  function handleRepositionAr() {
-    setAnchorMatrix(null);
-    setSurfaceDetected(false);
-    onPlacedChange?.(false);
-  }
-
   function notifyArFallback(modo: 'mesa-3d' | 'webar', fallback: boolean, showToast: boolean) {
     onArFallback?.(modo, fallback);
     if (typeof window !== 'undefined') {
@@ -553,16 +547,6 @@ export function SensoryStage3D({
                     className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
                   >
                     +
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRepositionAr();
-                    }}
-                    className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !py-1 !px-3.5 text-xs sm:text-sm"
-                  >
-                    Reposicionar
                   </button>
                 </div>
               )}
