@@ -18,11 +18,23 @@ export interface CylinderSlot {
   label?: string;
 }
 
+export interface CylinderSwapAnim {
+  id: number;
+  fromSlotIdx: number;
+  toSlotIdx: number;
+}
+
 interface ProceduralCylinders3DProps {
   slots: CylinderSlot[];
   onSelectSlot: (index: number) => void;
+  onStartSlotDrag?: (
+    slotIndex: number,
+    pointer: { pointerId: number; clientX: number; clientY: number }
+  ) => void;
   hasActiveSelection?: boolean;
   highlightedSlotIdx?: number | null;
+  draggingSlotIdx?: number | null;
+  swapAnim?: CylinderSwapAnim | null;
   slotBoundsRef?: React.RefObject<SlotScreenRect[]>;
   interactive?: boolean;
   palette?: string[];
@@ -79,30 +91,49 @@ export function CylinderPieceMesh({
   height,
   color = '#80CFF3',
   position = [0, 0, 0],
-  animateFit = false
+  animateFit = false,
+  swapFromOffsetX = 0,
+  swapKey = 0,
+  ghosted = false
 }: {
   height: number;
   color?: string;
   position?: [number, number, number];
   animateFit?: boolean;
+  swapFromOffsetX?: number;
+  swapKey?: number;
+  ghosted?: boolean;
 }) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const progressRef = useRef(animateFit && !shouldSkipFitAnimation() ? 0 : 1);
+  const isSwap = swapFromOffsetX !== 0 && !shouldSkipFitAnimation();
+  const progressRef = useRef((isSwap || (animateFit && !shouldSkipFitAnimation())) ? 0 : 1);
+  const modeRef = useRef<'swap' | 'fit'>(isSwap ? 'swap' : 'fit');
   const targetY = position[1];
 
   useEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
+    if (swapFromOffsetX !== 0 && !shouldSkipFitAnimation()) {
+      modeRef.current = 'swap';
+      progressRef.current = 0;
+      mesh.position.set(position[0] + swapFromOffsetX, targetY, position[2]);
+      mesh.scale.set(1, 1, 1);
+      mesh.rotation.set(0, 0, 0);
+      return;
+    }
+    modeRef.current = 'fit';
     if (!animateFit || shouldSkipFitAnimation()) {
       progressRef.current = 1;
       mesh.position.set(position[0], targetY, position[2]);
       mesh.scale.set(1, 1, 1);
+      mesh.rotation.set(0, 0, 0);
       return;
     }
     progressRef.current = 0;
     mesh.position.set(position[0], targetY + FIT_DROP_OFFSET, position[2]);
     mesh.scale.set(0.96, 1.04, 0.96);
-  }, [animateFit, height, position[0], targetY, position[2]]);
+    mesh.rotation.set(0, 0, 0);
+  }, [animateFit, height, position[0], targetY, position[2], swapFromOffsetX, swapKey]);
 
   useFrame((_, delta) => {
     const mesh = meshRef.current;
@@ -113,6 +144,20 @@ export function CylinderPieceMesh({
 
     if (nextProgress >= 1) {
       mesh.position.set(position[0], targetY, position[2]);
+      mesh.scale.set(1, 1, 1);
+      mesh.rotation.set(0, 0, 0);
+      return;
+    }
+
+    if (modeRef.current === 'swap') {
+      const eased = 1 - Math.pow(1 - nextProgress, 3);
+      const arc = Math.sin(nextProgress * Math.PI);
+      mesh.position.set(
+        position[0] + swapFromOffsetX * (1 - eased),
+        targetY + arc * 0.52,
+        position[2] + arc * 0.42
+      );
+      mesh.rotation.set(0, nextProgress * Math.PI, 0);
       mesh.scale.set(1, 1, 1);
       return;
     }
@@ -136,12 +181,18 @@ export function CylinderPieceMesh({
     }
   });
 
-  const initialY = animateFit && !shouldSkipFitAnimation() ? targetY + FIT_DROP_OFFSET : targetY;
+  const initialX = isSwap ? position[0] + swapFromOffsetX : position[0];
+  const initialY = !isSwap && animateFit && !shouldSkipFitAnimation() ? targetY + FIT_DROP_OFFSET : targetY;
 
   return (
-    <mesh ref={meshRef} position={[position[0], initialY, position[2]]} castShadow receiveShadow>
+    <mesh ref={meshRef} position={[initialX, initialY, position[2]]} castShadow={!ghosted} receiveShadow>
       <cylinderGeometry args={[0.36, 0.36, height, 28]} />
-      <meshStandardMaterial color={color} roughness={0.45} />
+      <meshStandardMaterial
+        color={color}
+        roughness={0.45}
+        transparent={ghosted}
+        opacity={ghosted ? 0.28 : 1}
+      />
     </mesh>
   );
 }
@@ -149,8 +200,11 @@ export function CylinderPieceMesh({
 export function ProceduralCylinders3D({
   slots,
   onSelectSlot,
+  onStartSlotDrag,
   hasActiveSelection = false,
   highlightedSlotIdx = null,
+  draggingSlotIdx = null,
+  swapAnim = null,
   slotBoundsRef,
   interactive = true,
   palette = DEFAULT_COLORS
@@ -245,6 +299,15 @@ export function ProceduralCylinders3D({
               setHoveredIdx(null);
               document.body.style.cursor = 'auto';
             }}
+            onPointerDown={(e) => {
+              if (!interactive || height === null || e.button !== 0) return;
+              e.stopPropagation();
+              onStartSlotDrag?.(slot.index, {
+                pointerId: e.pointerId,
+                clientX: e.clientX,
+                clientY: e.clientY
+              });
+            }}
             onClick={(e) => {
               if (!interactive) return;
               e.stopPropagation();
@@ -275,6 +338,13 @@ export function ProceduralCylinders3D({
                 color={slot.placedColor ?? palette[idx % palette.length]}
                 position={[0, height / 2, 0]}
                 animateFit={interactive}
+                swapFromOffsetX={
+                  swapAnim && swapAnim.toSlotIdx === slot.index
+                    ? (swapAnim.fromSlotIdx - swapAnim.toSlotIdx) * spacing
+                    : 0
+                }
+                swapKey={swapAnim && swapAnim.toSlotIdx === slot.index ? swapAnim.id : 0}
+                ghosted={draggingSlotIdx === slot.index}
               />
             )}
           </group>
