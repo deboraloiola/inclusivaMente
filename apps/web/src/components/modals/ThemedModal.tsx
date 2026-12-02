@@ -2,7 +2,7 @@ import type React from 'react';
 import { useEffect, useId, useRef } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { BackIcon } from '../hud/AppIcons';
-import { CartoonCrayonButton, CartoonScribbleModalBox } from '../cartoon/CartoonCanvas';
+import { CartoonCrayonButton } from '../cartoon/CartoonCanvas';
 
 interface ThemedModalProps {
   open: boolean;
@@ -197,42 +197,34 @@ export function ThemedModal({
   if (tema === 'cartoon') {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-        style={{ backgroundColor: backdropBg }}
-        onClick={handleBackdropClick}
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-[#FFFDF7] text-[#2D2A26] outline-none"
       >
-        <div
-          ref={dialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto p-3 outline-none rounded-none`}
-        >
-          <CartoonScribbleModalBox seed={888} className="p-6 sm:p-7 text-[#2D2A26] rounded-none">
-            <div className="space-y-5">
-              <div className="space-y-1.5">
-                <div className="flex items-start justify-between gap-4">
-                  <h2
-                    id={titleId}
-                    className={`${isDyslexia ? 'font-extrabold ' : 'font-crayon '}text-2xl sm:text-3xl m-0 text-[#2B2723]`}
-                  >
-                    {title}
-                  </h2>
-                  <CartoonCrayonButton
-                    seed={889}
-                    variant="cream"
-                    onClick={onClose}
-                    className="!min-h-[2.6rem] !px-4 !py-1.5 shrink-0"
-                  >
-                    Fechar
-                  </CartoonCrayonButton>
-                </div>
-                {subtitle && <p className="text-base m-0 text-[#464039] w-full">{subtitle}</p>}
-              </div>
-              <div>{children}</div>
+        <div className={`w-full ${widthClass} mx-auto px-5 py-6 sm:px-8 sm:py-8 space-y-5`}>
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-4">
+              <h2
+                id={titleId}
+                className={`${isDyslexia ? 'font-extrabold ' : 'font-crayon '}text-2xl sm:text-3xl m-0 text-[#2B2723]`}
+              >
+                {title}
+              </h2>
+              <CartoonCrayonButton
+                seed={889}
+                variant="cream"
+                onClick={onClose}
+                className="!min-h-[2.6rem] !px-4 !py-1.5 shrink-0"
+              >
+                Fechar
+              </CartoonCrayonButton>
             </div>
-          </CartoonScribbleModalBox>
+            {subtitle && <p className="text-base m-0 text-[#464039] w-full">{subtitle}</p>}
+          </div>
+          <div>{children}</div>
         </div>
       </div>
     );
