@@ -26,6 +26,7 @@ interface ActivityRunnerProps {
   aluno: PerfilAlunoDTO;
   modulo: ModuloCatalogo;
   fasesQueue: FasePlanoItem[];
+  initialFaseIndex?: number;
   initialModoVisual: ModoSensorialVisual;
   onExit: () => void;
 }
@@ -92,6 +93,7 @@ export function ActivityRunner({
   aluno,
   modulo,
   fasesQueue,
+  initialFaseIndex,
   initialModoVisual,
   onExit
 }: ActivityRunnerProps) {
@@ -114,9 +116,18 @@ export function ActivityRunner({
     [aluno.id, modulo.id, effectiveQueue]
   );
 
-  const [faseIndex, setFaseIndex] = useState(() =>
-    computeInitialFaseIndex(aluno.id, modulo.id, effectiveQueue)
-  );
+  const resolveStartIndex = () => {
+    if (
+      typeof initialFaseIndex === 'number' &&
+      initialFaseIndex >= 0 &&
+      initialFaseIndex < effectiveQueue.length
+    ) {
+      return initialFaseIndex;
+    }
+    return computeInitialFaseIndex(aluno.id, modulo.id, effectiveQueue);
+  };
+
+  const [faseIndex, setFaseIndex] = useState(resolveStartIndex);
   const [round, setRound] = useState(0);
   const [sessionSeed, setSessionSeed] = useState(1);
   const [celebrating, setCelebrating] = useState(false);
@@ -129,11 +140,11 @@ export function ActivityRunner({
   const sessionEndedRef = useRef<boolean>(false);
 
   useEffect(() => {
-    setFaseIndex(computeInitialFaseIndex(aluno.id, modulo.id, effectiveQueue));
+    setFaseIndex(resolveStartIndex());
     setRound(0);
     setCelebrating(false);
     setHint('');
-  }, [queueKey]);
+  }, [queueKey, initialFaseIndex]);
 
   useEffect(() => {
     startedAtRef.current = Date.now();

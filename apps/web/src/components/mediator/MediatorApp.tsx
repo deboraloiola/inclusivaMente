@@ -18,6 +18,7 @@ import { ProfileSwitcherModal } from '../modals/ProfileSwitcherModal';
 import { SensorySettingsModal } from '../modals/SensorySettingsModal';
 import { ThemeModal } from '../modals/ThemeModal';
 import { ModuleTutorConfigModal } from '../modals/ModuleTutorConfigModal';
+import { PhasePickerModal } from '../modals/PhasePickerModal';
 import { PerformanceDashboardModal } from '../modals/PerformanceDashboardModal';
 import { AchievementsModal } from '../modals/AchievementsModal';
 import { AccountSettingsModal } from '../modals/AccountSettingsModal';
@@ -56,10 +57,16 @@ function MediatorContent() {
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [configModulo, setConfigModulo] = useState<ModuloCatalogo | null>(null);
   const [planVersion, setPlanVersion] = useState(0);
+  const [pickerConfig, setPickerConfig] = useState<{
+    modulo: ModuloCatalogo;
+    fasesQueue: FasePlanoItem[];
+    modoVisual: ModoSensorialVisual;
+  } | null>(null);
   const [activityConfig, setActivityConfig] = useState<{
     modulo: ModuloCatalogo;
     fasesQueue: FasePlanoItem[];
     modoVisual: ModoSensorialVisual;
+    initialFaseIndex?: number;
   } | null>(null);
 
   useEffect(() => {
@@ -173,11 +180,32 @@ function MediatorContent() {
     }
     const plan = loadModuloPlan(aluno.id, modulo);
     const fasesQueue = getActiveFasesSequence(plan);
-    setActivityConfig({
+    if (fasesQueue.length <= 1) {
+      setActivityConfig({
+        modulo,
+        fasesQueue,
+        modoVisual: plan.modoVisual,
+        initialFaseIndex: 0
+      });
+      setScreen('atividade');
+      return;
+    }
+    setPickerConfig({
       modulo,
       fasesQueue,
       modoVisual: plan.modoVisual
     });
+  }
+
+  function handleSelectFaseFromPicker(faseIndex: number) {
+    if (!pickerConfig) return;
+    setActivityConfig({
+      modulo: pickerConfig.modulo,
+      fasesQueue: pickerConfig.fasesQueue,
+      modoVisual: pickerConfig.modoVisual,
+      initialFaseIndex: faseIndex
+    });
+    setPickerConfig(null);
     setScreen('atividade');
   }
 
@@ -337,6 +365,15 @@ function MediatorContent() {
             modulo={configModulo}
             onTestSequence={handleTestSequence}
           />
+          <PhasePickerModal
+            open={!isTutorMode && pickerConfig !== null}
+            onClose={() => setPickerConfig(null)}
+            alunoId={aluno.id}
+            modulo={pickerConfig?.modulo ?? null}
+            fasesQueue={pickerConfig?.fasesQueue ?? []}
+            modoVisual={pickerConfig?.modoVisual ?? 'mesa-3d'}
+            onSelectFase={handleSelectFaseFromPicker}
+          />
         </>
       )}
 
@@ -345,6 +382,7 @@ function MediatorContent() {
           aluno={aluno}
           modulo={activityConfig.modulo}
           fasesQueue={activityConfig.fasesQueue}
+          initialFaseIndex={activityConfig.initialFaseIndex}
           initialModoVisual={activityConfig.modoVisual}
           onExit={() => setScreen('hub')}
         />
