@@ -120,7 +120,7 @@ function XrWorld({
     isWebArMode && useDrawGrid
   );
   const placeGridTexture = useArPlaneTexture(
-    '/images/ui/AR_DRAW_GRID.png',
+    '/images/ui/AR_DRAW_GRID_NO_TEXT.png',
     isWebArMode && useDrawGrid
   );
 
@@ -288,7 +288,7 @@ export function SensoryStage3D({
   onArFallback,
   onPlacedChange,
   canPlaceInAr = true,
-  arReticleVariant = 'ring',
+  arReticleVariant = 'draw-grid',
   arTopOverlay,
   arOverlay,
   cameraPosition = [0, 4.2, 6.2],
