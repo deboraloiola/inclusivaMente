@@ -19,6 +19,7 @@ import {
   reorderFases,
   saveModuloPlanRemote
 } from '../../lib/modulePlan';
+import { playUiSound } from '../../lib/uiSounds';
 import { CartoonCrayonButton } from '../cartoon/CartoonCanvas';
 import { CheckIcon } from '../hud/AppIcons';
 import { SwitchToggle } from '../hud/SwitchToggle';
@@ -289,6 +290,7 @@ export function ModuleTutorConfigModal({
     if (!activePlan) return;
     if (toIndex < 0 || toIndex >= activePlan.fases.length || fromIndex === toIndex) return;
     const nextFases = reorderFases(activePlan.fases, fromIndex, toIndex);
+    playUiSound('swap');
     commitPlan({ ...activePlan, fases: nextFases });
   }
 

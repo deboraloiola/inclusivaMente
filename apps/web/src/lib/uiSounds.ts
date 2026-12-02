@@ -51,6 +51,7 @@ let currentLowSensory = false;
 let lastSliderAt = 0;
 let lastSliderBucket = -1;
 let lastKeyAt = 0;
+let lastPlayedAt = 0;
 let keyToggle = false;
 
 const templateCache = new Map<UiSoundId, HTMLAudioElement>();
@@ -99,6 +100,7 @@ export function playUiSound(
   const template = getTemplate(id);
   if (!template) return;
 
+  lastPlayedAt = Date.now();
   try {
     const instance = template.cloneNode(true) as HTMLAudioElement;
     instance.volume = effectiveVolume;
@@ -109,6 +111,12 @@ export function playUiSound(
   } catch {
     return;
   }
+}
+
+export function playGlobalUiClickSound(soft = false): void {
+  if (currentVolEfeitos <= 0) return;
+  if (Date.now() - lastPlayedAt < 70) return;
+  playUiSound(soft ? 'clickSoft' : 'click');
 }
 
 export function playToggleSound(nextChecked: boolean): void {

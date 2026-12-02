@@ -2,7 +2,11 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { DEFAULT_PREFERENCIAS, type PreferenciaSensorialInput } from '@inclusivamente/shared';
 import { api } from '../lib/api';
 import { syncBackgroundMusic } from '../lib/bgMusic';
-import { playKeyTypeSound, setUiSoundPreferences } from '../lib/uiSounds';
+import {
+  playGlobalUiClickSound,
+  playKeyTypeSound,
+  setUiSoundPreferences
+} from '../lib/uiSounds';
 import { CartoonBackdrop } from '../components/cartoon/CartoonCanvas';
 import { FlatBackdrop } from '../components/flat/FlatThemeAssets';
 import { GradientGlowBackdrop } from '../components/glow/GradientGlowAssets';
@@ -84,9 +88,35 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
         }
       }
     };
+    const handleUiClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const inputEl = target.closest('input');
+      if (inputEl instanceof HTMLInputElement) {
+        if (inputEl.type === 'range' || inputEl.disabled) return;
+        if (inputEl.type === 'checkbox' || inputEl.type === 'radio') {
+          playGlobalUiClickSound(false);
+          return;
+        }
+      }
+
+      const clickable = target.closest('button, a[href], [role="button"]');
+      if (!clickable) return;
+      if (clickable instanceof HTMLButtonElement && clickable.disabled) return;
+      if (clickable.getAttribute('aria-disabled') === 'true') return;
+      if (clickable.getAttribute('role') === 'switch') return;
+
+      const labelText = `${clickable.getAttribute('aria-label') ?? ''} ${clickable.textContent ?? ''}`.toLowerCase();
+      const isSecondary = /\b(fechar|sair|voltar|cancelar|ocultar)\b/.test(labelText);
+      playGlobalUiClickSound(isSecondary);
+    };
+
     document.addEventListener('input', handleTextInput, true);
+    document.addEventListener('click', handleUiClick);
     return () => {
       document.removeEventListener('input', handleTextInput, true);
+      document.removeEventListener('click', handleUiClick);
     };
   }, []);
 

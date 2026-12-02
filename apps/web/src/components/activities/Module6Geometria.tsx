@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
-import {
-  playSliderTickSound,
-  playToggleSound,
-  playUiSound,
-  resetSliderTickState
-} from '../../lib/uiSounds';
+import { playToggleSound, playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import { ProceduralUnfoldingSolid3D, type SolidKind } from '../three/ProceduralUnfoldingSolid3D';
@@ -201,7 +196,6 @@ export function Module6Geometria({
     setSelectedShapeId(null);
     setSelectedIndex(round % SOLIDS.length);
     setUnfold(0);
-    resetSliderTickState();
   }, [faseId, round]);
 
   if (faseId === 'geometria-figuras-2d') {
@@ -308,10 +302,9 @@ export function Module6Geometria({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => {
-                    playUiSound('click');
+                    playUiSound('slotPlace');
                     setSelectedIndex(idx);
                     setUnfold(0);
-                    resetSliderTickState();
                   }}
                   className={`btn-pill !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm md:!min-h-[3.1rem] md:!py-2 md:!px-5 md:text-base lg:!min-h-[3.35rem] lg:!px-6 lg:text-[1.06rem] ${
                     isSelected
@@ -346,11 +339,7 @@ export function Module6Geometria({
             min={0}
             max={100}
             value={Math.round(unfold * 100)}
-            onChange={(e) => {
-              const nextUnfold = Number(e.target.value) / 100;
-              setUnfold(nextUnfold);
-              playSliderTickSound(nextUnfold);
-            }}
+            onChange={(e) => setUnfold(Number(e.target.value) / 100)}
           />
         </label>
       </div>
@@ -393,7 +382,7 @@ export function Module6Geometria({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => {
-                  playUiSound('click');
+                  playUiSound('slotPlace');
                   setSelectedIndex(idx);
                 }}
                 className={`btn-pill !min-h-[2.4rem] !py-1 !px-3 text-xs sm:text-sm md:!min-h-[3rem] md:!py-1.5 md:!px-5 md:text-base ${

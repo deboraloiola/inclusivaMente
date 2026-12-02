@@ -2,7 +2,6 @@ import type React from 'react';
 import { useId } from 'react';
 import { useSensory } from '../../context/SensoryContext';
 import { syncBackgroundMusic } from '../../lib/bgMusic';
-import { playUiSound } from '../../lib/uiSounds';
 import { SwitchToggle } from '../hud/SwitchToggle';
 
 export function SensorySwitchesList() {
@@ -255,8 +254,6 @@ export function SensorySwitchesList() {
                     updatePrefs({ [key]: nextValue });
                     if (key === 'volMusica') {
                       syncBackgroundMusic(nextValue, prefs.lowSensory);
-                    } else if (key === 'volEfeitos' && nextValue > 0) {
-                      playUiSound('click', { volume: nextValue, lowSensory: prefs.lowSensory });
                     }
                   }}
                   style={{ accentColor }}
