@@ -537,11 +537,18 @@ export function Module0Seriacao({
   function getYesNoCardStateClass(choice: 'sim' | 'nao'): string {
     if (yesNoAnswer === choice) {
       if (choice === expectedYesNo) {
-        return 'bg-mint-active text-ink border-mint-active-b -translate-y-2.5 ring-[3px] ring-cream shadow-lg cursor-default';
+        return '-translate-y-2.5 ring-[3px] ring-cream shadow-xl cursor-default';
       }
-      return 'bg-cream text-ink border-ink/50 opacity-45 shadow-sm cursor-pointer';
+      return 'opacity-45 shadow-sm cursor-pointer';
     }
-    return 'bg-cream text-ink border-ink/75 hover:-translate-y-1 shadow-md cursor-pointer';
+    return 'hover:-translate-y-1 shadow-md cursor-pointer';
+  }
+
+  function getYesNoInnerBgClass(choice: 'sim' | 'nao'): string {
+    if (yesNoAnswer === choice && choice === expectedYesNo) {
+      return 'bg-mint-active text-ink';
+    }
+    return 'bg-cream text-ink';
   }
 
   const yesNoDeck = (
@@ -556,10 +563,10 @@ export function Module0Seriacao({
       <nav
         aria-label="Responder se os cilindros estão ordenados"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
+        className="relative z-10 w-full min-h-[7.25rem] sm:min-h-[8.5rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-4 shadow-xl overflow-visible"
         style={{ backgroundColor: 'var(--deck-navy)' }}
       >
-        <div className="max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-4 sm:gap-6 overflow-visible">
+        <div className="w-full max-w-2xl mx-auto grid grid-cols-2 gap-3 sm:gap-4 overflow-visible">
           <button
             type="button"
             disabled={isSolvedYesNo}
@@ -572,10 +579,15 @@ export function Module0Seriacao({
                 onHint('Olhe da esquerda para a direita: o menor cilindro está primeiro?');
               }
             }}
-            className={`w-[6rem] h-[6rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] shrink-0 -mt-3 sm:-mt-4 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex flex-col items-center justify-center gap-1.5 select-none transition-all duration-150 ${getYesNoCardStateClass('sim')}`}
+            style={{ backgroundColor: 'var(--deck-card-sky)' }}
+            className={`w-full h-[7.25rem] sm:h-[8.5rem] md:h-[9.25rem] -mt-4 sm:-mt-5 rounded-2xl p-2 sm:p-2.5 border-0 select-none transition-all duration-150 ${getYesNoCardStateClass('sim')}`}
           >
-            <CheckIcon className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
-            <span>Sim</span>
+            <span
+              className={`w-full h-full rounded-xl flex flex-col items-center justify-center gap-1.5 shadow-[0_3px_8px_rgba(35,42,52,0.12)] ${getYesNoInnerBgClass('sim')}`}
+            >
+              <CheckIcon className="w-9 h-9 sm:w-11 sm:h-11 shrink-0" strokeWidth={3.8} />
+              <span className="font-extrabold text-xl sm:text-2xl leading-none">Sim</span>
+            </span>
           </button>
 
           <button
@@ -590,12 +602,26 @@ export function Module0Seriacao({
                 onHint('Olhe da esquerda para a direita: o cilindro menor já vem antes do maior!');
               }
             }}
-            className={`w-[6rem] h-[6rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] shrink-0 -mt-3 sm:-mt-4 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex flex-col items-center justify-center gap-1.5 select-none transition-all duration-150 ${getYesNoCardStateClass('nao')}`}
+            style={{ backgroundColor: 'var(--deck-card-sky)' }}
+            className={`w-full h-[7.25rem] sm:h-[8.5rem] md:h-[9.25rem] -mt-4 sm:-mt-5 rounded-2xl p-2 sm:p-2.5 border-0 select-none transition-all duration-150 ${getYesNoCardStateClass('nao')}`}
           >
-            <span aria-hidden="true" className="text-2xl sm:text-3xl leading-none font-extrabold">
-              ✕
+            <span
+              className={`w-full h-full rounded-xl flex flex-col items-center justify-center gap-1.5 shadow-[0_3px_8px_rgba(35,42,52,0.12)] ${getYesNoInnerBgClass('nao')}`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="w-9 h-9 sm:w-11 sm:h-11 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+              <span className="font-extrabold text-xl sm:text-2xl leading-none">Não</span>
             </span>
-            <span>Não</span>
           </button>
         </div>
       </nav>

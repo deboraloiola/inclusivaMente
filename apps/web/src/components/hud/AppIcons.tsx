@@ -33,9 +33,9 @@ export function ForwardIcon({ className = 'w-4 h-4 shrink-0', strokeWidth }: Ico
   );
 }
 
-export function CheckIcon({ className = 'w-4 h-4 shrink-0' }: IconProps) {
+export function CheckIcon({ className = 'w-4 h-4 shrink-0', strokeWidth }: IconProps) {
   return (
-    <svg {...baseProps} className={className}>
+    <svg {...baseProps} strokeWidth={strokeWidth ?? baseProps.strokeWidth} className={className}>
       <path d="M20 6 9 17l-5-5" />
     </svg>
   );
