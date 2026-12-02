@@ -63,6 +63,7 @@ interface SensoryStage3DProps {
   onPlacedChange?: (placed: boolean) => void;
   canPlaceInAr?: boolean;
   arReticleVariant?: 'ring' | 'draw-grid';
+  arTopOverlay?: React.ReactNode;
   arOverlay?: React.ReactNode;
   cameraPosition?: [number, number, number];
   cameraTarget?: [number, number, number];
@@ -258,6 +259,7 @@ export function SensoryStage3D({
   onPlacedChange,
   canPlaceInAr = true,
   arReticleVariant = 'ring',
+  arTopOverlay,
   arOverlay,
   cameraPosition = [0, 4.2, 6.2],
   cameraTarget = [0, 0, 0],
@@ -507,47 +509,58 @@ export function SensoryStage3D({
         domOverlayRoot &&
         createPortal(
           <div className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between p-4">
-            <div className="relative z-50 flex items-start justify-between gap-2">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleExitXr();
-                }}
-                className="btn-pill pointer-events-auto bg-cream text-ink border-soft-border shadow-md"
-              >
-                ← Sair
-              </button>
+            <div className="relative z-50 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleExitXr();
+                  }}
+                  className="btn-pill pointer-events-auto bg-cream text-ink border-soft-border shadow-md"
+                >
+                  ← Sair
+                </button>
 
-              {anchorMatrix && (
+                {anchorMatrix && (
+                  <div
+                    className="flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Diminuir escala"
+                      disabled={arScale <= 0.07}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        adjustArScale(-0.03);
+                      }}
+                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Aumentar escala"
+                      disabled={arScale >= 0.28}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        adjustArScale(0.03);
+                      }}
+                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
+                    >
+                      +
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {anchorMatrix && arTopOverlay && (
                 <div
-                  className="flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto"
+                  className="pointer-events-auto w-full"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    type="button"
-                    aria-label="Diminuir escala"
-                    disabled={arScale <= 0.07}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      adjustArScale(-0.03);
-                    }}
-                    className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
-                  >
-                    −
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Aumentar escala"
-                    disabled={arScale >= 0.28}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      adjustArScale(0.03);
-                    }}
-                    className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
-                  >
-                    +
-                  </button>
+                  {arTopOverlay}
                 </div>
               )}
             </div>
