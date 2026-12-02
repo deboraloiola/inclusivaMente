@@ -21,7 +21,6 @@ import {
   CartoonArrowIcon,
   CartoonGearIcon,
   CartoonModuleDoodle,
-  CartoonPandaAvatar,
   CartoonProfilesIcon,
   CartoonShieldIcon,
   CartoonSquiggleUnderline
@@ -30,14 +29,12 @@ import {
   FLAT_MODULE_STYLES,
   FlatGearIcon,
   FlatModuleIllustration,
-  FlatPandaAvatar,
   FlatProfilesIcon,
   FlatShieldIcon
 } from '../flat/FlatThemeAssets';
 import {
   GLOW_MODULE_STYLES,
-  GradientGlowModuleIllustration,
-  GradientGlowPandaAvatar
+  GradientGlowModuleIllustration
 } from '../glow/GradientGlowAssets';
 
 const MODULE_TONE_CLASSES: Record<number, string> = {
@@ -487,7 +484,9 @@ export function HubTrilhasView({
       <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-4 sm:px-7 pt-5 sm:pt-6 pb-8 space-y-5 text-white">
         <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <GradientGlowPandaAvatar />
+            <div className="rounded-full p-1 bg-white/15 border border-white/25 shrink-0">
+              <AvatarBadge avatarId={aluno.avatarId} size={62} />
+            </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-display font-bold text-[32px] sm:text-[2.1rem] leading-tight text-white m-0">
@@ -715,7 +714,7 @@ export function HubTrilhasView({
             )}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pr-11">
               <div className="w-20 h-20 shrink-0 flex items-center justify-center">
-                <CartoonPandaAvatar />
+                <AvatarBadge avatarId={aluno.avatarId} size={74} />
               </div>
 
               <div className="space-y-1">
@@ -887,7 +886,7 @@ export function HubTrilhasView({
           <div className="p-6 sm:p-7 flex flex-col gap-5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 sm:pr-32">
               <div className="w-20 h-20 rounded-full bg-[#D9F3FF] flex items-center justify-center shrink-0">
-                <FlatPandaAvatar />
+                <AvatarBadge avatarId={aluno.avatarId} size={72} />
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2.5">
