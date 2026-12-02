@@ -806,58 +806,49 @@ function drawScribbleModalBox(canvas: HTMLCanvasElement, seed: number) {
   if (!setup) return;
   const { ctx, w, h } = setup;
   const rng = createRng(seed);
-  const pad = 10;
-  const x0 = pad;
-  const y0 = pad;
-  const x1 = w - pad;
-  const y1 = h - pad;
+  const pad = Math.min(14, Math.floor(Math.min(w, h) * 0.12));
 
-  ctx.fillStyle = '#FFFDF7';
-  ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  drawWobblyRectPath(ctx, pad, pad, w - pad * 2, h - pad * 2, 20, rng, 4.8);
+  ctx.fillStyle = 'rgba(255, 252, 244, 0.97)';
+  ctx.fill();
 
-  const speckCount = Math.min(180, Math.max(40, Math.floor((w * h) / 1400)));
+  ctx.save();
+  ctx.clip();
+  const speckCount = Math.min(200, Math.max(40, Math.floor((w * h) / 900)));
   for (let i = 0; i < speckCount; i++) {
-    ctx.fillStyle = rng() > 0.5 ? 'rgba(126, 181, 228, 0.08)' : 'rgba(90, 78, 62, 0.04)';
+    ctx.fillStyle = rng() > 0.5 ? 'rgba(126, 181, 228, 0.09)' : 'rgba(90, 78, 62, 0.045)';
     ctx.fillRect(
-      x0 + rng() * Math.max(10, x1 - x0),
-      y0 + rng() * Math.max(10, y1 - y0),
-      1.6 + rng() * 1.8,
-      1.6 + rng() * 1.8
+      pad + rng() * Math.max(10, w - pad * 2),
+      pad + rng() * Math.max(10, h - pad * 2),
+      1.5 + rng() * 2.1,
+      1.5 + rng() * 2.1
     );
   }
+  ctx.restore();
 
-  const edges: Array<[number, number, number, number]> = [
-    [x0 - 4, y0, x1 + 4, y0],
-    [x1, y0 - 4, x1, y1 + 4],
-    [x1 + 4, y1, x0 - 4, y1],
-    [x0, y1 + 4, x0, y0 - 4]
-  ];
-
-  for (let pass = 0; pass < 2; pass++) {
-    for (const [ax, ay, bx, by] of edges) {
-      const steps = Math.max(6, Math.round(Math.hypot(bx - ax, by - ay) / 56));
-      let px = ax + (rng() - 0.5) * 2.4;
-      let py = ay + (rng() - 0.5) * 2.4;
-      for (let s = 1; s <= steps; s++) {
-        const t = s / steps;
-        const nx = ax + (bx - ax) * t + (rng() - 0.5) * (pass === 0 ? 2.6 : 3.4);
-        const ny = ay + (by - ay) * t + (rng() - 0.5) * (pass === 0 ? 2.6 : 3.4);
-        drawChalkStroke(
-          ctx,
-          px,
-          py,
-          nx,
-          ny,
-          pass === 0 ? 'rgba(45, 42, 38, 0.88)' : 'rgba(62, 55, 48, 0.45)',
-          pass === 0 ? 3.2 : 2.1,
-          rng,
-          pass === 0 ? 0.9 : 0.65
-        );
-        px = nx;
-        py = ny;
-      }
-    }
+  const edgePts = drawWobblyRectPath(
+    ctx,
+    pad + 2,
+    pad + 2,
+    w - pad * 2 - 4,
+    h - pad * 2 - 3,
+    18,
+    createRng(seed + 77),
+    4.2
+  );
+  for (let i = 0; i < edgePts.length; i++) {
+    const p1 = edgePts[i];
+    const p2 = edgePts[(i + 1) % edgePts.length];
+    drawChalkStroke(ctx, p1[0], p1[1], p2[0], p2[1], 'rgba(55, 49, 43, 0.72)', 3.1, rng, 0.85);
   }
+
+  ctx.fillStyle = '#FFFDF8';
+  for (let i = 0; i < 70; i++) {
+    const p = edgePts[Math.floor(rng() * edgePts.length)];
+    ctx.globalAlpha = 0.25 + rng() * 0.45;
+    ctx.fillRect(p[0] + (rng() - 0.5) * 10, p[1] + (rng() - 0.5) * 10, 2.1, 2.1);
+  }
+  ctx.globalAlpha = 1;
 }
 
 export function CartoonScribbleModalBox({
@@ -874,11 +865,11 @@ export function CartoonScribbleModalBox({
   useCanvasRedraw(canvasRef, (canvas) => drawScribbleModalBox(canvas, seed));
 
   return (
-    <div className={`relative rounded-none shadow-xl ${className}`}>
+    <div className={`relative ${className}`}>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="absolute -inset-[10px] w-[calc(100%+20px)] h-[calc(100%+20px)] pointer-events-none z-0"
+        className="absolute -inset-[12px] w-[calc(100%+24px)] h-[calc(100%+24px)] pointer-events-none z-0"
       />
       <div className="relative z-10">{children}</div>
     </div>
