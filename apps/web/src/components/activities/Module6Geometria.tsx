@@ -191,6 +191,8 @@ export function Module6Geometria({
 
   useEffect(() => {
     setSelectedShapeId(null);
+    setSelectedIndex(round % SOLIDS.length);
+    setUnfold(0);
   }, [faseId, round]);
 
   if (faseId === 'geometria-figuras-2d') {
@@ -311,9 +313,18 @@ export function Module6Geometria({
             })}
           </div>
 
-          <span className="font-extrabold text-sm md:text-base text-ink">
-            {Math.round(unfold * 100)}%
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="font-extrabold text-sm md:text-base text-ink">
+              {Math.round(unfold * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={onRoundComplete}
+              className="btn-pill bg-mint-active text-ink border-mint-active-b !min-h-[2.4rem] !py-1 !px-4 text-xs sm:text-sm md:!min-h-[3rem] md:!py-1.5 md:!px-5 md:text-base"
+            >
+              Continuar →
+            </button>
+          </div>
         </div>
 
         <label className="block py-1">
