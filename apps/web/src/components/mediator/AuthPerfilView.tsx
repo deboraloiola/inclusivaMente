@@ -7,10 +7,13 @@ import {
   type PerfilAlunoDTO,
   type TipoPerfil
 } from '@inclusivamente/shared';
+import { useSensory } from '../../context/SensoryContext';
 import { api } from '../../lib/api';
+import { syncBackgroundMusic } from '../../lib/bgMusic';
 import { saveLocalAluno } from '../../lib/session';
 import { AvatarBadge } from '../hud/AvatarBadge';
 import { BackIcon, ForwardIcon } from '../hud/AppIcons';
+import { SwitchToggle } from '../hud/SwitchToggle';
 
 const AVATAR_LABELS: Record<(typeof AVATAR_IDS)[number], string> = {
   coruja: 'Coruja',
@@ -26,7 +29,8 @@ type AuthStep =
   | 'create-name'
   | 'create-age'
   | 'create-avatar'
-  | 'create-lgpd';
+  | 'create-lgpd'
+  | 'create-audio';
 
 interface AuthPerfilViewProps {
   initialEducador: EducadorPublico | null;
@@ -49,9 +53,11 @@ export function AuthPerfilView({
   onSelectAluno,
   onBack
 }: AuthPerfilViewProps) {
+  const { prefs, updatePrefs } = useSensory();
   const [step, setStep] = useState<AuthStep>(
     initialStep ?? (initialEducador || initialAlunos.length > 0 ? 'select-aluno' : 'auth')
   );
+  const [createdAluno, setCreatedAluno] = useState<PerfilAlunoDTO | null>(null);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [educador, setEducador] = useState<EducadorPublico | null>(initialEducador);
   const [alunos, setAlunos] = useState<PerfilAlunoDTO[]>(initialAlunos);
@@ -118,7 +124,8 @@ export function AuthPerfilView({
       if (educador) {
         const { aluno } = await api.createAluno(payload);
         setAlunos((prev) => [aluno, ...prev]);
-        onSelectAluno(aluno);
+        setCreatedAluno(aluno);
+        setStep('create-audio');
         return;
       }
 
@@ -131,7 +138,8 @@ export function AuthPerfilView({
       };
       const updated = saveLocalAluno(localAluno);
       setAlunos(updated);
-      onSelectAluno(localAluno);
+      setCreatedAluno(localAluno);
+      setStep('create-audio');
     } catch (err) {
       setStatusError(err instanceof Error ? err.message : 'Não foi possível salvar o perfil.');
     } finally {
@@ -153,6 +161,7 @@ export function AuthPerfilView({
               else if (step === 'create-age') setStep('create-name');
               else if (step === 'create-avatar') setStep('create-age');
               else if (step === 'create-lgpd') setStep('create-avatar');
+              else if (step === 'create-audio') setStep('select-aluno');
             }}
             className="btn-pill bg-cream text-ink border-soft-border"
           >
@@ -502,8 +511,100 @@ export function AuthPerfilView({
               onClick={handleFinishCreateAluno}
               className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
             >
-              <span>{isSubmitting ? 'Salvando perfil...' : 'Concluir cadastro e entrar'}</span>
+              <span>{isSubmitting ? 'Salvando perfil...' : 'Salvar perfil e configurar sons'}</span>
               {!isSubmitting && <ForwardIcon />}
+            </button>
+          </section>
+        )}
+
+        {step === 'create-audio' && createdAluno && (
+          <section className="card-tactile p-6 space-y-5">
+            <span className="inline-block px-3 py-1 rounded-full bg-card border border-soft-border text-sm font-bold">
+              Preferências de som
+            </span>
+            <div className="space-y-1.5">
+              <h1 className="text-2xl font-extrabold m-0">
+                Como {createdAluno.nomeApelido} prefere os sons?
+              </h1>
+              <p className="text-sm text-ink-muted m-0">
+                Você pode alterar essas opções a qualquer momento nas Configurações.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-card border-2 border-soft-border">
+                <div className="space-y-0.5">
+                  <div id="onboarding-remove-sfx" className="font-extrabold text-[0.95rem]">
+                    Remover efeitos sonoros
+                  </div>
+                  <p className="text-xs sm:text-sm text-ink-muted m-0">
+                    Desativa cliques, encaixes, trocas e sons de conclusão.
+                  </p>
+                </div>
+                <SwitchToggle
+                  checked={prefs.volEfeitos === 0}
+                  ariaLabelledBy="onboarding-remove-sfx"
+                  onChange={(removeSfx) => updatePrefs({ volEfeitos: removeSfx ? 0 : 70 })}
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-card border-2 border-soft-border">
+                <div className="space-y-0.5">
+                  <div id="onboarding-remove-music" className="font-extrabold text-[0.95rem]">
+                    Remover música de fundo
+                  </div>
+                  <p className="text-xs sm:text-sm text-ink-muted m-0">
+                    Mantém a música ambiente desativada durante o uso.
+                  </p>
+                </div>
+                <SwitchToggle
+                  checked={prefs.volMusica === 0}
+                  ariaLabelledBy="onboarding-remove-music"
+                  onChange={(removeMusic) => {
+                    const nextVol = removeMusic ? 0 : 35;
+                    updatePrefs({ volMusica: nextVol });
+                    syncBackgroundMusic(nextVol, prefs.lowSensory);
+                  }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-card border-2 border-soft-border">
+                <div className="space-y-0.5">
+                  <div id="onboarding-remove-all" className="font-extrabold text-[0.95rem]">
+                    Remover todos os sons
+                  </div>
+                  <p className="text-xs sm:text-sm text-ink-muted m-0">
+                    Silencia efeitos sonoros, música de fundo e leitura de voz.
+                  </p>
+                </div>
+                <SwitchToggle
+                  checked={
+                    prefs.volEfeitos === 0 &&
+                    prefs.volMusica === 0 &&
+                    prefs.volVoz === 0 &&
+                    !prefs.ttsAtivo
+                  }
+                  ariaLabelledBy="onboarding-remove-all"
+                  onChange={(removeAll) => {
+                    if (removeAll) {
+                      updatePrefs({ volEfeitos: 0, volMusica: 0, volVoz: 0, ttsAtivo: false });
+                      syncBackgroundMusic(0, prefs.lowSensory);
+                    } else {
+                      updatePrefs({ volEfeitos: 70, volMusica: 35, volVoz: 85 });
+                      syncBackgroundMusic(35, prefs.lowSensory);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onSelectAluno(createdAluno)}
+              className="btn-pill btn-cta-action w-full bg-mint-active text-ink border-mint-active-b text-base"
+            >
+              <span>Entrar nas atividades</span>
+              <ForwardIcon />
             </button>
           </section>
         )}
