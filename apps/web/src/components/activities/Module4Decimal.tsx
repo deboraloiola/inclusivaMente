@@ -380,7 +380,7 @@ export function Module4Decimal({
                   aria-valuemin={0}
                   aria-valuemax={moduleTotalSteps}
                   aria-valuenow={Math.min(moduleTotalSteps, Math.max(0, moduleStep))}
-                  className="w-full h-3.5 rounded-full bg-[#E3E0D8] p-1 overflow-hidden"
+                  className="w-full h-2.5 rounded-full bg-[#E3E0D8] overflow-hidden"
                 >
                   <div
                     className="h-full rounded-full bg-mint-active transition-all duration-300 ease-out"
@@ -524,7 +524,7 @@ export function Module4Decimal({
                 aria-valuemin={0}
                 aria-valuemax={moduleTotalSteps}
                 aria-valuenow={Math.min(moduleTotalSteps, Math.max(0, moduleStep))}
-                className="w-full h-3.5 rounded-full bg-[#E3E0D8] p-1 overflow-hidden"
+                className="w-full h-2.5 rounded-full bg-[#E3E0D8] overflow-hidden"
               >
                 <div
                   className="h-full rounded-full bg-mint-active transition-all duration-300 ease-out"

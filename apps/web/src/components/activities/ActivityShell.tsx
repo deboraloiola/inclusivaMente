@@ -88,7 +88,7 @@ export function ActivityShell({
                   aria-valuemin={0}
                   aria-valuemax={moduleTotalSteps}
                   aria-valuenow={Math.min(moduleTotalSteps, Math.max(0, moduleStep))}
-                  className="flex-1 h-4 sm:h-[1.125rem] rounded-full bg-[#E3E0D8] p-1 overflow-hidden"
+                  className="flex-1 h-2.5 sm:h-3 rounded-full bg-[#E3E0D8] overflow-hidden"
                 >
                   <div
                     className="h-full rounded-full bg-mint-active transition-all duration-300 ease-out"
