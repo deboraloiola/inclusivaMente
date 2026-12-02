@@ -13,12 +13,56 @@ import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { useSensory } from '../../context/SensoryContext';
 
+const AR_DRAW_GRID_ASPECT = 970 / 579;
+const AR_DRAW_GRID_LOCAL_WIDTH = 5.4;
+const AR_DRAW_GRID_LOCAL_HEIGHT = AR_DRAW_GRID_LOCAL_WIDTH / AR_DRAW_GRID_ASPECT;
+
+function useArPlaneTexture(url: string, enabled: boolean): THREE.Texture | null {
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    if (!enabled) {
+      setTexture(null);
+      return;
+    }
+    let cancelled = false;
+    let loadedTexture: THREE.Texture | null = null;
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      url,
+      (tex) => {
+        if (cancelled) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        loadedTexture = tex;
+        setTexture(tex);
+      },
+      undefined,
+      () => {
+        if (!cancelled) setTexture(null);
+      }
+    );
+    return () => {
+      cancelled = true;
+      if (loadedTexture) {
+        loadedTexture.dispose();
+      }
+    };
+  }, [url, enabled]);
+
+  return texture;
+}
+
 interface SensoryStage3DProps {
   modoVisual: ModoSensorialVisual;
   onExitAr?: () => void;
   onArFallback?: (modo: 'mesa-3d' | 'webar', fallback: boolean) => void;
   onPlacedChange?: (placed: boolean) => void;
   canPlaceInAr?: boolean;
+  arReticleVariant?: 'ring' | 'draw-grid';
   arOverlay?: React.ReactNode;
   cameraPosition?: [number, number, number];
   cameraTarget?: [number, number, number];
@@ -29,6 +73,7 @@ interface SensoryStage3DProps {
 interface XrWorldProps {
   isWebArMode: boolean;
   canPlaceInAr: boolean;
+  arReticleVariant: 'ring' | 'draw-grid';
   arScale: number;
   anchorMatrix: THREE.Matrix4 | null;
   onAnchor: (matrix: THREE.Matrix4) => void;
@@ -43,6 +88,7 @@ interface XrWorldProps {
 function XrWorld({
   isWebArMode,
   canPlaceInAr,
+  arReticleVariant,
   arScale,
   anchorMatrix,
   onAnchor,
@@ -55,6 +101,15 @@ function XrWorld({
 }: XrWorldProps) {
   const session = useXR((state) => state.session);
   const isInXr = Boolean(session);
+  const useDrawGrid = arReticleVariant === 'draw-grid';
+  const touchGridTexture = useArPlaneTexture(
+    '/images/ui/AR_DRAW_GRID_TOUCH_WARNING.png',
+    isWebArMode && useDrawGrid
+  );
+  const placeGridTexture = useArPlaneTexture(
+    '/images/ui/AR_DRAW_GRID.png',
+    isWebArMode && useDrawGrid
+  );
 
   const reticleRef = useRef<THREE.Group>(null);
   const anchorGroupRef = useRef<THREE.Group>(null);
@@ -129,20 +184,50 @@ function XrWorld({
 
       {isInXr && !anchorMatrix && (
         <group ref={reticleRef} visible={false}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
-            <ringGeometry args={[0.075, 0.086, 48]} />
-            <meshBasicMaterial color="#4EC58E" transparent opacity={0.85} side={THREE.DoubleSide} depthWrite={false} />
-          </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
-            <circleGeometry args={[0.012, 24]} />
-            <meshBasicMaterial color="#4EC58E" transparent opacity={0.75} side={THREE.DoubleSide} depthWrite={false} />
-          </mesh>
+          {useDrawGrid && touchGridTexture ? (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+              <planeGeometry
+                args={[
+                  AR_DRAW_GRID_LOCAL_WIDTH * arScale,
+                  AR_DRAW_GRID_LOCAL_HEIGHT * arScale
+                ]}
+              />
+              <meshBasicMaterial
+                map={touchGridTexture}
+                transparent
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
+            </mesh>
+          ) : (
+            <>
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+                <ringGeometry args={[0.075, 0.086, 48]} />
+                <meshBasicMaterial color="#4EC58E" transparent opacity={0.85} side={THREE.DoubleSide} depthWrite={false} />
+              </mesh>
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+                <circleGeometry args={[0.012, 24]} />
+                <meshBasicMaterial color="#4EC58E" transparent opacity={0.75} side={THREE.DoubleSide} depthWrite={false} />
+              </mesh>
+            </>
+          )}
         </group>
       )}
 
       {showChildren && (
         <group ref={anchorGroupRef}>
           <group scale={isInXr ? arScale : 1}>
+            {isInXr && Boolean(anchorMatrix) && useDrawGrid && placeGridTexture && (
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
+                <planeGeometry args={[AR_DRAW_GRID_LOCAL_WIDTH, AR_DRAW_GRID_LOCAL_HEIGHT]} />
+                <meshBasicMaterial
+                  map={placeGridTexture}
+                  transparent
+                  side={THREE.DoubleSide}
+                  depthWrite={false}
+                />
+              </mesh>
+            )}
             {children}
           </group>
         </group>
@@ -172,6 +257,7 @@ export function SensoryStage3D({
   onArFallback,
   onPlacedChange,
   canPlaceInAr = true,
+  arReticleVariant = 'ring',
   arOverlay,
   cameraPosition = [0, 4.2, 6.2],
   cameraTarget = [0, 0, 0],
@@ -368,6 +454,13 @@ export function SensoryStage3D({
 
       {modoVisual === 'webar' && xrSupported && !inXrSession && (
         <div className="fixed inset-0 z-30 flex items-center justify-center p-4 pointer-events-auto">
+          <button
+            type="button"
+            onClick={handleExitXr}
+            className="fixed top-4 left-4 z-50 btn-pill pointer-events-auto bg-cream text-ink border-soft-border shadow-md"
+          >
+            ← Sair
+          </button>
           <div className="card-tactile bg-cream p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
             <h2 className="text-xl font-extrabold m-0">Ativar câmera AR</h2>
             <p className="text-sm text-ink-muted m-0">
@@ -396,6 +489,7 @@ export function SensoryStage3D({
             <XrWorld
               isWebArMode={modoVisual === 'webar'}
               canPlaceInAr={canPlaceInAr}
+              arReticleVariant={arReticleVariant}
               arScale={arScale}
               anchorMatrix={anchorMatrix}
               onAnchor={(matrix) => {
@@ -411,8 +505,8 @@ export function SensoryStage3D({
               {children}
             </XrWorld>
 
-            <XRDomOverlay className="fixed inset-0 pointer-events-none flex flex-col justify-between p-4">
-              <div className="flex items-start justify-between gap-2">
+            <XRDomOverlay className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between p-4">
+              <div className="relative z-50 flex items-start justify-between gap-2">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -467,7 +561,7 @@ export function SensoryStage3D({
                 )}
               </div>
 
-              {!anchorMatrix && surfaceDetected && (
+              {!anchorMatrix && surfaceDetected && arReticleVariant !== 'draw-grid' && (
                 <div className="self-center mb-10 px-5 py-2.5 rounded-full bg-cream border-2 border-soft-border shadow-lg">
                   <span className="text-sm sm:text-base font-extrabold text-ink">
                     Toque para colocar o objeto

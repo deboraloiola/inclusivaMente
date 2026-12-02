@@ -42,9 +42,13 @@ type TableProjectorFn = (
 ) => [number, number, number] | null;
 
 function GoldenDropProjector({
-  projectorRef
+  sceneGroupRef,
+  projectorRef,
+  isWebAr
 }: {
+  sceneGroupRef: React.RefObject<THREE.Group | null>;
   projectorRef: React.RefObject<TableProjectorFn | null>;
+  isWebAr: boolean;
 }) {
   const { camera, gl } = useThree();
 
@@ -54,35 +58,64 @@ function GoldenDropProjector({
     const hitPoint = new THREE.Vector3();
     const upNormal = new THREE.Vector3(0, 1, 0);
     const horizontalPlane = new THREE.Plane();
+    const planeOrigin = new THREE.Vector3();
+    const inverseMatrix = new THREE.Matrix4();
+    const normalMatrix = new THREE.Matrix3();
 
     projectorRef.current = (clientX, clientY, piece) => {
       const rect = gl.domElement.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
+      const width = rect.width > 0 ? rect.width : window.innerWidth;
+      const height = rect.height > 0 ? rect.height : window.innerHeight;
+      const left = rect.width > 0 ? rect.left : 0;
+      const top = rect.height > 0 ? rect.top : 0;
+      if (width <= 0 || height <= 0) return null;
 
-      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      pointer.x = ((clientX - left) / width) * 2 - 1;
+      pointer.y = -((clientY - top) / height) * 2 + 1;
 
       camera.updateMatrixWorld();
       raycaster.setFromCamera(pointer, camera);
 
       const centerY = piece === 'dezena' ? 1.2 : 0.16;
-      horizontalPlane.set(upNormal, -centerY);
+      const maxX = isWebAr ? 2.3 : 5.5;
+      const minZ = isWebAr ? -1.35 : -4.5;
+      const maxZ = isWebAr ? 1.35 : 4.2;
 
-      const hit = raycaster.ray.intersectPlane(horizontalPlane, hitPoint);
-      if (!hit) {
-        const fallbackX = Math.max(-5.2, Math.min(5.2, pointer.x * 4.5));
-        return [fallbackX, centerY, -3.5];
+      const group = sceneGroupRef.current;
+      if (group) {
+        group.updateWorldMatrix(true, false);
+        planeOrigin.set(0, centerY, 0).applyMatrix4(group.matrixWorld);
+        normalMatrix.getNormalMatrix(group.matrixWorld);
+        const worldNormal = upNormal.clone().applyMatrix3(normalMatrix).normalize();
+        horizontalPlane.setFromNormalAndCoplanarPoint(worldNormal, planeOrigin);
+        const hit = raycaster.ray.intersectPlane(horizontalPlane, hitPoint);
+        if (!hit) {
+          const fallbackX = Math.max(-maxX, Math.min(maxX, pointer.x * maxX));
+          return [fallbackX, centerY, 0];
+        }
+        inverseMatrix.copy(group.matrixWorld).invert();
+        const localHit = hitPoint.clone().applyMatrix4(inverseMatrix);
+        const clampedX = Math.max(-maxX, Math.min(maxX, localHit.x));
+        const clampedZ = Math.max(minZ, Math.min(maxZ, localHit.z));
+        return [clampedX, centerY, clampedZ];
       }
 
-      const clampedX = Math.max(-5.5, Math.min(5.5, hitPoint.x));
-      const clampedZ = Math.max(-4.5, Math.min(4.2, hitPoint.z));
+      horizontalPlane.set(upNormal, -centerY);
+      const hit = raycaster.ray.intersectPlane(horizontalPlane, hitPoint);
+      if (!hit) {
+        const fallbackX = Math.max(-maxX, Math.min(maxX, pointer.x * maxX));
+        return [fallbackX, centerY, isWebAr ? 0 : -3.5];
+      }
+
+      const clampedX = Math.max(-maxX, Math.min(maxX, hitPoint.x));
+      const clampedZ = Math.max(minZ, Math.min(maxZ, hitPoint.z));
       return [clampedX, centerY, clampedZ];
     };
 
     return () => {
       projectorRef.current = null;
     };
-  }, [camera, gl, projectorRef]);
+  }, [camera, gl, sceneGroupRef, projectorRef, isWebAr]);
 
   return null;
 }
@@ -140,6 +173,7 @@ export function Module4Decimal({
   const [dragState, setDragState] = useState<GoldenDragState | null>(null);
   const [dropPreviewPos, setDropPreviewPos] = useState<[number, number, number] | null>(null);
   const projectorRef = useRef<TableProjectorFn | null>(null);
+  const sceneGroupRef = useRef<THREE.Group | null>(null);
   const nextPieceIdRef = useRef(0);
 
   useEffect(() => {
@@ -169,11 +203,13 @@ export function Module4Decimal({
         return resolveOverlapPositions(
           nextItems,
           (item) => (item.piece === 'dezena' ? 0.34 : 0.24),
-          { minX: -5.5, maxX: 5.5, minZ: -4.5, maxZ: 4.2 }
+          modoVisual === 'webar'
+            ? { minX: -2.3, maxX: 2.3, minZ: -1.35, maxZ: 1.35 }
+            : { minX: -5.5, maxX: 5.5, minZ: -4.5, maxZ: 4.2 }
         );
       });
     },
-    []
+    [modoVisual]
   );
 
   useEffect(() => {
@@ -420,10 +456,28 @@ export function Module4Decimal({
     </div>
   );
 
+  const dragPreview = dragState?.isDragging ? (
+    <div
+      aria-hidden="true"
+      className="fixed z-40 pointer-events-none w-24 h-24 rounded-2xl bg-cream border-[3px] border-mint-active-b shadow-2xl flex flex-col items-center justify-center gap-1"
+      style={{
+        left: dragState.x,
+        top: dragState.y,
+        transform: 'translate(-50%, -50%) scale(1.06)'
+      }}
+    >
+      {dragState.piece === 'dezena' ? <DezenaRod /> : <UnidadeBlock />}
+      <span className="text-xs font-extrabold text-ink">
+        {dragState.piece === 'dezena' ? '+10' : '+1'}
+      </span>
+    </div>
+  ) : null;
+
   return (
     <div className="flex flex-col justify-between gap-4 flex-1 pointer-events-none">
       <SensoryStage3D
         modoVisual={modoVisual}
+        arReticleVariant="draw-grid"
         onExitAr={onExitAr}
         onPlacedChange={setArPlaced}
         arOverlay={
@@ -436,37 +490,44 @@ export function Module4Decimal({
               </div>
             </div>
             {goldenDock}
+            {dragPreview}
           </div>
         }
       >
-        <GoldenDropProjector projectorRef={projectorRef} />
-        <DropShadowSpot3D
-          position={dropPreviewPos}
-          radius={dragState?.piece === 'dezena' ? 0.56 : 0.42}
-        />
-        {placedPieces.map((item) => (
-          <SmoothPositionedGroup key={item.id} targetPosition={item.position}>
-            {item.piece === 'dezena' ? (
-              <DezenaMesh
-                position={[0, 0, 0]}
-                onClick={() => {
-                  if (!isDouradoSolved) {
-                    setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
-                  }
-                }}
-              />
-            ) : (
-              <UnidadeMesh
-                position={[0, 0, 0]}
-                onClick={() => {
-                  if (!isDouradoSolved) {
-                    setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
-                  }
-                }}
-              />
-            )}
-          </SmoothPositionedGroup>
-        ))}
+        <group ref={sceneGroupRef}>
+          <GoldenDropProjector
+            sceneGroupRef={sceneGroupRef}
+            projectorRef={projectorRef}
+            isWebAr={modoVisual === 'webar'}
+          />
+          <DropShadowSpot3D
+            position={dropPreviewPos}
+            radius={dragState?.piece === 'dezena' ? 0.56 : 0.42}
+          />
+          {placedPieces.map((item) => (
+            <SmoothPositionedGroup key={item.id} targetPosition={item.position}>
+              {item.piece === 'dezena' ? (
+                <DezenaMesh
+                  position={[0, 0, 0]}
+                  onClick={() => {
+                    if (!isDouradoSolved) {
+                      setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
+                    }
+                  }}
+                />
+              ) : (
+                <UnidadeMesh
+                  position={[0, 0, 0]}
+                  onClick={() => {
+                    if (!isDouradoSolved) {
+                      setPlacedPieces((prev) => prev.filter((p) => p.id !== item.id));
+                    }
+                  }}
+                />
+              )}
+            </SmoothPositionedGroup>
+          ))}
+        </group>
       </SensoryStage3D>
 
       {arPlaced && modoVisual !== 'webar' && (
@@ -475,22 +536,7 @@ export function Module4Decimal({
         </div>
       )}
 
-      {dragState?.isDragging && (
-        <div
-          aria-hidden="true"
-          className="fixed z-50 pointer-events-none w-24 h-24 rounded-2xl bg-cream border-[3px] border-mint-active-b shadow-2xl flex flex-col items-center justify-center gap-1"
-          style={{
-            left: dragState.x,
-            top: dragState.y,
-            transform: 'translate(-50%, -50%) scale(1.06)'
-          }}
-        >
-          {dragState.piece === 'dezena' ? <DezenaRod /> : <UnidadeBlock />}
-          <span className="text-xs font-extrabold text-ink">
-            {dragState.piece === 'dezena' ? '+10' : '+1'}
-          </span>
-        </div>
-      )}
+      {modoVisual !== 'webar' && dragPreview}
     </div>
   );
 }
