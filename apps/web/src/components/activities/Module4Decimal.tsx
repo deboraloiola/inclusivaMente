@@ -142,6 +142,8 @@ interface Module4DecimalProps {
   faseId: string;
   subetapa: string;
   round: number;
+  moduleStep?: number;
+  moduleTotalSteps?: number;
   modoVisual: ModoSensorialVisual;
   onExitAr: () => void;
   onHint: (msg: string) => void;
@@ -162,6 +164,8 @@ export function Module4Decimal({
   faseId,
   subetapa,
   round,
+  moduleStep = 1,
+  moduleTotalSteps = 1,
   modoVisual,
   onExitAr,
   onHint,
@@ -366,18 +370,25 @@ export function Module4Decimal({
           onPlacedChange={setArPlaced}
           arTopOverlay={
             <div className="flex justify-center">
-              <div className="card-tactile bg-cream px-5 py-3 text-center shadow-md pointer-events-auto space-y-1.5">
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-amber/70 border border-amber-b text-ink text-sm font-extrabold">
-                    Ábaco 3D
-                  </span>
-                  <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-sky-pastel/75 border border-sky-pastel-b text-ink text-sm font-extrabold">
-                    {(round % ABACUS_TARGETS.length) + 1} de {ABACUS_TARGETS.length}
-                  </span>
-                </div>
+              <div className="card-tactile bg-cream w-full max-w-md px-5 py-3 shadow-md pointer-events-auto space-y-2">
                 <p className="text-lg sm:text-2xl font-extrabold text-ink m-0">
                   Monte {target} no ábaco
                 </p>
+                <div
+                  role="progressbar"
+                  aria-label="Progresso do módulo"
+                  aria-valuemin={0}
+                  aria-valuemax={moduleTotalSteps}
+                  aria-valuenow={Math.min(moduleTotalSteps, Math.max(0, moduleStep))}
+                  className="w-full h-3.5 rounded-full bg-[#E3E0D8] p-1 overflow-hidden"
+                >
+                  <div
+                    className="h-full rounded-full bg-mint-active transition-all duration-300 ease-out"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, (moduleStep / Math.max(1, moduleTotalSteps)) * 100))}%`
+                    }}
+                  />
+                </div>
               </div>
             </div>
           }
@@ -503,18 +514,25 @@ export function Module4Decimal({
         onPlacedChange={setArPlaced}
         arTopOverlay={
           <div className="flex justify-center">
-            <div className="card-tactile bg-cream px-5 py-3 text-center shadow-md pointer-events-auto space-y-1.5">
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-amber/70 border border-amber-b text-ink text-sm font-extrabold">
-                  Dezena e Unidade
-                </span>
-                <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-sky-pastel/75 border border-sky-pastel-b text-ink text-sm font-extrabold">
-                  {(round % DOURADO_TARGETS.length) + 1} de {DOURADO_TARGETS.length}
-                </span>
-              </div>
+            <div className="card-tactile bg-cream w-full max-w-md px-5 py-3 shadow-md pointer-events-auto space-y-2">
               <p className="text-lg sm:text-2xl font-extrabold text-ink m-0">
                 Monte {target} usando o Material Dourado
               </p>
+              <div
+                role="progressbar"
+                aria-label="Progresso do módulo"
+                aria-valuemin={0}
+                aria-valuemax={moduleTotalSteps}
+                aria-valuenow={Math.min(moduleTotalSteps, Math.max(0, moduleStep))}
+                className="w-full h-3.5 rounded-full bg-[#E3E0D8] p-1 overflow-hidden"
+              >
+                <div
+                  className="h-full rounded-full bg-mint-active transition-all duration-300 ease-out"
+                  style={{
+                    width: `${Math.min(100, Math.max(0, (moduleStep / Math.max(1, moduleTotalSteps)) * 100))}%`
+                  }}
+                />
+              </div>
             </div>
           </div>
         }

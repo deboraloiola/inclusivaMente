@@ -5,7 +5,8 @@ import { BackIcon, EyeIcon, VolumeIcon } from '../hud/AppIcons';
 
 interface ActivityShellProps {
   prompt: string;
-  faseLabel?: string;
+  moduleStep?: number;
+  moduleTotalSteps?: number;
   round?: number;
   totalRounds?: number;
   hint?: string;
@@ -17,9 +18,8 @@ interface ActivityShellProps {
 
 export function ActivityShell({
   prompt,
-  faseLabel,
-  round,
-  totalRounds,
+  moduleStep,
+  moduleTotalSteps,
   ritmo = 'padrao',
   transitionKey,
   onExit,
@@ -76,25 +76,28 @@ export function ActivityShell({
         </header>
 
         {showPrompt && (
-          <div className="card-tactile bg-cream px-5 py-3.5 space-y-2 shadow-sm">
-            {(faseLabel || (typeof round === 'number' && typeof totalRounds === 'number' && totalRounds > 1)) && (
-              <div className="flex flex-wrap items-center gap-2">
-                {faseLabel && (
-                  <span className="inline-flex items-center px-3.5 py-0.5 rounded-full bg-amber/70 border border-amber-b text-ink text-sm sm:text-base font-extrabold leading-snug">
-                    {faseLabel}
-                  </span>
-                )}
-                {typeof round === 'number' && typeof totalRounds === 'number' && totalRounds > 1 && (
-                  <span className="inline-flex items-center px-3.5 py-0.5 rounded-full bg-sky-pastel/75 border border-sky-pastel-b text-ink text-sm sm:text-base font-extrabold leading-snug">
-                    {round + 1} de {totalRounds}
-                  </span>
-                )}
-              </div>
-            )}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl sm:text-[1.75rem] font-extrabold leading-snug m-0 max-w-[54ch]">
-                {prompt}
-              </h1>
+          <div className="card-tactile bg-cream px-5 py-3.5 space-y-2.5 shadow-sm">
+            <h1 className="text-2xl sm:text-[1.75rem] font-extrabold leading-snug m-0 max-w-[54ch]">
+              {prompt}
+            </h1>
+            <div className="flex items-center gap-3">
+              {typeof moduleStep === 'number' && typeof moduleTotalSteps === 'number' && moduleTotalSteps > 0 && (
+                <div
+                  role="progressbar"
+                  aria-label="Progresso do módulo"
+                  aria-valuemin={0}
+                  aria-valuemax={moduleTotalSteps}
+                  aria-valuenow={Math.min(moduleTotalSteps, Math.max(0, moduleStep))}
+                  className="flex-1 h-4 sm:h-[1.125rem] rounded-full bg-[#E3E0D8] p-1 overflow-hidden"
+                >
+                  <div
+                    className="h-full rounded-full bg-mint-active transition-all duration-300 ease-out"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, (moduleStep / moduleTotalSteps) * 100))}%`
+                    }}
+                  />
+                </div>
+              )}
               {ttsSupported && (
                 <button
                   type="button"

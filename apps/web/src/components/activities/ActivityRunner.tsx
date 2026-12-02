@@ -238,14 +238,47 @@ export function ActivityRunner({
       endSharedAr();
     };
   }, []);
-  const totalRounds =
-    modulo.id === 'numeros-associacao'
-      ? getModule1TotalRounds(faseId)
-      : modulo.id === 'associacao-um-para-um' && isSaposPhase(faseId)
-        ? getSaposTotalRounds(faseId)
-        : faseId === 'dourado-exploracao'
-          ? 1
-          : 3;
+  const getPhaseTotalRounds = useCallback(
+    (targetFaseId: string) => {
+      if (modulo.id === 'numeros-associacao') {
+        return getModule1TotalRounds(targetFaseId);
+      }
+      if (modulo.id === 'associacao-um-para-um' && isSaposPhase(targetFaseId)) {
+        return getSaposTotalRounds(targetFaseId);
+      }
+      if (
+        targetFaseId === 'dourado-exploracao' ||
+        targetFaseId === 'decimal-dourado' ||
+        targetFaseId === 'decimal-abaco'
+      ) {
+        return 1;
+      }
+      const catalogFase = modulo.fases.find((item) => item.id === targetFaseId);
+      if (typeof catalogFase?.exercicios === 'number' && catalogFase.exercicios > 0) {
+        return catalogFase.exercicios;
+      }
+      return 3;
+    },
+    [modulo.id, modulo.fases]
+  );
+
+  const totalRounds = getPhaseTotalRounds(faseId);
+
+  const { moduleStep, moduleTotalSteps } = useMemo(() => {
+    let total = 0;
+    let before = 0;
+    effectiveQueue.forEach((item, idx) => {
+      const count = getPhaseTotalRounds(item.faseId);
+      total += count;
+      if (idx < faseIndex) {
+        before += count;
+      }
+    });
+    return {
+      moduleStep: before + round + 1,
+      moduleTotalSteps: Math.max(1, total)
+    };
+  }, [effectiveQueue, faseIndex, round, getPhaseTotalRounds]);
 
   function persistProgress(
     targetFaseId: string,
@@ -332,18 +365,13 @@ export function ActivityRunner({
 
   const prompt = getPrompt(modulo.id, faseId, round);
   const seriacaoComCor = currentItem?.comCor ?? true;
-
   const isActiveArPhase = currentPhaseSupportsAr && modoVisual === 'webar';
-  const rawFaseTitle = currentCatalogFase?.titulo ?? '';
-  const nivelMatch = rawFaseTitle.match(/Nível\s+\d+/i);
-  const faseLabel = nivelMatch
-    ? nivelMatch[0]
-    : rawFaseTitle || `Fase ${faseIndex + 1}`;
 
   return (
     <ActivityShell
       prompt={prompt}
-      faseLabel={faseLabel}
+      moduleStep={moduleStep}
+      moduleTotalSteps={moduleTotalSteps}
       round={round}
       totalRounds={totalRounds}
       hint={hint}
@@ -405,6 +433,8 @@ export function ActivityRunner({
           faseId={faseId}
           subetapa={subetapa}
           round={round}
+          moduleStep={moduleStep}
+          moduleTotalSteps={moduleTotalSteps}
           modoVisual={modoVisual}
           onExitAr={handleExit}
           onHint={handleHint}
