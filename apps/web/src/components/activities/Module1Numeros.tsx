@@ -11,7 +11,9 @@ import {
   type RepresentationKind
 } from '../../lib/module1Levels';
 import { playUiSound } from '../../lib/uiSounds';
+import { isNumberTracingPhase } from '../../lib/numberTracePaths';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
+import { NumberTracingActivity } from './NumberTracingActivity';
 
 interface Module1NumerosProps {
   faseId: string;
@@ -223,6 +225,36 @@ interface SwapAnimationState {
 }
 
 export function Module1Numeros({
+  faseId,
+  round,
+  sessionSeed = 1,
+  onHint,
+  onRoundComplete
+}: Module1NumerosProps) {
+  if (isNumberTracingPhase(faseId)) {
+    return (
+      <NumberTracingActivity
+        faseId={faseId}
+        round={round}
+        sessionSeed={sessionSeed}
+        onHint={onHint}
+        onRoundComplete={onRoundComplete}
+      />
+    );
+  }
+
+  return (
+    <Module1MatchingBoard
+      faseId={faseId}
+      round={round}
+      sessionSeed={sessionSeed}
+      onHint={onHint}
+      onRoundComplete={onRoundComplete}
+    />
+  );
+}
+
+function Module1MatchingBoard({
   faseId,
   round,
   sessionSeed = 1,
