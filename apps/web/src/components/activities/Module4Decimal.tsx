@@ -361,6 +361,7 @@ export function Module4Decimal({
       <div className="flex flex-col justify-between gap-4 flex-1">
         <SensoryStage3D
           modoVisual={modoVisual}
+          arReticleVariant="draw-grid"
           onExitAr={onExitAr}
           onPlacedChange={setArPlaced}
           arTopOverlay={

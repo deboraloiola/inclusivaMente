@@ -8,6 +8,7 @@ let sharedStore: SharedXrStore | null = null;
 let sharedAnchorMatrix: THREE.Matrix4 | null = null;
 let sharedArScale = 0.14;
 let veilOpaque = false;
+let exitingAr = false;
 let exitingPromise: Promise<void> | null = null;
 const veilListeners = new Set<VeilListener>();
 
@@ -30,6 +31,10 @@ export function getSharedXrStore(): SharedXrStore {
 
 export function isSharedArActive(): boolean {
   return Boolean(sharedStore?.getState().session);
+}
+
+export function isSharedArExiting(): boolean {
+  return exitingAr;
 }
 
 export function getSharedAnchorMatrix(): THREE.Matrix4 | null {
@@ -93,12 +98,14 @@ export async function runSmoothArExit(onAfterEnd: () => void): Promise<void> {
       return;
     }
 
+    exitingAr = true;
     setArVeilOpaque(true);
-    await waitMs(280);
+    await waitMs(300);
     await endSharedArAsync();
     onAfterEnd();
-    await waitMs(160);
+    await waitMs(220);
     setArVeilOpaque(false);
+    exitingAr = false;
   };
 
   exitingPromise = run().finally(() => {

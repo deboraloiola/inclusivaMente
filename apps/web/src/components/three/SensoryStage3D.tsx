@@ -17,6 +17,7 @@ import {
   getSharedAnchorMatrix,
   getSharedArScale,
   getSharedXrStore,
+  isSharedArExiting,
   runSmoothArExit,
   setArVeilOpaque,
   setSharedAnchorMatrix,
@@ -273,11 +274,7 @@ function XrAutoEnter({
   const attemptedRef = useRef(false);
 
   useEffect(() => {
-    if (!enabled) {
-      attemptedRef.current = false;
-      return;
-    }
-    if (attemptedRef.current) return;
+    if (!enabled || attemptedRef.current || isSharedArExiting()) return;
     attemptedRef.current = true;
     onAttempt();
   }, [enabled, onAttempt]);
@@ -315,6 +312,7 @@ export function SensoryStage3D({
   const [fallbackToast, setFallbackToast] = useState<string | null>(null);
   const [arScale, setArScale] = useState(() => getSharedArScale());
   const [veilOpaque, setVeilOpaque] = useState(() => getArVeilOpaque());
+  const [isExiting, setIsExiting] = useState(() => isSharedArExiting());
   const domOverlayRoot = xrStore.getState().domOverlayRoot ?? null;
 
   useEffect(() => {
@@ -450,7 +448,7 @@ export function SensoryStage3D({
   }, [modoVisual, xrStore, onPlacedChange, notifyArFallback]);
 
   const handleAutoEnterAr = useCallback(() => {
-    if (xrStore.getState().session) return;
+    if (xrStore.getState().session || isSharedArExiting()) return;
     setNeedsManualArTap(false);
     setArVeilOpaque(true);
     void xrStore
@@ -458,16 +456,21 @@ export function SensoryStage3D({
       .then(() => {
         notifyArFallback('webar', false, false);
         window.setTimeout(() => {
-          setArVeilOpaque(false);
-        }, 380);
+          if (!isSharedArExiting()) {
+            setArVeilOpaque(false);
+          }
+        }, 560);
       })
       .catch(() => {
-        setArVeilOpaque(false);
-        setNeedsManualArTap(true);
+        if (!isSharedArExiting()) {
+          setArVeilOpaque(false);
+          setNeedsManualArTap(true);
+        }
       });
   }, [xrStore, notifyArFallback]);
 
   async function handleEnterAr() {
+    if (isSharedArExiting()) return;
     if (!xrSupported) {
       notifyArFallback('mesa-3d', true, true);
       return;
@@ -481,8 +484,10 @@ export function SensoryStage3D({
       await xrStore.enterAR();
       notifyArFallback('webar', false, false);
       window.setTimeout(() => {
-        setArVeilOpaque(false);
-      }, 380);
+        if (!isSharedArExiting()) {
+          setArVeilOpaque(false);
+        }
+      }, 560);
     } catch {
       setArVeilOpaque(false);
       notifyArFallback('mesa-3d', true, true);
@@ -490,6 +495,7 @@ export function SensoryStage3D({
   }
 
   function handleExitXr() {
+    setIsExiting(true);
     void runSmoothArExit(() => {
       onExitAr?.();
     });
@@ -544,35 +550,35 @@ export function SensoryStage3D({
         </div>
       )}
 
-      {modoVisual === 'webar' && !inXrSession && (checkingSupport || xrSupported) && (
+      {modoVisual === 'webar' && !inXrSession && !isExiting && (checkingSupport || xrSupported) && (
         <div
           className="fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-auto"
-          style={{ backgroundColor: stageBg }}
+          style={{ backgroundColor: needsManualArTap ? stageBg : '#16181D' }}
         >
-          <button
-            type="button"
-            onClick={handleExitXr}
-            className="fixed top-4 left-4 z-50 btn-pill pointer-events-auto bg-cream text-ink border-soft-border shadow-md"
-          >
-            ← Sair
-          </button>
-          <div className="card-tactile bg-cream p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
-            <h2 className="text-xl font-extrabold m-0">
-              {needsManualArTap ? 'Ativar câmera AR' : 'Abrindo câmera AR...'}
-            </h2>
-            <p className="text-sm text-ink-muted m-0">
-              Aponte para a mesa para reconhecer a superfície e posicionar os objetos.
-            </p>
-            {needsManualArTap && (
+          {needsManualArTap && (
+            <>
               <button
                 type="button"
-                onClick={handleEnterAr}
-                className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+                onClick={handleExitXr}
+                className="fixed top-4 left-4 z-50 btn-pill pointer-events-auto bg-cream text-ink border-soft-border shadow-md"
               >
-                Abrir AR na mesa →
+                ← Sair
               </button>
-            )}
-          </div>
+              <div className="card-tactile bg-cream p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
+                <h2 className="text-xl font-extrabold m-0">Ativar câmera AR</h2>
+                <p className="text-sm text-ink-muted m-0">
+                  Aponte para a mesa para reconhecer a superfície e posicionar os objetos.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleEnterAr}
+                  className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+                >
+                  Abrir AR na mesa →
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -586,7 +592,13 @@ export function SensoryStage3D({
         >
           <XR store={xrStore}>
             <XrAutoEnter
-              enabled={modoVisual === 'webar' && xrSupported && !inXrSession && !needsManualArTap}
+              enabled={
+                modoVisual === 'webar' &&
+                xrSupported &&
+                !inXrSession &&
+                !needsManualArTap &&
+                !isExiting
+              }
               onAttempt={handleAutoEnterAr}
             />
             <XrWorld
