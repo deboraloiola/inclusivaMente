@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { isSaposPhase } from '../../lib/saposLevels';
 import { BottomHud, getDecimalHudSlots } from '../hud/BottomHud';
@@ -24,6 +24,8 @@ interface Module3AssociacaoProps {
   onRoundComplete: () => void;
 }
 
+const GOLDEN_EXPLORE_IDS = ['unidade', 'dezena', 'centena', 'milhar'] as const;
+
 export function Module3Associacao({
   faseId,
   subetapa,
@@ -37,7 +39,17 @@ export function Module3Associacao({
   const [activeId, setActiveId] = useState<string | null>(
     faseId === 'dourado-exploracao' ? 'unidade' : null
   );
+  const [viewedIds, setViewedIds] = useState<string[]>(
+    faseId === 'dourado-exploracao' ? ['unidade'] : []
+  );
   const [arPlaced, setArPlaced] = useState(modoVisual !== 'webar');
+
+  useEffect(() => {
+    if (faseId === 'dourado-exploracao') {
+      setActiveId('unidade');
+      setViewedIds(['unidade']);
+    }
+  }, [faseId, round]);
 
   if (isSaposPhase(faseId)) {
     return (
@@ -53,45 +65,31 @@ export function Module3Associacao({
 
   if (faseId === 'dourado-exploracao') {
     const slots = getDecimalHudSlots(1000);
+    const allViewed = GOLDEN_EXPLORE_IDS.every((id) => viewedIds.includes(id));
+
+    function handleSelectGoldenItem(id: string) {
+      setActiveId(id);
+      setViewedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    }
+
     const hudElement = (
       <BottomHud
         slots={slots}
         activeSlotId={activeId}
         floating={modoVisual !== 'webar'}
-        onSelectSlot={(id) => setActiveId(id)}
+        celebrating={allViewed}
+        onContinue={onRoundComplete}
+        onSelectSlot={handleSelectGoldenItem}
       />
     );
-    const exploreAction = (
-      <div className="fixed bottom-32 sm:bottom-36 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
-        <button
-          type="button"
-          onClick={onRoundComplete}
-          className="btn-pill bg-mint-active text-ink border-mint-active-b shadow-lg"
-        >
-          Já explorei esta peça →
-        </button>
-      </div>
-    );
+
     return (
       <div className="flex flex-col justify-between gap-4 flex-1">
         <SensoryStage3D
           modoVisual={modoVisual}
           onExitAr={onExitAr}
           onPlacedChange={setArPlaced}
-          arOverlay={
-            <div className="space-y-3">
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={onRoundComplete}
-                  className="btn-pill bg-mint-active text-ink border-mint-active-b"
-                >
-                  Já explorei esta peça →
-                </button>
-              </div>
-              {hudElement}
-            </div>
-          }
+          arOverlay={hudElement}
         >
           {activeId === 'unidade' && <UnidadeMesh position={[0, 0.3, 0]} scale={1.5} />}
           {activeId === 'dezena' && <DezenaMesh position={[0, 1.3, 0]} />}
@@ -99,12 +97,7 @@ export function Module3Associacao({
           {activeId === 'milhar' && <MilharMesh position={[0, 1.15, 0]} />}
         </SensoryStage3D>
 
-        {arPlaced && modoVisual !== 'webar' && (
-          <>
-            {exploreAction}
-            {hudElement}
-          </>
-        )}
+        {arPlaced && modoVisual !== 'webar' && hudElement}
       </div>
     );
   }

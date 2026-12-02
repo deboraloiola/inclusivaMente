@@ -42,7 +42,7 @@ function getPrompt(moduloId: string, faseId: string, round: number): string {
   }
   if (moduloId === 'contagem-sequencia') return 'Qual número completa a sequência?';
   if (moduloId === 'associacao-um-para-um') {
-    if (faseId === 'dourado-exploracao') return 'Toque nas peças para conhecer o Material Dourado';
+    if (faseId === 'dourado-exploracao') return 'Analise os 4 itens do Material Dourado para avançar';
     if (faseId === 'cachorros-casinha' || faseId.startsWith('casinha-nivel-')) {
       return getCasinhaInstruction(faseId, round);
     }
@@ -214,7 +214,9 @@ export function ActivityRunner({
       ? getModule1TotalRounds(faseId)
       : modulo.id === 'associacao-um-para-um' && isSaposPhase(faseId)
         ? getSaposTotalRounds(faseId)
-        : 3;
+        : faseId === 'dourado-exploracao'
+          ? 1
+          : 3;
 
   function persistProgress(
     targetFaseId: string,
