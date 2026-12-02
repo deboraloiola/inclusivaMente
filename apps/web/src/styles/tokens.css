@@ -1552,7 +1552,23 @@ input[type='range']::-moz-range-thumb {
   animation: phase-fade-in 260ms ease-out both;
 }
 
-body.low-sensory .phase-fade-in {
+@keyframes sheet-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-slide-up {
+  animation: sheet-slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.low-sensory .phase-fade-in,
+body.low-sensory .sheet-slide-up {
   animation: none;
 }
 

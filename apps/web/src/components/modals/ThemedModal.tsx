@@ -111,7 +111,7 @@ export function ThemedModal({
   if (isHighContrast) {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+        className="fixed inset-0 z-50 flex items-end justify-center pt-12 sm:pt-16 px-0 sm:px-4"
         style={{ backgroundColor: backdropBg }}
         onClick={handleBackdropClick}
       >
@@ -121,13 +121,16 @@ export function ThemedModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto rounded-[24px] p-6 space-y-5 shadow-2xl outline-none`}
+          className={`sheet-slide-up w-full ${widthClass} max-h-[86vh] overflow-y-auto rounded-t-[28px] rounded-b-none px-5 pt-3 pb-7 sm:px-7 sm:pt-4 sm:pb-8 space-y-5 shadow-2xl outline-none`}
           style={{
             backgroundColor: tema === 'gradient-glow' ? '#120624' : '#1B2027',
-            border: '2.5px solid #FFE838',
+            borderTop: '3px solid #FFE838',
+            borderLeft: '2.5px solid #FFE838',
+            borderRight: '2.5px solid #FFE838',
             color: '#FAF7F2'
           }}
         >
+          <div className="w-12 h-1.5 rounded-full mx-auto bg-[#FFE838]/65" aria-hidden="true" />
           <div className="space-y-1.5">
             <div className="flex items-start justify-between gap-4">
               <h2 id={titleId} className="text-xl sm:text-2xl font-extrabold m-0 text-[#FAF7F2]">
@@ -157,7 +160,7 @@ export function ThemedModal({
   if (tema === 'gradient-glow') {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-end justify-center pt-12 sm:pt-16 px-0 sm:px-4 backdrop-blur-sm"
         style={{ backgroundColor: backdropBg }}
         onClick={handleBackdropClick}
       >
@@ -167,8 +170,9 @@ export function ThemedModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`glow-modal-panel w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 space-y-5 outline-none`}
+          className={`sheet-slide-up glow-modal-panel !rounded-t-[28px] !rounded-b-none w-full ${widthClass} max-h-[86vh] overflow-y-auto px-5 pt-3 pb-7 sm:px-7 sm:pt-4 sm:pb-8 space-y-5 outline-none`}
         >
+          <div className="w-12 h-1.5 rounded-full mx-auto bg-[#CFC2E8]/45" aria-hidden="true" />
           <div className="space-y-1.5">
             <div className="flex items-center gap-3.5">
               <button
@@ -197,14 +201,19 @@ export function ThemedModal({
   if (tema === 'cartoon') {
     return (
       <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-[#FFFDF7] text-[#2D2A26] outline-none"
+        className="fixed inset-0 z-50 flex items-end justify-center pt-12 sm:pt-16 px-0 sm:px-4"
+        style={{ backgroundColor: backdropBg }}
+        onClick={handleBackdropClick}
       >
-        <div className={`w-full ${widthClass} mx-auto px-5 py-6 sm:px-8 sm:py-8 space-y-5`}>
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className={`sheet-slide-up w-full ${widthClass} max-h-[86vh] overflow-y-auto rounded-t-[28px] rounded-b-none bg-[#FFFDF7] border-t-[3px] border-x-[2.5px] border-[#3E3730] shadow-2xl text-[#2D2A26] px-5 pt-3 pb-7 sm:px-7 sm:pt-4 sm:pb-8 space-y-5 outline-none`}
+        >
+          <div className="w-12 h-1.5 rounded-full mx-auto bg-[#3E3730]/25" aria-hidden="true" />
           <div className="space-y-1.5">
             <div className="flex items-start justify-between gap-4">
               <h2
@@ -233,7 +242,7 @@ export function ThemedModal({
   if (tema === 'flat') {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-[2px]"
+        className="fixed inset-0 z-50 flex items-end justify-center pt-12 sm:pt-16 px-0 sm:px-4 backdrop-blur-[2px]"
         style={{ backgroundColor: backdropBg }}
         onClick={handleBackdropClick}
       >
@@ -243,10 +252,11 @@ export function ThemedModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`w-full ${widthClass} max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#FFFDF5] border-2 border-[#E8DEC8] shadow-[0_8px_0_#D6CCB8] text-[#3D2B1F] outline-none`}
+          className={`sheet-slide-up w-full ${widthClass} max-h-[86vh] flex flex-col overflow-hidden rounded-t-[28px] rounded-b-none bg-[#FFFDF5] border-t-2 border-x-2 border-[#E8DEC8] shadow-2xl text-[#3D2B1F] outline-none`}
         >
-          <div className="scout-ribbon w-full" aria-hidden="true" />
-          <div className="p-6 space-y-5">
+          <div className="scout-ribbon w-full shrink-0" aria-hidden="true" />
+          <div className="overflow-y-auto px-5 pt-3 pb-7 sm:px-7 sm:pt-4 sm:pb-8 space-y-5">
+            <div className="w-12 h-1.5 rounded-full mx-auto bg-[#D6CCB8]" aria-hidden="true" />
             <div className="space-y-1.5">
               <div className="flex items-start justify-between gap-4">
                 <h2
@@ -274,7 +284,7 @@ export function ThemedModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end justify-center pt-12 sm:pt-16 px-0 sm:px-4 backdrop-blur-[2px]"
       style={{ backgroundColor: backdropBg }}
       onClick={handleBackdropClick}
     >
@@ -284,9 +294,10 @@ export function ThemedModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`card-tactile w-full ${widthClass} max-h-[90vh] overflow-y-auto p-6 space-y-5 text-ink outline-none`}
+        className={`sheet-slide-up card-tactile !rounded-t-[28px] !rounded-b-none w-full ${widthClass} max-h-[86vh] overflow-y-auto px-5 pt-3 pb-7 sm:px-7 sm:pt-4 sm:pb-8 space-y-5 text-ink outline-none`}
         style={{ backgroundColor: 'var(--bg-card)' }}
       >
+        <div className="w-12 h-1.5 rounded-full mx-auto bg-soft-border" aria-hidden="true" />
         <div className="space-y-1.5">
           <div className="flex items-start justify-between gap-4">
             <h2 id={titleId} className="text-xl sm:text-2xl font-extrabold m-0">
