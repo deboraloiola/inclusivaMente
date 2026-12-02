@@ -13,6 +13,7 @@ import { OnboardingView } from './OnboardingView';
 import { AuthPerfilView } from './AuthPerfilView';
 import { HubTrilhasView } from './HubTrilhasView';
 import { ActivityRunner } from '../activities/ActivityRunner';
+import { getArVeilOpaque, subscribeArVeil } from '../../lib/xrSession';
 import { ProfileSwitcherModal } from '../modals/ProfileSwitcherModal';
 import { SensorySettingsModal } from '../modals/SensorySettingsModal';
 import { ThemeModal } from '../modals/ThemeModal';
@@ -352,10 +353,29 @@ function MediatorContent() {
   );
 }
 
+function ArTransitionVeil() {
+  const [opaque, setOpaque] = useState(() => getArVeilOpaque());
+
+  useEffect(() => {
+    setOpaque(getArVeilOpaque());
+    return subscribeArVeil(setOpaque);
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`fixed inset-0 z-[120] bg-[#16181D] pointer-events-none transition-opacity duration-300 ease-out ${
+        opaque ? 'opacity-100' : 'opacity-0'
+      }`}
+    />
+  );
+}
+
 export function MediatorApp() {
   return (
     <SensoryProvider>
       <MediatorContent />
+      <ArTransitionVeil />
     </SensoryProvider>
   );
 }

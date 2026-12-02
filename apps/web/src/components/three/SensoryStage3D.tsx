@@ -13,11 +13,15 @@ import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { useSensory } from '../../context/SensoryContext';
 import {
   endSharedAr,
+  getArVeilOpaque,
   getSharedAnchorMatrix,
   getSharedArScale,
   getSharedXrStore,
+  runSmoothArExit,
+  setArVeilOpaque,
   setSharedAnchorMatrix,
-  setSharedArScale
+  setSharedArScale,
+  subscribeArVeil
 } from '../../lib/xrSession';
 
 const AR_DRAW_GRID_ASPECT = 970 / 579;
@@ -310,7 +314,13 @@ export function SensoryStage3D({
   );
   const [fallbackToast, setFallbackToast] = useState<string | null>(null);
   const [arScale, setArScale] = useState(() => getSharedArScale());
+  const [veilOpaque, setVeilOpaque] = useState(() => getArVeilOpaque());
   const domOverlayRoot = xrStore.getState().domOverlayRoot ?? null;
+
+  useEffect(() => {
+    setVeilOpaque(getArVeilOpaque());
+    return subscribeArVeil(setVeilOpaque);
+  }, []);
 
   function adjustArScale(delta: number) {
     setArScale((prev) => {
@@ -442,12 +452,17 @@ export function SensoryStage3D({
   const handleAutoEnterAr = useCallback(() => {
     if (xrStore.getState().session) return;
     setNeedsManualArTap(false);
+    setArVeilOpaque(true);
     void xrStore
       .enterAR()
       .then(() => {
         notifyArFallback('webar', false, false);
+        window.setTimeout(() => {
+          setArVeilOpaque(false);
+        }, 380);
       })
       .catch(() => {
+        setArVeilOpaque(false);
         setNeedsManualArTap(true);
       });
   }, [xrStore, notifyArFallback]);
@@ -455,7 +470,6 @@ export function SensoryStage3D({
   async function handleEnterAr() {
     if (!xrSupported) {
       notifyArFallback('mesa-3d', true, true);
-      onExitAr?.();
       return;
     }
     try {
@@ -463,17 +477,22 @@ export function SensoryStage3D({
       setAnchorMatrix(null);
       setSurfaceDetected(false);
       setNeedsManualArTap(false);
+      setArVeilOpaque(true);
       await xrStore.enterAR();
       notifyArFallback('webar', false, false);
+      window.setTimeout(() => {
+        setArVeilOpaque(false);
+      }, 380);
     } catch {
+      setArVeilOpaque(false);
       notifyArFallback('mesa-3d', true, true);
-      onExitAr?.();
     }
   }
 
   function handleExitXr() {
-    endSharedAr();
-    onExitAr?.();
+    void runSmoothArExit(() => {
+      onExitAr?.();
+    });
   }
 
   const isGradientGlow = prefs.temaVisual === 'gradient-glow';
@@ -669,6 +688,13 @@ export function SensoryStage3D({
                 {arOverlay}
               </div>
             )}
+
+            <div
+              aria-hidden="true"
+              className={`fixed inset-0 z-[120] bg-[#16181D] pointer-events-none transition-opacity duration-300 ease-out ${
+                veilOpaque ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
           </div>,
           domOverlayRoot
         )}

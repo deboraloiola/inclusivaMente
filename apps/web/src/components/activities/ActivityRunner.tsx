@@ -20,7 +20,7 @@ import { faseSupports3dAr } from '../../lib/modulePlan';
 import { enqueueProgressSync, readLocalProgressCache } from '../../lib/progressSync';
 import { getModule1TotalRounds } from '../../lib/module1Levels';
 import { getSaposTotalRounds, isSaposPhase } from '../../lib/saposLevels';
-import { endSharedAr } from '../../lib/xrSession';
+import { endSharedAr, runSmoothArExit } from '../../lib/xrSession';
 
 interface ActivityRunnerProps {
   aluno: PerfilAlunoDTO;
@@ -204,9 +204,10 @@ export function ActivityRunner({
   }, []);
 
   const handleExit = useCallback(() => {
-    endSharedAr();
-    endActiveSession();
-    onExit();
+    void runSmoothArExit(() => {
+      endActiveSession();
+      onExit();
+    });
   }, [endActiveSession, onExit]);
 
   const currentItem = effectiveQueue[faseIndex] ?? effectiveQueue[0];
@@ -275,8 +276,24 @@ export function ActivityRunner({
     if (next >= totalRounds) {
       persistProgress(faseId, subetapa, totalRounds, true);
       if (faseIndex + 1 < effectiveQueue.length) {
+        const nextItem = effectiveQueue[faseIndex + 1];
+        const nextCatalogFase = modulo.fases.find((item) => item.id === nextItem?.faseId);
+        const nextSupportsAr = nextCatalogFase ? faseSupports3dAr(nextCatalogFase) : false;
+        if (currentPhaseSupportsAr && modoVisual === 'webar' && !nextSupportsAr) {
+          void runSmoothArExit(() => {
+            setFaseIndex((prev) => prev + 1);
+            setRound(0);
+          });
+          return;
+        }
         setFaseIndex((prev) => prev + 1);
         setRound(0);
+        return;
+      }
+      if (currentPhaseSupportsAr && modoVisual === 'webar') {
+        void runSmoothArExit(() => {
+          setCelebrating(true);
+        });
         return;
       }
       setCelebrating(true);
@@ -323,7 +340,7 @@ export function ActivityRunner({
           comCor={seriacaoComCor}
           round={round}
           modoVisual={modoVisual}
-          onExitAr={() => setModoVisual('mesa-3d')}
+          onExitAr={handleExit}
           onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
@@ -359,10 +376,7 @@ export function ActivityRunner({
           round={round}
           sessionSeed={sessionSeed}
           modoVisual={modoVisual}
-          onExitAr={() => {
-            endSharedAr();
-            setModoVisual('mesa-3d');
-          }}
+          onExitAr={handleExit}
           onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
@@ -375,10 +389,7 @@ export function ActivityRunner({
           subetapa={subetapa}
           round={round}
           modoVisual={modoVisual}
-          onExitAr={() => {
-            endSharedAr();
-            setModoVisual('mesa-3d');
-          }}
+          onExitAr={handleExit}
           onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
@@ -401,10 +412,7 @@ export function ActivityRunner({
           faseId={faseId}
           round={round}
           modoVisual={modoVisual}
-          onExitAr={() => {
-            endSharedAr();
-            setModoVisual('mesa-3d');
-          }}
+          onExitAr={handleExit}
           onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
