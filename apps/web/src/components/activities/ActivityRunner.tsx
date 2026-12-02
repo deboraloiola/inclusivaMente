@@ -16,9 +16,11 @@ import { Module4Decimal, getDecimalPrompt } from './Module4Decimal';
 import { Module5Operacoes } from './Module5Operacoes';
 import { Module6Geometria } from './Module6Geometria';
 import { api } from '../../lib/api';
+import { faseSupports3dAr } from '../../lib/modulePlan';
 import { enqueueProgressSync, readLocalProgressCache } from '../../lib/progressSync';
 import { getModule1TotalRounds } from '../../lib/module1Levels';
 import { getSaposTotalRounds, isSaposPhase } from '../../lib/saposLevels';
+import { endSharedAr } from '../../lib/xrSession';
 
 interface ActivityRunnerProps {
   aluno: PerfilAlunoDTO;
@@ -202,6 +204,7 @@ export function ActivityRunner({
   }, []);
 
   const handleExit = useCallback(() => {
+    endSharedAr();
     endActiveSession();
     onExit();
   }, [endActiveSession, onExit]);
@@ -209,6 +212,20 @@ export function ActivityRunner({
   const currentItem = effectiveQueue[faseIndex] ?? effectiveQueue[0];
   const faseId = currentItem?.faseId ?? modulo.fases[0]?.id ?? '';
   const subetapa = currentItem?.subetapa ?? modulo.fases[0]?.subetapas?.[0] ?? '';
+  const currentCatalogFase = modulo.fases.find((item) => item.id === faseId);
+  const currentPhaseSupportsAr = currentCatalogFase ? faseSupports3dAr(currentCatalogFase) : false;
+
+  useEffect(() => {
+    if (celebrating || !currentPhaseSupportsAr) {
+      endSharedAr();
+    }
+  }, [celebrating, currentPhaseSupportsAr]);
+
+  useEffect(() => {
+    return () => {
+      endSharedAr();
+    };
+  }, []);
   const totalRounds =
     modulo.id === 'numeros-associacao'
       ? getModule1TotalRounds(faseId)
@@ -288,12 +305,15 @@ export function ActivityRunner({
   const prompt = getPrompt(modulo.id, faseId, round);
   const seriacaoComCor = currentItem?.comCor ?? true;
 
+  const isActiveArPhase = currentPhaseSupportsAr && modoVisual === 'webar';
+
   return (
     <ActivityShell
       prompt={prompt}
       round={round}
       totalRounds={totalRounds}
       hint={hint}
+      transitionKey={isActiveArPhase ? undefined : `${faseId}-${round}`}
       onExit={handleExit}
     >
       {modulo.id === 'seriacao' && (
@@ -333,13 +353,16 @@ export function ActivityRunner({
 
       {modulo.id === 'associacao-um-para-um' && (
         <Module3Associacao
-          key={`${faseId}-${subetapa}-${sessionSeed}-${round}`}
+          key={`${faseId}-${subetapa}-${sessionSeed}`}
           faseId={faseId}
           subetapa={subetapa}
           round={round}
           sessionSeed={sessionSeed}
           modoVisual={modoVisual}
-          onExitAr={() => setModoVisual('mesa-3d')}
+          onExitAr={() => {
+            endSharedAr();
+            setModoVisual('mesa-3d');
+          }}
           onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
@@ -347,12 +370,15 @@ export function ActivityRunner({
 
       {modulo.id === 'sistema-decimal' && (
         <Module4Decimal
-          key={`${faseId}-${subetapa}-${round}`}
+          key={modulo.id}
           faseId={faseId}
           subetapa={subetapa}
           round={round}
           modoVisual={modoVisual}
-          onExitAr={() => setModoVisual('mesa-3d')}
+          onExitAr={() => {
+            endSharedAr();
+            setModoVisual('mesa-3d');
+          }}
           onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
@@ -371,11 +397,14 @@ export function ActivityRunner({
 
       {modulo.id === 'geometria-espacial' && (
         <Module6Geometria
-          key={`${faseId}-${round}`}
+          key={modulo.id}
           faseId={faseId}
           round={round}
           modoVisual={modoVisual}
-          onExitAr={() => setModoVisual('mesa-3d')}
+          onExitAr={() => {
+            endSharedAr();
+            setModoVisual('mesa-3d');
+          }}
           onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />

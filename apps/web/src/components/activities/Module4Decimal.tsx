@@ -363,6 +363,15 @@ export function Module4Decimal({
           modoVisual={modoVisual}
           onExitAr={onExitAr}
           onPlacedChange={setArPlaced}
+          arTopOverlay={
+            <div className="flex justify-center">
+              <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
+                <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+                  Monte {target} no ábaco
+                </p>
+              </div>
+            </div>
+          }
           arOverlay={abacusControls}
           cameraPosition={[0, 2.8, 7.2]}
           cameraTarget={[0, 1.3, 0]}

@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import {
-  createXRStore,
   useXR,
   useXRHitTest,
   useXRInputSourceEvent,
@@ -12,6 +11,14 @@ import {
 import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { useSensory } from '../../context/SensoryContext';
+import {
+  endSharedAr,
+  getSharedAnchorMatrix,
+  getSharedArScale,
+  getSharedXrStore,
+  setSharedAnchorMatrix,
+  setSharedArScale
+} from '../../lib/xrSession';
 
 const AR_DRAW_GRID_ASPECT = 970 / 579;
 const AR_DRAW_GRID_LOCAL_WIDTH = 5.4;
@@ -252,6 +259,28 @@ function XrWorld({
   );
 }
 
+function XrAutoEnter({
+  enabled,
+  onAttempt
+}: {
+  enabled: boolean;
+  onAttempt: () => void;
+}) {
+  const attemptedRef = useRef(false);
+
+  useEffect(() => {
+    if (!enabled) {
+      attemptedRef.current = false;
+      return;
+    }
+    if (attemptedRef.current) return;
+    attemptedRef.current = true;
+    onAttempt();
+  }, [enabled, onAttempt]);
+
+  return null;
+}
+
 export function SensoryStage3D({
   modoVisual,
   onExitAr,
@@ -267,42 +296,47 @@ export function SensoryStage3D({
   children
 }: SensoryStage3DProps) {
   const { prefs } = useSensory();
-  const xrStore = useMemo(
-    () =>
-      createXRStore({
-        hitTest: true,
-        domOverlay: true,
-        offerSession: false
-      }),
-    []
-  );
+  const xrStore = useMemo(() => getSharedXrStore(), []);
 
-  const [xrSupported, setXrSupported] = useState(false);
-  const [inXrSession, setInXrSession] = useState(false);
+  const [xrSupported, setXrSupported] = useState(() => Boolean(xrStore.getState().session));
+  const [checkingSupport, setCheckingSupport] = useState(
+    () => modoVisual === 'webar' && !xrStore.getState().session
+  );
+  const [inXrSession, setInXrSession] = useState(() => Boolean(xrStore.getState().session));
+  const [needsManualArTap, setNeedsManualArTap] = useState(false);
   const [surfaceDetected, setSurfaceDetected] = useState(false);
-  const [anchorMatrix, setAnchorMatrix] = useState<THREE.Matrix4 | null>(null);
+  const [anchorMatrix, setAnchorMatrix] = useState<THREE.Matrix4 | null>(() =>
+    xrStore.getState().session ? getSharedAnchorMatrix() : null
+  );
   const [fallbackToast, setFallbackToast] = useState<string | null>(null);
-  const [arScale, setArScale] = useState(0.14);
+  const [arScale, setArScale] = useState(() => getSharedArScale());
   const domOverlayRoot = xrStore.getState().domOverlayRoot ?? null;
 
   function adjustArScale(delta: number) {
-    setArScale((prev) => Number(Math.min(0.28, Math.max(0.07, prev + delta)).toFixed(2)));
+    setArScale((prev) => {
+      const next = Number(Math.min(0.28, Math.max(0.07, prev + delta)).toFixed(2));
+      setSharedArScale(next);
+      return next;
+    });
   }
 
-  function notifyArFallback(modo: 'mesa-3d' | 'webar', fallback: boolean, showToast: boolean) {
-    onArFallback?.(modo, fallback);
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent<{ modo: 'mesa-3d' | 'webar'; fallback: boolean }>(
-          'inclusivamente:ar-fallback',
-          { detail: { modo, fallback } }
-        )
-      );
-    }
-    if (showToast) {
-      setFallbackToast('Acesso à câmera não autorizado. Continuando no modo 3D interativo.');
-    }
-  }
+  const notifyArFallback = useCallback(
+    (modo: 'mesa-3d' | 'webar', fallback: boolean, showToast: boolean) => {
+      onArFallback?.(modo, fallback);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent<{ modo: 'mesa-3d' | 'webar'; fallback: boolean }>(
+            'inclusivamente:ar-fallback',
+            { detail: { modo, fallback } }
+          )
+        );
+      }
+      if (showToast) {
+        setFallbackToast('Acesso à câmera não autorizado. Continuando no modo 3D interativo.');
+      }
+    },
+    [onArFallback]
+  );
 
   useEffect(() => {
     if (!fallbackToast) return;
@@ -311,10 +345,27 @@ export function SensoryStage3D({
   }, [fallbackToast]);
 
   useEffect(() => {
+    const syncCurrent = () => {
+      const active = Boolean(xrStore.getState().session);
+      setInXrSession(active);
+      if (active) {
+        setNeedsManualArTap(false);
+        const existingAnchor = getSharedAnchorMatrix();
+        if (existingAnchor) {
+          setAnchorMatrix(existingAnchor);
+          onPlacedChange?.(true);
+        }
+      }
+    };
+    syncCurrent();
+
     const unsubscribe = xrStore.subscribe((state) => {
       const active = Boolean(state.session);
       setInXrSession(active);
-      if (!active) {
+      if (active) {
+        setNeedsManualArTap(false);
+      } else {
+        setSharedAnchorMatrix(null);
         setAnchorMatrix(null);
         setSurfaceDetected(false);
         if (modoVisual === 'webar') {
@@ -324,28 +375,39 @@ export function SensoryStage3D({
     });
     return () => {
       unsubscribe();
-      xrStore.destroy();
     };
   }, [xrStore, modoVisual, onPlacedChange]);
 
   useEffect(() => {
     if (modoVisual !== 'webar') {
-      if (xrStore.getState().session) {
-        void xrStore.getState().session?.end().catch(() => {});
-      }
+      endSharedAr();
       setAnchorMatrix(null);
       setSurfaceDetected(false);
+      setCheckingSupport(false);
+      setNeedsManualArTap(false);
       onPlacedChange?.(true);
       return;
     }
 
+    if (xrStore.getState().session) {
+      setXrSupported(true);
+      setCheckingSupport(false);
+      setNeedsManualArTap(false);
+      const existingAnchor = getSharedAnchorMatrix();
+      setAnchorMatrix(existingAnchor);
+      onPlacedChange?.(Boolean(existingAnchor));
+      return;
+    }
+
     onPlacedChange?.(false);
+    setCheckingSupport(true);
     let cancelled = false;
 
     async function checkSupport() {
       if (typeof navigator === 'undefined' || !('xr' in navigator) || !navigator.xr) {
         if (!cancelled) {
           setXrSupported(false);
+          setCheckingSupport(false);
           onPlacedChange?.(true);
           notifyArFallback('mesa-3d', true, true);
         }
@@ -355,6 +417,7 @@ export function SensoryStage3D({
         const supported = await navigator.xr.isSessionSupported('immersive-ar');
         if (!cancelled) {
           setXrSupported(supported);
+          setCheckingSupport(false);
           if (!supported) {
             onPlacedChange?.(true);
             notifyArFallback('mesa-3d', true, true);
@@ -363,6 +426,7 @@ export function SensoryStage3D({
       } catch {
         if (!cancelled) {
           setXrSupported(false);
+          setCheckingSupport(false);
           onPlacedChange?.(true);
           notifyArFallback('mesa-3d', true, true);
         }
@@ -373,7 +437,20 @@ export function SensoryStage3D({
     return () => {
       cancelled = true;
     };
-  }, [modoVisual, xrStore, onPlacedChange]);
+  }, [modoVisual, xrStore, onPlacedChange, notifyArFallback]);
+
+  const handleAutoEnterAr = useCallback(() => {
+    if (xrStore.getState().session) return;
+    setNeedsManualArTap(false);
+    void xrStore
+      .enterAR()
+      .then(() => {
+        notifyArFallback('webar', false, false);
+      })
+      .catch(() => {
+        setNeedsManualArTap(true);
+      });
+  }, [xrStore, notifyArFallback]);
 
   async function handleEnterAr() {
     if (!xrSupported) {
@@ -382,8 +459,10 @@ export function SensoryStage3D({
       return;
     }
     try {
+      setSharedAnchorMatrix(null);
       setAnchorMatrix(null);
       setSurfaceDetected(false);
+      setNeedsManualArTap(false);
       await xrStore.enterAR();
       notifyArFallback('webar', false, false);
     } catch {
@@ -393,10 +472,7 @@ export function SensoryStage3D({
   }
 
   function handleExitXr() {
-    const activeSession = xrStore.getState().session;
-    if (activeSession) {
-      void activeSession.end().catch(() => {});
-    }
+    endSharedAr();
     onExitAr?.();
   }
 
@@ -449,8 +525,11 @@ export function SensoryStage3D({
         </div>
       )}
 
-      {modoVisual === 'webar' && xrSupported && !inXrSession && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center p-4 pointer-events-auto">
+      {modoVisual === 'webar' && !inXrSession && (checkingSupport || xrSupported) && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-auto"
+          style={{ backgroundColor: stageBg }}
+        >
           <button
             type="button"
             onClick={handleExitXr}
@@ -459,17 +538,21 @@ export function SensoryStage3D({
             ← Sair
           </button>
           <div className="card-tactile bg-cream p-6 max-w-sm w-full text-center space-y-4 shadow-xl">
-            <h2 className="text-xl font-extrabold m-0">Ativar câmera AR</h2>
+            <h2 className="text-xl font-extrabold m-0">
+              {needsManualArTap ? 'Ativar câmera AR' : 'Abrindo câmera AR...'}
+            </h2>
             <p className="text-sm text-ink-muted m-0">
               Aponte para a mesa para reconhecer a superfície e posicionar os objetos.
             </p>
-            <button
-              type="button"
-              onClick={handleEnterAr}
-              className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
-            >
-              Abrir AR na mesa →
-            </button>
+            {needsManualArTap && (
+              <button
+                type="button"
+                onClick={handleEnterAr}
+                className="btn-pill w-full bg-mint-active text-ink border-mint-active-b text-base"
+              >
+                Abrir AR na mesa →
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -483,6 +566,10 @@ export function SensoryStage3D({
           style={{ background: 'transparent' }}
         >
           <XR store={xrStore}>
+            <XrAutoEnter
+              enabled={modoVisual === 'webar' && xrSupported && !inXrSession && !needsManualArTap}
+              onAttempt={handleAutoEnterAr}
+            />
             <XrWorld
               isWebArMode={modoVisual === 'webar'}
               canPlaceInAr={canPlaceInAr}
@@ -490,6 +577,7 @@ export function SensoryStage3D({
               arScale={arScale}
               anchorMatrix={anchorMatrix}
               onAnchor={(matrix) => {
+                setSharedAnchorMatrix(matrix);
                 setAnchorMatrix(matrix);
                 onPlacedChange?.(true);
               }}

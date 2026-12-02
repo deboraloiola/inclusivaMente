@@ -6,6 +6,34 @@ import type {
   RitmoAtividade
 } from '@inclusivamente/shared';
 
+const PHASES_WITH_3D_AR = new Set([
+  'seriacao-sim-nao',
+  'seriacao-2-cilindros',
+  'seriacao-3-cilindros',
+  'seriacao-4-cilindros',
+  'seriacao-5-cilindros',
+  'dourado-exploracao',
+  'cachorros-casinha',
+  'casinha-nivel-1',
+  'casinha-nivel-2',
+  'casinha-nivel-3',
+  'decimal-dourado',
+  'decimal-abaco',
+  'geometria-planificacao',
+  'geometria-faces'
+]);
+
+export function faseSupports3dAr(fase: ModuloCatalogo['fases'][number]): boolean {
+  const candidate = fase as ModuloCatalogo['fases'][number] & {
+    suporta3d?: boolean;
+    suportaAr?: boolean;
+  };
+  if (typeof candidate.suporta3d === 'boolean' || typeof candidate.suportaAr === 'boolean') {
+    return Boolean(candidate.suporta3d || candidate.suportaAr);
+  }
+  return PHASES_WITH_3D_AR.has(fase.id);
+}
+
 function getStorageKey(alunoId: string): string {
   return `inclusivamente_module_plan_${alunoId}`;
 }

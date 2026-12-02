@@ -9,6 +9,7 @@ interface ActivityShellProps {
   totalRounds?: number;
   hint?: string;
   ritmo?: 'padrao' | 'lento';
+  transitionKey?: string;
   onExit: () => void;
   children: React.ReactNode;
 }
@@ -16,6 +17,7 @@ interface ActivityShellProps {
 export function ActivityShell({
   prompt,
   ritmo = 'padrao',
+  transitionKey,
   onExit,
   children
 }: ActivityShellProps) {
@@ -94,7 +96,10 @@ export function ActivityShell({
         )}
       </div>
 
-      <div className="w-full max-w-5xl mx-auto flex-1 flex flex-col justify-end pointer-events-auto">
+      <div
+        key={transitionKey}
+        className={`w-full max-w-5xl mx-auto flex-1 flex flex-col justify-end pointer-events-auto${transitionKey ? ' phase-fade-in' : ''}`}
+      >
         {children}
       </div>
     </main>
