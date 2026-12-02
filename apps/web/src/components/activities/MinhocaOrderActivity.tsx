@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { getCanonicalDotRows } from '../../lib/module1Levels';
 import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
+
+type WormCardKind = 'numeral' | 'bolinhas' | 'linhas';
 
 interface MinhocaOrderActivityProps {
   faseId: string;
@@ -14,6 +17,7 @@ interface MinhocaOrderActivityProps {
 interface WormCardItem {
   id: string;
   value: number;
+  kind: WormCardKind;
 }
 
 interface DragState {
@@ -39,41 +43,77 @@ interface SwapAnimationState {
   started: boolean;
 }
 
-const ASCENDING_POOLS: number[][][] = [
-  [
+const ASCENDING_POOLS: Record<WormCardKind, number[][]> = {
+  numeral: [
     [1, 2, 3, 4],
     [3, 4, 5, 6],
-    [6, 7, 8, 9]
-  ],
-  [
-    [2, 3, 4, 5],
-    [4, 5, 6, 7],
-    [7, 8, 9, 10]
-  ],
-  [
-    [1, 3, 5, 7],
+    [6, 7, 8, 9],
     [2, 4, 6, 8],
     [5, 6, 7, 8]
+  ],
+  bolinhas: [
+    [1, 2, 3, 4],
+    [2, 3, 4, 5],
+    [3, 4, 5, 6],
+    [1, 3, 5, 7],
+    [2, 4, 6, 8]
+  ],
+  linhas: [
+    [1, 2, 3, 4],
+    [2, 3, 4, 5],
+    [3, 4, 5, 6]
   ]
-];
+};
 
-const DESCENDING_POOLS: number[][][] = [
-  [
+const DESCENDING_POOLS: Record<WormCardKind, number[][]> = {
+  numeral: [
     [4, 3, 2, 1],
     [6, 5, 4, 3],
-    [9, 8, 7, 6]
-  ],
-  [
-    [5, 4, 3, 2],
-    [7, 6, 5, 4],
+    [9, 8, 7, 6],
+    [8, 6, 4, 2],
     [10, 9, 8, 7]
   ],
-  [
+  bolinhas: [
+    [4, 3, 2, 1],
+    [5, 4, 3, 2],
+    [6, 5, 4, 3],
     [7, 5, 3, 1],
-    [8, 6, 4, 2],
-    [8, 7, 6, 5]
+    [8, 6, 4, 2]
+  ],
+  linhas: [
+    [4, 3, 2, 1],
+    [5, 4, 3, 2],
+    [6, 5, 4, 3]
   ]
-];
+};
+
+const ROUND_KINDS: WormCardKind[] = ['numeral', 'bolinhas', 'linhas'];
+
+const CARD_BG_VAR: Record<WormCardKind, string> = {
+  numeral: 'var(--deck-card-lilac)',
+  bolinhas: 'var(--deck-card-mint)',
+  linhas: 'var(--deck-card-peach)'
+};
+
+const BAR_ROWS: Record<number, number[]> = {
+  1: [1],
+  2: [2],
+  3: [3],
+  4: [4],
+  5: [3, 2],
+  6: [3, 3]
+};
+
+function getBarRows(value: number): number[] {
+  const clamped = Math.max(1, Math.min(6, Math.round(value)));
+  return BAR_ROWS[clamped] ?? [1];
+}
+
+function describeWormCard(kind: WormCardKind, value: number): string {
+  if (kind === 'bolinhas') return `${value} ${value === 1 ? 'bolinha' : 'bolinhas'}`;
+  if (kind === 'linhas') return `${value} ${value === 1 ? 'barrinha' : 'barrinhas'}`;
+  return `número ${value}`;
+}
 
 function seededShuffle<T>(items: T[], seed: number): T[] {
   const copy = [...items];
@@ -93,15 +133,19 @@ export function isMinhocaPhase(faseId: string | undefined): boolean {
   return faseId === 'minhoca-crescente' || faseId === 'minhoca-decrescente';
 }
 
+export function getMinhocaRoundKind(round: number): WormCardKind {
+  return ROUND_KINDS[round % ROUND_KINDS.length];
+}
+
 export function getMinhocaTargetSequence(
   faseId: string,
   round: number,
   sessionSeed = 1
 ): number[] {
   const safeSeed = Math.max(0, Math.abs(sessionSeed - 1));
-  const pools = faseId === 'minhoca-decrescente' ? DESCENDING_POOLS : ASCENDING_POOLS;
-  const set = pools[safeSeed % pools.length];
-  return set[round % set.length];
+  const kind = getMinhocaRoundKind(round);
+  const pools = faseId === 'minhoca-decrescente' ? DESCENDING_POOLS[kind] : ASCENDING_POOLS[kind];
+  return pools[(safeSeed + round) % pools.length];
 }
 
 function WormHead({ facingRight }: { facingRight: boolean }) {
@@ -222,22 +266,138 @@ function WormLegs({ facingRight }: { facingRight: boolean }) {
   );
 }
 
-function NumberDeckCard({ value, roundShape = false }: { value: number; roundShape?: boolean }) {
+function WormCardVisual({
+  kind,
+  value,
+  compact = false
+}: {
+  kind: WormCardKind;
+  value: number;
+  compact?: boolean;
+}) {
+  if (kind === 'numeral') {
+    return (
+      <span
+        className={`font-extrabold ${
+          compact
+            ? 'text-[1.65rem] sm:text-[2.35rem] md:text-[2.65rem]'
+            : 'text-[1.85rem] sm:text-[2.5rem] md:text-[2.85rem]'
+        } leading-none text-ink tabular-nums select-none`}
+      >
+        {value}
+      </span>
+    );
+  }
+
+  if (kind === 'linhas') {
+    const rows = getBarRows(value);
+    const isMultiRow = rows.length > 1;
+    const barClass = compact
+      ? isMultiRow
+        ? 'w-1.5 h-3.5 sm:w-2 sm:h-5'
+        : 'w-1.5 h-6 sm:w-2 sm:h-8'
+      : isMultiRow
+        ? 'w-1.5 h-4 sm:w-2 sm:h-6'
+        : 'w-2 h-8 sm:w-2.5 sm:h-10';
+    const gapClass = compact ? 'gap-1 sm:gap-1.5' : 'gap-1.5 sm:gap-2';
+
+    return (
+      <span
+        className={`inline-flex flex-col items-center justify-center ${gapClass}`}
+        aria-hidden="true"
+      >
+        {rows.map((count, rowIdx) => (
+          <span
+            key={rowIdx}
+            className={`inline-flex flex-nowrap items-center justify-center ${gapClass}`}
+          >
+            {Array.from({ length: count }).map((_, idx) => (
+              <span key={idx} className={`${barClass} rounded-full bg-deep-blue shrink-0`} />
+            ))}
+          </span>
+        ))}
+      </span>
+    );
+  }
+
+  if (value === 5) {
+    const boxClass = compact
+      ? 'w-8 h-8 sm:w-11 sm:h-11'
+      : 'w-9 h-9 sm:w-12 sm:h-12';
+    const dotClass = compact
+      ? 'w-2.5 h-2.5 sm:w-3 sm:h-3'
+      : 'w-3 h-3 sm:w-3.5 sm:h-3.5';
+
+    return (
+      <span className={`relative inline-block ${boxClass} shrink-0`} aria-hidden="true">
+        <span className={`absolute top-0 left-0 ${dotClass} rounded-full bg-amber border-2 border-amber-b`} />
+        <span className={`absolute top-0 right-0 ${dotClass} rounded-full bg-amber border-2 border-amber-b`} />
+        <span className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${dotClass} rounded-full bg-amber border-2 border-amber-b`} />
+        <span className={`absolute bottom-0 left-0 ${dotClass} rounded-full bg-amber border-2 border-amber-b`} />
+        <span className={`absolute bottom-0 right-0 ${dotClass} rounded-full bg-amber border-2 border-amber-b`} />
+      </span>
+    );
+  }
+
+  const dotRows = getCanonicalDotRows(value);
+  const isThreeRows = dotRows.length >= 3;
+  const dotClass = compact
+    ? isThreeRows
+      ? 'w-2 h-2 sm:w-3 sm:h-3'
+      : dotRows.length === 2
+        ? 'w-2.5 h-2.5 sm:w-3.5 sm:h-3.5'
+        : 'w-3 h-3 sm:w-4 sm:h-4'
+    : isThreeRows
+      ? 'w-2.5 h-2.5 sm:w-3.5 sm:h-3.5'
+      : dotRows.length === 2
+        ? 'w-3 h-3 sm:w-4 sm:h-4'
+        : 'w-4 h-4 sm:w-5 sm:h-5';
+  const dotGapClass = compact ? 'gap-0.5 sm:gap-1' : 'gap-1 sm:gap-1.5';
+
+  return (
+    <span
+      className={`inline-flex flex-col items-center justify-center ${dotGapClass}`}
+      aria-hidden="true"
+    >
+      {dotRows.map((count, rowIdx) => (
+        <span
+          key={rowIdx}
+          className={`inline-flex flex-nowrap items-center justify-center ${dotGapClass}`}
+        >
+          {Array.from({ length: count }).map((_, idx) => (
+            <span
+              key={idx}
+              className={`${dotClass} rounded-full bg-amber border-2 border-amber-b shrink-0`}
+            />
+          ))}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function NumberDeckCard({
+  kind,
+  value,
+  roundShape = false
+}: {
+  kind: WormCardKind;
+  value: number;
+  roundShape?: boolean;
+}) {
   return (
     <div
       className={`w-full h-full ${
         roundShape ? 'rounded-full p-1.5 sm:p-2' : 'rounded-2xl p-1.5 sm:p-2.5'
       } flex items-center justify-center select-none`}
-      style={{ backgroundColor: 'var(--deck-card-lilac)' }}
+      style={{ backgroundColor: CARD_BG_VAR[kind] }}
     >
       <div
         className={`w-full h-full ${
           roundShape ? 'rounded-full' : 'rounded-xl'
         } bg-cream flex items-center justify-center shadow-[0_3px_8px_rgba(35,42,52,0.12)]`}
       >
-        <span className="font-extrabold text-[1.85rem] sm:text-[2.5rem] md:text-[2.85rem] leading-none text-ink tabular-nums select-none">
-          {value}
-        </span>
+        <WormCardVisual kind={kind} value={value} compact={roundShape} />
       </div>
     </div>
   );
@@ -253,6 +413,8 @@ export function MinhocaOrderActivity({
   const { prefs } = useSensory();
   const isDescending = faseId === 'minhoca-decrescente';
 
+  const roundKind = getMinhocaRoundKind(round);
+
   const targetValues = useMemo(
     () => getMinhocaTargetSequence(faseId, round, sessionSeed),
     [faseId, round, sessionSeed]
@@ -261,7 +423,8 @@ export function MinhocaOrderActivity({
   const cards = useMemo<WormCardItem[]>(() => {
     const raw = targetValues.map((value, idx) => ({
       id: `worm-${faseId}-${sessionSeed}-${round}-${idx}-${value}`,
-      value
+      value,
+      kind: roundKind
     }));
     const shuffled = seededShuffle(raw, (round + 1) * 71 + sessionSeed * 29 + targetValues[0] * 13);
     const isAlreadyOrdered = shuffled.every((c, i) => c.value === targetValues[i]);
@@ -271,7 +434,7 @@ export function MinhocaOrderActivity({
       shuffled[shuffled.length - 1] = tmp;
     }
     return shuffled;
-  }, [faseId, round, sessionSeed, targetValues]);
+  }, [faseId, round, roundKind, sessionSeed, targetValues]);
 
   const [placements, setPlacements] = useState<(string | null)[]>([null, null, null, null]);
   const [wrongAttempts, setWrongAttempts] = useState(0);
@@ -607,7 +770,7 @@ export function MinhocaOrderActivity({
                             }
                             handleSlotClick(idx);
                           }}
-                          aria-label={`Número ${placedCard.value} na posição ${idx + 1} da minhoquinha`}
+                          aria-label={`${describeWormCard(placedCard.kind, placedCard.value)} na posição ${idx + 1} da minhoquinha`}
                           className={`relative z-10 w-[4.35rem] h-[4.35rem] sm:w-[6.25rem] sm:h-[6.25rem] md:w-[7rem] md:h-[7rem] rounded-full p-0 border-[3.5px] ${
                             isSolved ? 'border-[#39A96B]' : 'border-[#4A6B57]'
                           } bg-cream shadow-sm touch-none select-none transition-transform duration-150 ${
@@ -622,7 +785,11 @@ export function MinhocaOrderActivity({
                                     : 'cursor-grab hover:scale-[1.03]'
                           }`}
                         >
-                          <NumberDeckCard value={placedCard.value} roundShape />
+                          <NumberDeckCard
+                            kind={placedCard.kind}
+                            value={placedCard.value}
+                            roundShape
+                          />
                         </button>
                       ) : (
                         <button
@@ -692,7 +859,7 @@ export function MinhocaOrderActivity({
                   type="button"
                   disabled={isSolved}
                   aria-pressed={isActive}
-                  aria-label={`Número ${card.value}`}
+                  aria-label={`Carta ${describeWormCard(card.kind, card.value)}`}
                   onPointerDown={(e) => {
                     if (isSolved || e.button !== 0) return;
                     setDragState({
@@ -721,7 +888,7 @@ export function MinhocaOrderActivity({
                         : 'hover:-translate-y-1 shadow-md cursor-grab'
                   }`}
                 >
-                  <NumberDeckCard value={card.value} />
+                  <NumberDeckCard kind={card.kind} value={card.value} />
                 </button>
               );
             })}
@@ -744,7 +911,7 @@ export function MinhocaOrderActivity({
             transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
           }}
         >
-          <NumberDeckCard value={swapAnim.card.value} roundShape />
+          <NumberDeckCard kind={swapAnim.card.kind} value={swapAnim.card.value} roundShape />
         </div>
       )}
 
@@ -761,7 +928,11 @@ export function MinhocaOrderActivity({
             filter: 'drop-shadow(0 16px 24px rgba(24, 30, 42, 0.28))'
           }}
         >
-          <NumberDeckCard value={dragState.card.value} roundShape={dragState.sourceSlotIdx !== null} />
+          <NumberDeckCard
+            kind={dragState.card.kind}
+            value={dragState.card.value}
+            roundShape={dragState.sourceSlotIdx !== null}
+          />
         </div>
       )}
     </div>
