@@ -69,8 +69,8 @@ const FLAT_ROUND_ORDER: FlatShapeId[] = ['circulo', 'triangulo', 'retangulo', 'q
 function FlatShapeGraphic({ shape, size = 'lg' }: { shape: FlatShapeDef; size?: 'lg' | 'sm' }) {
   const isLarge = size === 'lg';
   const svgClass = isLarge
-    ? 'w-32 h-32 sm:w-40 sm:h-40'
-    : 'w-10 h-10 sm:w-12 sm:h-12 shrink-0';
+    ? 'w-28 h-28 sm:w-36 sm:h-36'
+    : 'w-[4.75rem] h-[4.75rem] sm:w-[5.5rem] sm:h-[5.5rem] shrink-0';
   const cornerFill = '#FFFDF9';
 
   return (
@@ -214,9 +214,9 @@ export function Module6Geometria({
 
     return (
       <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex-1 flex flex-col items-center justify-center px-3 pt-1 pb-48 sm:pb-56">
+        <div className="flex-1 flex flex-col items-center justify-center px-3 pt-1 pb-[17rem] sm:pb-[19rem]">
           <div
-            className={`w-full max-w-[34rem] rounded-[1.75rem] px-5 py-3.5 sm:px-8 sm:py-5 shadow-md border-2 flex flex-col items-center gap-2.5 transition-colors ${
+            className={`w-full max-w-[34rem] rounded-[1.75rem] px-5 py-4 sm:px-8 sm:py-5 shadow-md border-2 flex flex-col items-center gap-2.5 transition-colors ${
               isSolved ? 'border-[#4E8C5B] bg-[#E8F6EC]' : 'border-[#D9CCB4] bg-[#FFFDF9]'
             }`}
           >
@@ -243,10 +243,10 @@ export function Module6Geometria({
           <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
           <nav
             aria-label="Opções de figuras planas"
-            className="relative z-10 w-full rounded-t-[1.35rem] rounded-b-none px-3 pb-2.5 pt-1.5 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150"
+            className="relative z-10 w-full rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1.5 sm:px-6 sm:pb-4 shadow-xl overflow-visible transition-all duration-150"
             style={{ backgroundColor: 'var(--deck-navy)' }}
           >
-            <div className="w-full max-w-lg mx-auto -mt-4 sm:-mt-5 grid grid-cols-2 gap-2 overflow-visible">
+            <div className="w-full max-w-lg mx-auto -mt-5 sm:-mt-6 grid grid-cols-2 gap-2 overflow-visible">
               {FLAT_SHAPES.map((option) => {
                 const isSelected = selectedShapeId === option.id;
                 const isCorrectSelected = isSolved && option.id === targetShape.id;
@@ -258,7 +258,7 @@ export function Module6Geometria({
                     aria-pressed={isSelected}
                     aria-label={option.label}
                     onClick={() => handleSelectShape(option.id)}
-                    className={`w-full h-[min(10.5dvh,5.5rem)] sm:h-[6.25rem] md:h-[6.75rem] rounded-2xl p-1 sm:p-1.5 transition-all duration-150 select-none cursor-pointer ${
+                    className={`w-full h-[min(14.5dvh,7.75rem)] sm:h-[8.5rem] rounded-2xl p-1.5 sm:p-2 transition-all duration-150 select-none cursor-pointer ${
                       isCorrectSelected
                         ? '-translate-y-1.5 ring-[3px] ring-[#4E8C5B] shadow-xl'
                         : isSelected
@@ -268,12 +268,12 @@ export function Module6Geometria({
                     style={{ backgroundColor: 'var(--deck-card-lilac)' }}
                   >
                     <span
-                      className={`w-full h-full rounded-xl flex flex-col items-center justify-center gap-0.5 px-1 py-0.5 shadow-[0_3px_8px_rgba(35,42,52,0.12)] ${
+                      className={`w-full h-full rounded-xl flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 shadow-[0_3px_8px_rgba(35,42,52,0.12)] ${
                         isCorrectSelected ? 'bg-[#E8F6EC]' : 'bg-cream'
                       }`}
                     >
                       <FlatShapeGraphic shape={option} size="sm" />
-                      <span className="font-extrabold text-xs sm:text-sm md:text-base leading-none text-ink text-center">
+                      <span className="font-extrabold text-base sm:text-lg md:text-xl leading-none text-ink text-center">
                         {option.label}
                       </span>
                     </span>
