@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   DragDropContext,
   Draggable,
@@ -408,20 +409,24 @@ export function ModuleTutorConfigModal({
                           index={index}
                           isDragDisabled={!canReorder}
                         >
-                          {(draggableProvided, draggableSnapshot) => (
-                            <li
-                              ref={draggableProvided.innerRef}
-                              {...draggableProvided.draggableProps}
-                              style={{
-                                ...styles.getRowStyle(
-                                  item.ativa,
-                                  draggableSnapshot.isDragging,
-                                  false
-                                ),
-                                ...draggableProvided.draggableProps.style
-                              }}
-                              className="rounded-2xl p-3.5 sm:p-4 mb-2.5"
-                            >
+                          {(draggableProvided, draggableSnapshot) => {
+                            const rowElement = (
+                              <li
+                                ref={draggableProvided.innerRef}
+                                {...draggableProvided.draggableProps}
+                                style={{
+                                  ...styles.getRowStyle(
+                                    item.ativa,
+                                    draggableSnapshot.isDragging,
+                                    false
+                                  ),
+                                  ...draggableProvided.draggableProps.style,
+                                  ...(draggableSnapshot.isDragging
+                                    ? { zIndex: 60, listStyle: 'none' }
+                                    : {})
+                                }}
+                                className="rounded-2xl p-3.5 sm:p-4 mb-2.5"
+                              >
                               <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3">
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   {canReorder && (
@@ -561,8 +566,15 @@ export function ModuleTutorConfigModal({
                                   })}
                                 </div>
                               )}
-                            </li>
-                          )}
+                              </li>
+                            );
+
+                            if (draggableSnapshot.isDragging && typeof document !== 'undefined') {
+                              return createPortal(rowElement, document.body);
+                            }
+
+                            return rowElement;
+                          }}
                         </Draggable>
                       );
                     })}
