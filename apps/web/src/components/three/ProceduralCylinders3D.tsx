@@ -29,9 +29,45 @@ interface ProceduralCylinders3DProps {
 }
 
 const DEFAULT_COLORS = ['#80CFF3', '#B0DDC1', '#F5E07E', '#B49CE6', '#F6AD49'];
+export const CYLINDER_SLOT_SPACING = 1.4;
+export const CYLINDER_BASE_TOP_Y = 0.28;
 const FIT_ANIMATION_DURATION = 0.34;
 const FIT_DROP_OFFSET = 1.15;
 const FIT_SETTLE_SPLIT = 0.78;
+
+export function getCylinderSlotLocalX(index: number, count: number): number {
+  const startX = -((count - 1) * CYLINDER_SLOT_SPACING) / 2;
+  return startX + index * CYLINDER_SLOT_SPACING;
+}
+
+export function findCylinderSlotFromLocalPoint(
+  localX: number,
+  localZ: number,
+  count: number
+): number | null {
+  if (count <= 0) return null;
+  if (Math.abs(localZ) > 1.08) return null;
+  let bestIdx: number | null = null;
+  let bestDist = Infinity;
+  for (let i = 0; i < count; i += 1) {
+    const sx = getCylinderSlotLocalX(i, count);
+    const dist = Math.hypot(localX - sx, localZ);
+    if (dist <= 0.72 && dist < bestDist) {
+      bestDist = dist;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+export function isLocalPointOverCylinderBase(
+  localX: number,
+  localZ: number,
+  count: number
+): boolean {
+  const halfWidth = (count * CYLINDER_SLOT_SPACING + 1.0) / 2;
+  return Math.abs(localX) <= halfWidth && Math.abs(localZ) <= 1.0;
+}
 
 function shouldSkipFitAnimation(): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined') return true;
@@ -123,7 +159,7 @@ export function ProceduralCylinders3D({
   const { camera, gl } = useThree();
   const groupRef = useRef<THREE.Group>(null);
   const projVec = useRef(new THREE.Vector3());
-  const spacing = 1.4;
+  const spacing = CYLINDER_SLOT_SPACING;
   const startX = -((slots.length - 1) * spacing) / 2;
 
   useEffect(() => {
@@ -135,25 +171,33 @@ export function ProceduralCylinders3D({
   useFrame(() => {
     if (!slotBoundsRef || !interactive || !groupRef.current) return;
     const canvasRect = gl.domElement.getBoundingClientRect();
-    if (canvasRect.width === 0 || canvasRect.height === 0) return;
+    const width = canvasRect.width > 0 ? canvasRect.width : window.innerWidth;
+    const height = canvasRect.height > 0 ? canvasRect.height : window.innerHeight;
+    const left = canvasRect.width > 0 ? canvasRect.left : 0;
+    const top = canvasRect.height > 0 ? canvasRect.top : 0;
+    if (width === 0 || height === 0) return;
+
+    const activeCamera = gl.xr.isPresenting ? gl.xr.getCamera() : camera;
     const group = groupRef.current;
+    group.updateWorldMatrix(true, false);
+
     const rects: SlotScreenRect[] = slots.map((slot, idx) => {
       const x = startX + idx * spacing;
       projVec.current.set(x, 0.29, 0);
       group.localToWorld(projVec.current);
-      projVec.current.project(camera);
-      const cx = canvasRect.left + ((projVec.current.x + 1) / 2) * canvasRect.width;
-      const bottomY = canvasRect.top + ((-projVec.current.y + 1) / 2) * canvasRect.height;
+      projVec.current.project(activeCamera);
+      const cx = left + ((projVec.current.x + 1) / 2) * width;
+      const bottomY = top + ((-projVec.current.y + 1) / 2) * height;
 
       projVec.current.set(x, 2.35, 0);
       group.localToWorld(projVec.current);
-      projVec.current.project(camera);
-      const topY = canvasRect.top + ((-projVec.current.y + 1) / 2) * canvasRect.height;
+      projVec.current.project(activeCamera);
+      const topY = top + ((-projVec.current.y + 1) / 2) * height;
 
       projVec.current.set(x + spacing * 0.45, 0.29, 0);
       group.localToWorld(projVec.current);
-      projVec.current.project(camera);
-      const edgeX = canvasRect.left + ((projVec.current.x + 1) / 2) * canvasRect.width;
+      projVec.current.project(activeCamera);
+      const edgeX = left + ((projVec.current.x + 1) / 2) * width;
       const halfW = Math.max(44, Math.abs(edgeX - cx));
 
       return {

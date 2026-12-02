@@ -118,11 +118,13 @@ export function computeLiftNorm(clientY: number): number {
 export function DropShadowSpot3D({
   position,
   radius = 0.55,
-  liftHeight = 0
+  liftHeight = 0,
+  surfaceY = 0.015
 }: {
   position: [number, number, number] | null;
   radius?: number;
   liftHeight?: number;
+  surfaceY?: number;
 }) {
   const texture = useMemo(() => getDropShadowTexture(), []);
   if (!position || !texture) return null;
@@ -133,9 +135,9 @@ export function DropShadowSpot3D({
 
   return (
     <mesh
-      position={[position[0], 0.015, position[2]]}
+      position={[position[0], surfaceY, position[2]]}
       rotation={[-Math.PI / 2, 0, 0]}
-      renderOrder={2}
+      renderOrder={3}
     >
       <circleGeometry args={[scaledRadius, 32]} />
       <meshBasicMaterial

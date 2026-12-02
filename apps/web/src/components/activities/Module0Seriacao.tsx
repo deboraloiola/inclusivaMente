@@ -1,10 +1,17 @@
+import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useThree } from '@react-three/fiber';
+import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { CheckIcon } from '../hud/AppIcons';
+import { DropShadowSpot3D, computeLiftNorm } from '../three/DropShadowSpot3D';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 import {
+  CYLINDER_BASE_TOP_Y,
   ProceduralCylinders3D,
+  findCylinderSlotFromLocalPoint,
+  isLocalPointOverCylinderBase,
   type CylinderSlot,
   type SlotScreenRect
 } from '../three/ProceduralCylinders3D';
@@ -38,6 +45,92 @@ const YES_NO_ROUNDS: { heights: [number, number]; isOrdered: boolean }[] = [
 const CYL_COLORS = ['#80CFF3', '#B0DDC1', '#F5E07E', '#B49CE6', '#F6AD49'];
 const NEUTRAL_COLOR = '#C8B59B';
 const DRAG_THRESHOLD_PX = 8;
+
+type CylinderProjectorFn = (
+  clientX: number,
+  clientY: number
+) => [number, number, number] | null;
+
+function CylinderDropProjector({
+  sceneGroupRef,
+  projectorRef,
+  isWebAr,
+  cylinderCount
+}: {
+  sceneGroupRef: React.RefObject<THREE.Group | null>;
+  projectorRef: React.RefObject<CylinderProjectorFn | null>;
+  isWebAr: boolean;
+  cylinderCount: number;
+}) {
+  const { camera, gl } = useThree();
+
+  useEffect(() => {
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const hitPoint = new THREE.Vector3();
+    const upNormal = new THREE.Vector3(0, 1, 0);
+    const horizontalPlane = new THREE.Plane();
+    const planeOrigin = new THREE.Vector3();
+    const inverseMatrix = new THREE.Matrix4();
+    const normalMatrix = new THREE.Matrix3();
+
+    projectorRef.current = (clientX, clientY) => {
+      const rect = gl.domElement.getBoundingClientRect();
+      const width = rect.width > 0 ? rect.width : window.innerWidth;
+      const height = rect.height > 0 ? rect.height : window.innerHeight;
+      const left = rect.width > 0 ? rect.left : 0;
+      const top = rect.height > 0 ? rect.top : 0;
+      if (width <= 0 || height <= 0) return null;
+
+      pointer.x = ((clientX - left) / width) * 2 - 1;
+      pointer.y = -((clientY - top) / height) * 2 + 1;
+
+      const activeCamera = gl.xr.isPresenting ? gl.xr.getCamera() : camera;
+      activeCamera.updateMatrixWorld();
+      raycaster.setFromCamera(pointer, activeCamera);
+
+      const liftNorm = computeLiftNorm(clientY);
+      const liftY = CYLINDER_BASE_TOP_Y + 0.45 + liftNorm * 1.95;
+      const maxX = Math.max(2.6, (cylinderCount * 1.4 + 1.4) / 2);
+      const maxZ = isWebAr ? 1.85 : 2.6;
+
+      const group = sceneGroupRef.current;
+      if (group) {
+        group.updateWorldMatrix(true, false);
+        planeOrigin.set(0, liftY, 0).applyMatrix4(group.matrixWorld);
+        normalMatrix.getNormalMatrix(group.matrixWorld);
+        const worldNormal = upNormal.clone().applyMatrix3(normalMatrix).normalize();
+        horizontalPlane.setFromNormalAndCoplanarPoint(worldNormal, planeOrigin);
+        const hit = raycaster.ray.intersectPlane(horizontalPlane, hitPoint);
+        if (!hit) {
+          const fallbackX = Math.max(-maxX, Math.min(maxX, pointer.x * maxX));
+          return [fallbackX, CYLINDER_BASE_TOP_Y, 0];
+        }
+        inverseMatrix.copy(group.matrixWorld).invert();
+        const localHit = hitPoint.clone().applyMatrix4(inverseMatrix);
+        const clampedX = Math.max(-maxX, Math.min(maxX, localHit.x));
+        const clampedZ = Math.max(-maxZ, Math.min(maxZ, localHit.z));
+        return [clampedX, CYLINDER_BASE_TOP_Y, clampedZ];
+      }
+
+      horizontalPlane.set(upNormal, -liftY);
+      const hit = raycaster.ray.intersectPlane(horizontalPlane, hitPoint);
+      if (!hit) {
+        const fallbackX = Math.max(-maxX, Math.min(maxX, pointer.x * maxX));
+        return [fallbackX, CYLINDER_BASE_TOP_Y, 0];
+      }
+      const clampedX = Math.max(-maxX, Math.min(maxX, hitPoint.x));
+      const clampedZ = Math.max(-maxZ, Math.min(maxZ, hitPoint.z));
+      return [clampedX, CYLINDER_BASE_TOP_Y, clampedZ];
+    };
+
+    return () => {
+      projectorRef.current = null;
+    };
+  }, [camera, gl, sceneGroupRef, projectorRef, isWebAr, cylinderCount]);
+
+  return null;
+}
 
 function parseCountFromFaseId(faseId: string): CylinderCount {
   if (faseId === 'seriacao-2-cilindros') return 2;
@@ -95,6 +188,7 @@ function Cylinder3DCardVisual({ height, color }: { height: number; color: string
 interface DragState {
   height: number;
   color: string;
+  pointerId: number;
   x: number;
   y: number;
   startX: number;
@@ -124,14 +218,35 @@ export function Module0Seriacao({
   const [activeHeight, setActiveHeight] = useState<number | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [hoveredDropSlot, setHoveredDropSlot] = useState<number | null>(null);
+  const [dropPreviewPos, setDropPreviewPos] = useState<[number, number, number] | null>(null);
 
+  const sceneGroupRef = useRef<THREE.Group | null>(null);
+  const projectorRef = useRef<CylinderProjectorFn | null>(null);
   const slotBoundsRef = useRef<SlotScreenRect[]>([]);
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
   const handlersRef = useRef({
-    findDropSlotAtPoint: (_x: number, _y: number): number | null => null,
+    resolveDropTarget: (
+      _x: number,
+      _y: number
+    ): { slotIdx: number | null; projectedPos: [number, number, number] | null } => ({
+      slotIdx: null,
+      projectedPos: null
+    }),
     placeCylinderAtSlot: (_idx: number, _h: number) => {}
   });
+
+  useEffect(() => {
+    const nextHeights = HEIGHTS_BY_COUNT[parseCountFromFaseId(faseId)];
+    setYesNoAnswer(null);
+    setPlaced(nextHeights.map(() => null));
+    setActiveHeight(null);
+    setDragState(null);
+    dragRef.current = null;
+    setHoveredDropSlot(null);
+    setDropPreviewPos(null);
+    slotBoundsRef.current = [];
+  }, [faseId, comCor, round]);
 
   function getColorForHeight(h: number, referenceHeights: number[]): string {
     if (!comCor) return NEUTRAL_COLOR;
@@ -169,7 +284,7 @@ export function Module0Seriacao({
     }
   }
 
-  function findDropSlotAtPoint(clientX: number, clientY: number): number | null {
+  function findFingerSlotAtPoint(clientX: number, clientY: number): number | null {
     const rects = slotBoundsRef.current;
     let bestIdx: number | null = null;
     let bestDist = Infinity;
@@ -188,36 +303,34 @@ export function Module0Seriacao({
         }
       }
     }
-    if (bestIdx !== null) return bestIdx;
+    return bestIdx;
+  }
 
-    if (typeof window === 'undefined') return null;
-    const isInStageArea = clientY >= 56 && clientY <= window.innerHeight - 140;
-    if (!isInStageArea) return null;
-
-    if (isWebAr) {
-      const bandWidth = Math.min(window.innerWidth * 0.86, cylinderCount * 150);
-      const bandLeft = (window.innerWidth - bandWidth) / 2;
-      const bandRight = bandLeft + bandWidth;
-      if (clientX < bandLeft - 48 || clientX > bandRight + 48) return null;
-      const normalized = Math.max(0, Math.min(0.9999, (clientX - bandLeft) / bandWidth));
-      return Math.floor(normalized * cylinderCount);
+  function resolveDropTarget(
+    clientX: number,
+    clientY: number
+  ): { slotIdx: number | null; projectedPos: [number, number, number] | null } {
+    if (typeof window === 'undefined') {
+      return { slotIdx: null, projectedPos: null };
     }
+    const overStage = clientY < window.innerHeight - 135;
+    const projectedPos = overStage
+      ? (projectorRef.current?.(clientX, clientY) ?? null)
+      : null;
 
-    let nearestIdx: number | null = null;
-    let nearestDist = Infinity;
-    for (const rect of rects) {
-      const cx = (rect.left + rect.right) / 2;
-      const dist = Math.abs(clientX - cx);
-      if (dist < nearestDist) {
-        nearestDist = dist;
-        nearestIdx = rect.index;
-      }
-    }
-    return nearestDist <= 96 ? nearestIdx : null;
+    const fingerSlotIdx = overStage ? findFingerSlotAtPoint(clientX, clientY) : null;
+    const shadowSlotIdx = projectedPos
+      ? findCylinderSlotFromLocalPoint(projectedPos[0], projectedPos[2], cylinderCount)
+      : null;
+
+    return {
+      slotIdx: fingerSlotIdx ?? shadowSlotIdx,
+      projectedPos
+    };
   }
 
   handlersRef.current = {
-    findDropSlotAtPoint,
+    resolveDropTarget,
     placeCylinderAtSlot
   };
 
@@ -228,10 +341,19 @@ export function Module0Seriacao({
 
     const handlePointerMove = (e: PointerEvent) => {
       const current = dragRef.current;
-      if (!current) return;
+      if (!current || e.pointerId !== current.pointerId) return;
       const dx = e.clientX - current.startX;
       const dy = e.clientY - current.startY;
       const movedEnough = current.active || Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX;
+      if (movedEnough) {
+        e.preventDefault();
+        const { slotIdx, projectedPos } = handlersRef.current.resolveDropTarget(
+          e.clientX,
+          e.clientY
+        );
+        setHoveredDropSlot(slotIdx);
+        setDropPreviewPos(projectedPos);
+      }
       const next: DragState = {
         ...current,
         x: e.clientX,
@@ -240,33 +362,29 @@ export function Module0Seriacao({
       };
       dragRef.current = next;
       setDragState(next);
-
-      if (movedEnough) {
-        const slotIdx = handlersRef.current.findDropSlotAtPoint(e.clientX, e.clientY);
-        setHoveredDropSlot(slotIdx);
-      }
     };
 
     const handlePointerUp = (e: PointerEvent) => {
       const current = dragRef.current;
+      if (!current || e.pointerId !== current.pointerId) return;
       dragRef.current = null;
       setDragState(null);
       setHoveredDropSlot(null);
+      setDropPreviewPos(null);
 
-      if (!current) return;
       if (current.active) {
         suppressClickRef.current = true;
         window.setTimeout(() => {
           suppressClickRef.current = false;
         }, 60);
-        const slotIdx = handlersRef.current.findDropSlotAtPoint(e.clientX, e.clientY);
+        const { slotIdx } = handlersRef.current.resolveDropTarget(e.clientX, e.clientY);
         if (slotIdx !== null) {
           handlersRef.current.placeCylinderAtSlot(slotIdx, current.height);
         }
       }
     };
 
-    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointermove', handlePointerMove, { passive: false });
     window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerUp);
     return () => {
@@ -276,120 +394,8 @@ export function Module0Seriacao({
     };
   }, [isTrackingPointer]);
 
-  if (isYesNoStage) {
-    const scenario = YES_NO_ROUNDS[round % YES_NO_ROUNDS.length];
-    const expectedAnswer: 'sim' | 'nao' = scenario.isOrdered ? 'sim' : 'nao';
-    const isSolved = yesNoAnswer === expectedAnswer;
-
-    const slots3D: CylinderSlot[] = scenario.heights.map((h, idx) => ({
-      index: idx,
-      expectedHeight: h,
-      placedHeight: h,
-      placedColor: getColorForHeight(h, scenario.heights)
-    }));
-
-    const yesNoDeck = (
-      <div
-        className={
-          isWebAr
-            ? 'relative w-full pointer-events-auto overflow-visible'
-            : 'fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible'
-        }
-      >
-        <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
-        <nav
-          aria-label="Responder se os cilindros estão ordenados"
-          onClick={(e) => e.stopPropagation()}
-          className="relative z-10 w-full rounded-t-[1.25rem] rounded-b-none px-4 py-3 sm:px-6 sm:py-3.5 shadow-xl overflow-visible"
-          style={{ backgroundColor: 'var(--deck-navy)' }}
-        >
-          <div className="flex flex-nowrap items-center justify-center gap-3 sm:gap-4">
-            <button
-              type="button"
-              disabled={isSolved}
-              aria-pressed={yesNoAnswer === 'sim'}
-              onClick={() => {
-                setYesNoAnswer('sim');
-                if (expectedAnswer === 'sim') {
-                  onHint('');
-                } else {
-                  onHint('Olhe da esquerda para a direita: o menor cilindro está primeiro?');
-                }
-              }}
-              className={`min-w-[8.5rem] sm:min-w-[10.5rem] min-h-[4.75rem] px-5 py-3 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex items-center justify-center gap-2 select-none transition-transform duration-150 ${
-                yesNoAnswer === 'sim'
-                  ? 'bg-mint-active text-ink border-mint-active-b -translate-y-1 shadow-lg'
-                  : 'bg-cream text-ink border-ink/75 hover:-translate-y-1 shadow-md cursor-pointer'
-              }`}
-            >
-              <CheckIcon className="w-6 h-6 shrink-0" />
-              <span>Sim</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={isSolved}
-              aria-pressed={yesNoAnswer === 'nao'}
-              onClick={() => {
-                setYesNoAnswer('nao');
-                if (expectedAnswer === 'nao') {
-                  onHint('');
-                } else {
-                  onHint('Olhe da esquerda para a direita: o cilindro menor já vem antes do maior!');
-                }
-              }}
-              className={`min-w-[8.5rem] sm:min-w-[10.5rem] min-h-[4.75rem] px-5 py-3 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex items-center justify-center gap-2 select-none transition-transform duration-150 ${
-                yesNoAnswer === 'nao'
-                  ? 'bg-amber text-ink border-amber-b -translate-y-1 shadow-lg'
-                  : 'bg-cream text-ink border-ink/75 hover:-translate-y-1 shadow-md cursor-pointer'
-              }`}
-            >
-              <span aria-hidden="true" className="text-xl leading-none font-extrabold">
-                ✕
-              </span>
-              <span>Não</span>
-            </button>
-          </div>
-        </nav>
-      </div>
-    );
-
-    return (
-      <>
-        <SensoryStage3D
-          modoVisual={modoVisual}
-          canPlaceInAr={true}
-          onExitAr={onExitAr}
-          onPlacedChange={setArPlaced}
-          arOverlay={
-            <div className="w-full space-y-3">
-              <div className="card-tactile bg-cream px-4 py-2 text-center shadow-md">
-                <p className="text-sm sm:text-base font-extrabold text-ink m-0">
-                  Os cilindros estão do menor para o maior?
-                </p>
-              </div>
-              {yesNoDeck}
-            </div>
-          }
-          cameraPosition={[0, 2.35, 6.4]}
-          cameraTarget={[0, 0.85, 0]}
-          lockCamera
-        >
-          <ProceduralCylinders3D
-            slots={slots3D}
-            onSelectSlot={() => {}}
-            interactive={false}
-            palette={comCor ? CYL_COLORS : [NEUTRAL_COLOR]}
-          />
-        </SensoryStage3D>
-
-        {arPlaced && !isWebAr && yesNoDeck}
-      </>
-    );
-  }
-
   function handleSlotClick(slotIndex: number) {
-    if (isSolvedOrdering) return;
+    if (isSolvedOrdering || isYesNoStage) return;
 
     if (placed[slotIndex] !== null && activeHeight === null) {
       const next = [...placed];
@@ -407,15 +413,92 @@ export function Module0Seriacao({
     placeCylinderAtSlot(slotIndex, activeHeight);
   }
 
-  const slots3D: CylinderSlot[] = heights.map((expected, idx) => {
-    const placedH = placed[idx];
-    return {
-      index: idx,
-      expectedHeight: expected,
-      placedHeight: placedH,
-      placedColor: placedH !== null ? getColorForHeight(placedH, heights) : undefined
-    };
-  });
+  const scenario = YES_NO_ROUNDS[round % YES_NO_ROUNDS.length];
+  const expectedYesNo: 'sim' | 'nao' = scenario.isOrdered ? 'sim' : 'nao';
+  const isSolvedYesNo = isYesNoStage && yesNoAnswer === expectedYesNo;
+
+  const slots3D: CylinderSlot[] = isYesNoStage
+    ? scenario.heights.map((h, idx) => ({
+        index: idx,
+        expectedHeight: h,
+        placedHeight: h,
+        placedColor: getColorForHeight(h, scenario.heights)
+      }))
+    : heights.map((expected, idx) => {
+        const placedH = placed[idx] ?? null;
+        return {
+          index: idx,
+          expectedHeight: expected,
+          placedHeight: placedH,
+          placedColor: placedH !== null ? getColorForHeight(placedH, heights) : undefined
+        };
+      });
+
+  const yesNoDeck = (
+    <div
+      className={
+        isWebAr
+          ? 'relative w-full pointer-events-auto overflow-visible'
+          : 'fixed bottom-0 left-0 right-0 z-20 w-full pointer-events-auto overflow-visible'
+      }
+    >
+      <CelebrationBunnyPeek visible={isSolvedYesNo} onContinue={onRoundComplete} />
+      <nav
+        aria-label="Responder se os cilindros estão ordenados"
+        onClick={(e) => e.stopPropagation()}
+        className="relative z-10 w-full rounded-t-[1.25rem] rounded-b-none px-4 py-3 sm:px-6 sm:py-3.5 shadow-xl overflow-visible"
+        style={{ backgroundColor: 'var(--deck-navy)' }}
+      >
+        <div className="flex flex-nowrap items-center justify-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            disabled={isSolvedYesNo}
+            aria-pressed={yesNoAnswer === 'sim'}
+            onClick={() => {
+              setYesNoAnswer('sim');
+              if (expectedYesNo === 'sim') {
+                onHint('');
+              } else {
+                onHint('Olhe da esquerda para a direita: o menor cilindro está primeiro?');
+              }
+            }}
+            className={`min-w-[8.5rem] sm:min-w-[10.5rem] min-h-[4.75rem] px-5 py-3 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex items-center justify-center gap-2 select-none transition-transform duration-150 ${
+              yesNoAnswer === 'sim'
+                ? 'bg-mint-active text-ink border-mint-active-b -translate-y-1 shadow-lg'
+                : 'bg-cream text-ink border-ink/75 hover:-translate-y-1 shadow-md cursor-pointer'
+            }`}
+          >
+            <CheckIcon className="w-6 h-6 shrink-0" />
+            <span>Sim</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isSolvedYesNo}
+            aria-pressed={yesNoAnswer === 'nao'}
+            onClick={() => {
+              setYesNoAnswer('nao');
+              if (expectedYesNo === 'nao') {
+                onHint('');
+              } else {
+                onHint('Olhe da esquerda para a direita: o cilindro menor já vem antes do maior!');
+              }
+            }}
+            className={`min-w-[8.5rem] sm:min-w-[10.5rem] min-h-[4.75rem] px-5 py-3 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex items-center justify-center gap-2 select-none transition-transform duration-150 ${
+              yesNoAnswer === 'nao'
+                ? 'bg-amber text-ink border-amber-b -translate-y-1 shadow-lg'
+                : 'bg-cream text-ink border-ink/75 hover:-translate-y-1 shadow-md cursor-pointer'
+            }`}
+          >
+            <span aria-hidden="true" className="text-xl leading-none font-extrabold">
+              ✕
+            </span>
+            <span>Não</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  );
 
   const cardDeck = (
     <div
@@ -441,56 +524,57 @@ export function Module0Seriacao({
               const color = getColorForHeight(h, heights);
 
               return (
-              <button
-                key={h}
-                type="button"
-                disabled={isSolvedOrdering}
-                aria-pressed={isActive}
-                aria-label={`Cilindro carta ${i + 1}`}
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  if (isSolvedOrdering || e.button !== 0) return;
-                  const initial: DragState = {
-                    height: h,
-                    color,
-                    x: e.clientX,
-                    y: e.clientY,
-                    startX: e.clientX,
-                    startY: e.clientY,
-                    active: false
-                  };
-                  dragRef.current = initial;
-                  setDragState(initial);
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (suppressClickRef.current || isSolvedOrdering) return;
-                  setActiveHeight((prev) =>
-                    prev !== null && Math.abs(prev - h) < 0.01 ? null : h
-                  );
-                  onHint('');
-                }}
-                style={{ touchAction: 'none' }}
-                className={`w-[4.75rem] h-[7.25rem] sm:w-[6rem] sm:h-[8.5rem] shrink-0 -mt-3 sm:-mt-4 rounded-2xl p-1.5 bg-cream border-[2.5px] border-b-[4px] border-ink/75 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-transform duration-150 ${
-                  isDraggingThis
-                    ? 'opacity-35 scale-95'
-                    : isActive
-                    ? '-translate-y-2.5 ring-[3px] ring-mint-active border-mint-active-b shadow-lg'
-                    : 'hover:-translate-y-1 shadow-md'
-                }`}
-              >
-                <div className="w-full h-full rounded-xl bg-card/75 overflow-hidden border border-soft-border/60">
-                  <Cylinder3DCardVisual height={h} color={color} />
-                </div>
-              </button>
-            );
-          })}
+                <button
+                  key={h}
+                  type="button"
+                  disabled={isSolvedOrdering}
+                  aria-pressed={isActive}
+                  aria-label={`Cilindro carta ${i + 1}`}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    if (isSolvedOrdering || e.button !== 0) return;
+                    const initial: DragState = {
+                      height: h,
+                      color,
+                      pointerId: e.pointerId,
+                      x: e.clientX,
+                      y: e.clientY,
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      active: false
+                    };
+                    dragRef.current = initial;
+                    setDragState(initial);
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (suppressClickRef.current || isSolvedOrdering) return;
+                    setActiveHeight((prev) =>
+                      prev !== null && Math.abs(prev - h) < 0.01 ? null : h
+                    );
+                    onHint('');
+                  }}
+                  style={{ touchAction: 'none' }}
+                  className={`w-[4.75rem] h-[7.25rem] sm:w-[6rem] sm:h-[8.5rem] shrink-0 -mt-3 sm:-mt-4 rounded-2xl p-1.5 bg-cream border-[2.5px] border-b-[4px] border-ink/75 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-transform duration-150 ${
+                    isDraggingThis
+                      ? 'opacity-35 scale-95'
+                      : isActive
+                        ? '-translate-y-2.5 ring-[3px] ring-mint-active border-mint-active-b shadow-lg'
+                        : 'hover:-translate-y-1 shadow-md'
+                  }`}
+                >
+                  <div className="w-full h-full rounded-xl bg-card/75 overflow-hidden border border-soft-border/60">
+                    <Cylinder3DCardVisual height={h} color={color} />
+                  </div>
+                </button>
+              );
+            })}
         </div>
       </nav>
     </div>
   );
 
-  const dragPreview = dragState?.active ? (
+  const dragPreview = !isYesNoStage && dragState?.active ? (
     <div
       aria-hidden="true"
       className="fixed pointer-events-none z-50 w-[5.25rem] h-[7.75rem] rounded-2xl p-1.5 bg-cream border-[3px] border-mint-active-b shadow-2xl flex items-center justify-center"
@@ -506,6 +590,18 @@ export function Module0Seriacao({
     </div>
   ) : null;
 
+  const shadowSurfaceY =
+    dropPreviewPos &&
+    isLocalPointOverCylinderBase(dropPreviewPos[0], dropPreviewPos[2], cylinderCount)
+      ? CYLINDER_BASE_TOP_Y + 0.032
+      : 0.015;
+
+  const arInstructionText = isYesNoStage
+    ? 'Os cilindros estão do menor para o maior?'
+    : 'Organize os cilindros do menor para o maior';
+
+  const activeDeck = isYesNoStage ? yesNoDeck : cardDeck;
+
   return (
     <>
       <SensoryStage3D
@@ -513,32 +609,61 @@ export function Module0Seriacao({
         canPlaceInAr={true}
         onExitAr={onExitAr}
         onPlacedChange={setArPlaced}
-        arOverlay={
-          <div className="w-full space-y-3">
-            <div className="card-tactile bg-cream px-4 py-2 text-center shadow-md">
-              <p className="text-sm sm:text-base font-extrabold text-ink m-0">
-                Organize os cilindros do menor para o maior
+        arTopOverlay={
+          <div className="flex justify-center">
+            <div className="card-tactile bg-cream px-5 py-2.5 text-center shadow-md pointer-events-auto">
+              <p className="text-base sm:text-xl font-extrabold text-ink m-0">
+                {arInstructionText}
               </p>
             </div>
-            {cardDeck}
+          </div>
+        }
+        arOverlay={
+          <div className="w-full space-y-3">
+            {activeDeck}
             {dragPreview}
           </div>
         }
-        cameraPosition={[0, 2.45, cylinderCount >= 5 ? 8.2 : cylinderCount === 4 ? 7.4 : 6.6]}
+        cameraPosition={[
+          0,
+          isYesNoStage ? 2.35 : 2.45,
+          isYesNoStage ? 6.4 : cylinderCount >= 5 ? 8.2 : cylinderCount === 4 ? 7.4 : 6.6
+        ]}
         cameraTarget={[0, 0.85, 0]}
         lockCamera
       >
-        <ProceduralCylinders3D
-          slots={slots3D}
-          onSelectSlot={handleSlotClick}
-          hasActiveSelection={activeHeight !== null || Boolean(dragState?.active)}
-          highlightedSlotIdx={hoveredDropSlot}
-          slotBoundsRef={slotBoundsRef}
-          palette={comCor ? CYL_COLORS : [NEUTRAL_COLOR]}
-        />
+        <group ref={sceneGroupRef}>
+          {!isYesNoStage && (
+            <>
+              <CylinderDropProjector
+                sceneGroupRef={sceneGroupRef}
+                projectorRef={projectorRef}
+                isWebAr={isWebAr}
+                cylinderCount={cylinderCount}
+              />
+              <DropShadowSpot3D
+                position={dragState?.active ? dropPreviewPos : null}
+                radius={0.5}
+                liftHeight={dragState?.active ? computeLiftNorm(dragState.y) : 0}
+                surfaceY={shadowSurfaceY}
+              />
+            </>
+          )}
+          <ProceduralCylinders3D
+            slots={slots3D}
+            onSelectSlot={handleSlotClick}
+            interactive={!isYesNoStage}
+            hasActiveSelection={
+              !isYesNoStage && (activeHeight !== null || Boolean(dragState?.active))
+            }
+            highlightedSlotIdx={isYesNoStage ? null : hoveredDropSlot}
+            slotBoundsRef={slotBoundsRef}
+            palette={comCor ? CYL_COLORS : [NEUTRAL_COLOR]}
+          />
+        </group>
       </SensoryStage3D>
 
-      {arPlaced && !isWebAr && cardDeck}
+      {arPlaced && !isWebAr && activeDeck}
       {!isWebAr && dragPreview}
     </>
   );

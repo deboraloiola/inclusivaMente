@@ -384,7 +384,7 @@ export function ActivityRunner({
     >
       {modulo.id === 'seriacao' && (
         <Module0Seriacao
-          key={`${faseId}-${seriacaoComCor}-${round}`}
+          key={modulo.id}
           faseId={faseId}
           comCor={seriacaoComCor}
           round={round}
