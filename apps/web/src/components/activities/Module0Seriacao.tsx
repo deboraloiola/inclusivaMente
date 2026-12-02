@@ -22,7 +22,6 @@ import {
   type CylinderSwapAnim,
   type SlotScreenRect
 } from '../three/ProceduralCylinders3D';
-import { renderCylinderCardSnapshot } from '../three/cylinderPreview';
 
 interface Module0SeriacaoProps {
   faseId: string;
@@ -192,20 +191,38 @@ function getDeckOrder(heights: number[], round: number): number[] {
   return patterns[round % patterns.length].map((i) => heights[i]);
 }
 
-function Cylinder3DCardVisual({ height, color }: { height: number; color: string }) {
-  const src = useMemo(() => renderCylinderCardSnapshot(height, color), [height, color]);
+type CylinderTier = 1 | 2 | 3 | 4;
 
-  if (!src) {
-    return <div className="w-full h-full" aria-hidden="true" />;
-  }
+const CYLINDER_IMAGE_BY_TIER: Record<CylinderTier, string> = {
+  1: '/images/ui/cilinder_1.png',
+  2: '/images/ui/cilinder_2.png',
+  3: '/images/ui/cilinder_3.png',
+  4: '/images/ui/cilinder_4.png'
+};
 
+function getCylinderTier(height: number, referenceHeights: number[]): CylinderTier {
+  const sorted = [...referenceHeights].sort((a, b) => a - b);
+  const idx = sorted.findIndex((item) => Math.abs(item - height) < 0.01);
+  const clamped = Math.min(3, Math.max(0, idx >= 0 ? idx : 0));
+  return (clamped + 1) as CylinderTier;
+}
+
+function CylinderCardVisual({
+  tier,
+  neutral = false
+}: {
+  tier: CylinderTier;
+  neutral?: boolean;
+}) {
   return (
     <img
-      src={src}
+      src={CYLINDER_IMAGE_BY_TIER[tier]}
       alt=""
       aria-hidden="true"
       draggable={false}
-      className="w-full h-full object-contain select-none pointer-events-none"
+      className={`absolute bottom-1.5 sm:bottom-2 left-1/2 -translate-x-1/2 w-[66%] h-auto max-w-none select-none pointer-events-none ${
+        neutral ? 'grayscale brightness-95 sepia-[.28]' : ''
+      }`}
     />
   );
 }
@@ -213,6 +230,7 @@ function Cylinder3DCardVisual({ height, color }: { height: number; color: string
 interface DragState {
   height: number;
   color: string;
+  tier: CylinderTier;
   sourceSlotIdx: number | null;
   pointerId: number;
   x: number;
@@ -482,6 +500,7 @@ export function Module0Seriacao({
     const initial: DragState = {
       height: placedHeight,
       color: getColorForHeight(placedHeight, heights),
+      tier: getCylinderTier(placedHeight, heights),
       sourceSlotIdx: slotIndex,
       pointerId: pointer.pointerId,
       x: pointer.clientX,
@@ -650,6 +669,7 @@ export function Module0Seriacao({
               const isDraggingThis = dragState?.active && Math.abs(dragState.height - h) < 0.01;
               const isActive = activeHeight !== null && Math.abs(activeHeight - h) < 0.01;
               const color = getColorForHeight(h, heights);
+              const tier = getCylinderTier(h, heights);
 
               return (
                 <button
@@ -664,6 +684,7 @@ export function Module0Seriacao({
                     const initial: DragState = {
                       height: h,
                       color,
+                      tier,
                       sourceSlotIdx: null,
                       pointerId: e.pointerId,
                       x: e.clientX,
@@ -684,7 +705,7 @@ export function Module0Seriacao({
                     onHint('');
                   }}
                   style={{ touchAction: 'none' }}
-                  className={`flex-1 min-w-0 max-w-[5.25rem] h-[7.25rem] sm:max-w-[6rem] sm:h-[8.5rem] -mt-3 sm:-mt-4 rounded-2xl p-1.5 bg-cream border-[2.5px] border-b-[4px] border-ink/75 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-transform duration-150 ${
+                  className={`relative flex-1 min-w-0 max-w-[5.5rem] h-[6.5rem] sm:max-w-[6.75rem] sm:h-[7.75rem] -mt-3 sm:-mt-4 rounded-2xl p-1.5 bg-cream border-2 border-soft-border flex items-end justify-center overflow-visible cursor-grab active:cursor-grabbing select-none transition-transform duration-150 ${
                     isDraggingThis
                       ? 'opacity-35 scale-95'
                       : isActive
@@ -692,8 +713,8 @@ export function Module0Seriacao({
                         : 'hover:-translate-y-1 shadow-md'
                   }`}
                 >
-                  <div className="w-full h-full rounded-xl bg-card/75 overflow-hidden border border-soft-border/60">
-                    <Cylinder3DCardVisual height={h} color={color} />
+                  <div className="relative w-full h-full rounded-xl bg-cream border border-soft-border/75 overflow-visible">
+                    <CylinderCardVisual tier={tier} neutral={!comCor} />
                   </div>
                 </button>
               );
@@ -707,15 +728,15 @@ export function Module0Seriacao({
     !isYesNoStage && dragState?.active && dragState.sourceSlotIdx === null ? (
     <div
       aria-hidden="true"
-      className="fixed pointer-events-none z-50 w-[5.25rem] h-[7.75rem] rounded-2xl p-1.5 bg-cream border-[3px] border-mint-active-b shadow-2xl flex items-center justify-center"
+      className="fixed pointer-events-none z-50 w-[5.5rem] h-[6.5rem] sm:w-[6.75rem] sm:h-[7.75rem] rounded-2xl p-1.5 bg-cream border-[3px] border-mint-active-b shadow-2xl flex items-end justify-center overflow-visible"
       style={{
         left: `${dragState.x}px`,
         top: `${dragState.y}px`,
         transform: 'translate(-50%, -60%) scale(1.06)'
       }}
     >
-      <div className="w-full h-full rounded-xl bg-card/75 overflow-hidden border border-soft-border/60">
-        <Cylinder3DCardVisual height={dragState.height} color={dragState.color} />
+      <div className="relative w-full h-full rounded-xl bg-cream border border-soft-border/75 overflow-visible">
+        <CylinderCardVisual tier={dragState.tier} neutral={!comCor} />
       </div>
     </div>
   ) : null;
