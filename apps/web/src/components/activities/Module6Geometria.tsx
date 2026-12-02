@@ -243,10 +243,10 @@ export function Module6Geometria({
           <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
           <nav
             aria-label="Opções de figuras planas"
-            className="relative z-10 w-full rounded-t-[1.35rem] rounded-b-none px-4 pb-3.5 pt-2 sm:px-6 sm:pb-4 shadow-xl overflow-visible transition-all duration-150"
+            className="relative z-10 w-full rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-2 sm:px-6 sm:pb-4 shadow-xl overflow-visible transition-all duration-150"
             style={{ backgroundColor: 'var(--deck-navy)' }}
           >
-            <div className="w-fit mx-auto -mt-5 sm:-mt-6 grid grid-cols-2 gap-3 sm:gap-4 overflow-visible">
+            <div className="w-full max-w-2xl mx-auto -mt-5 sm:-mt-6 grid grid-cols-2 gap-2 overflow-visible">
               {FLAT_SHAPES.map((option) => {
                 const isSelected = selectedShapeId === option.id;
                 const isCorrectSelected = isSolved && option.id === targetShape.id;
@@ -258,7 +258,7 @@ export function Module6Geometria({
                     aria-pressed={isSelected}
                     aria-label={option.label}
                     onClick={() => handleSelectShape(option.id)}
-                    className={`w-[6rem] h-[6rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] rounded-2xl p-2 sm:p-2.5 transition-all duration-150 select-none cursor-pointer ${
+                    className={`w-full min-h-[5.5rem] sm:min-h-[6.5rem] rounded-2xl p-2 sm:p-2.5 transition-all duration-150 select-none cursor-pointer ${
                       isCorrectSelected
                         ? '-translate-y-1.5 ring-[3px] ring-[#4E8C5B] shadow-xl'
                         : isSelected
@@ -268,12 +268,12 @@ export function Module6Geometria({
                     style={{ backgroundColor: 'var(--deck-card-lilac)' }}
                   >
                     <span
-                      className={`w-full h-full rounded-xl flex flex-col items-center justify-center gap-1 px-1 shadow-[0_3px_8px_rgba(35,42,52,0.12)] ${
+                      className={`w-full h-full rounded-xl flex flex-col items-center justify-center gap-1 px-2 py-1.5 shadow-[0_3px_8px_rgba(35,42,52,0.12)] ${
                         isCorrectSelected ? 'bg-[#E8F6EC]' : 'bg-cream'
                       }`}
                     >
                       <FlatShapeGraphic shape={option} size="sm" />
-                      <span className="font-extrabold text-xs sm:text-sm md:text-base leading-tight text-ink text-center">
+                      <span className="font-extrabold text-sm sm:text-base leading-tight text-ink text-center">
                         {option.label}
                       </span>
                     </span>
