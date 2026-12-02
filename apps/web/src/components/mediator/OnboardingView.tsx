@@ -134,9 +134,13 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             : 'md:grid md:grid-cols-[1fr_auto] md:items-center md:py-8'
         }`}
       >
-        <div className={`text-left space-y-2.5 sm:space-y-4 ${current.showThemePicker ? '' : 'md:-translate-y-20'}`}>
+        <div
+          className={`text-left space-y-2.5 sm:space-y-4 flex-1 flex flex-col justify-center md:flex-none md:block ${
+            current.showThemePicker ? 'md:-translate-y-5' : 'md:-translate-y-[100px]'
+          }`}
+        >
           <h1
-            className={`text-[clamp(1.75rem,7vw,2.75rem)] md:text-[64px] font-extrabold leading-[1.08] m-0 ${
+            className={`text-[48px] md:text-[72px] font-extrabold leading-[1.08] m-0 ${
               isCartoon
                 ? 'crayon-title text-[#2B2723]'
                 : isFlat
@@ -191,7 +195,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps) {
             animation={current.animation}
             preloadAnimations={ONBOARDING_ANIMATIONS}
             paused={isAnimationPaused}
-            className="w-[min(14.5rem,56vw)] h-[min(14.5rem,56vw)] sm:w-[20rem] sm:h-[20rem] md:w-96 md:h-96 self-end my-auto -mr-4 sm:-mr-6 md:self-auto md:my-0 md:mr-0"
+            className="w-[min(14.5rem,56vw)] h-[min(14.5rem,56vw)] sm:w-[20rem] sm:h-[20rem] md:w-96 md:h-96 self-end mt-auto -mr-4 sm:-mr-6 md:self-auto md:mt-0 md:mr-0"
           />
         )}
       </section>
