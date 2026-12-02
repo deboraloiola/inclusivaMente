@@ -279,16 +279,29 @@ export function HubTrilhasView({
     );
   }
 
+  const touchActiveRef = useRef(false);
+  const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
+  const cleanupWindowHoldRef = useRef<(() => void) | null>(null);
+
   function stopHold() {
+    if (cleanupWindowHoldRef.current) {
+      cleanupWindowHoldRef.current();
+      cleanupWindowHoldRef.current = null;
+    }
     if (timerRef.current !== null) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    touchActiveRef.current = false;
+    touchStartPosRef.current = null;
     setHoldProgress(0);
   }
 
   function startHold() {
-    stopHold();
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
     const start = Date.now();
     timerRef.current = window.setInterval(() => {
       const elapsed = Date.now() - start;
@@ -301,11 +314,79 @@ export function HubTrilhasView({
     }, 50);
   }
 
+  const holdButtonStyle: React.CSSProperties = {
+    WebkitTouchCallout: 'none',
+    WebkitUserSelect: 'none',
+    userSelect: 'none',
+    touchAction: 'none'
+  };
+
   const holdButtonProps = {
-    onPointerDown: startHold,
-    onPointerUp: stopHold,
-    onPointerLeave: stopHold,
-    onPointerCancel: stopHold,
+    style: holdButtonStyle,
+    onContextMenu: (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+    },
+    onTouchStart: (e: React.TouchEvent<HTMLButtonElement>) => {
+      const touch = e.touches[0];
+      stopHold();
+      touchActiveRef.current = true;
+      touchStartPosRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+
+      const handleWindowTouchMove = (ev: TouchEvent) => {
+        const currentTouch = ev.touches[0];
+        const origin = touchStartPosRef.current;
+        if (!currentTouch || !origin) return;
+        const dist = Math.hypot(currentTouch.clientX - origin.x, currentTouch.clientY - origin.y);
+        if (dist > 44) {
+          stopHold();
+        }
+      };
+      const handleWindowTouchEnd = () => {
+        stopHold();
+      };
+
+      window.addEventListener('touchmove', handleWindowTouchMove, { passive: true });
+      window.addEventListener('touchend', handleWindowTouchEnd);
+      window.addEventListener('touchcancel', handleWindowTouchEnd);
+      cleanupWindowHoldRef.current = () => {
+        window.removeEventListener('touchmove', handleWindowTouchMove);
+        window.removeEventListener('touchend', handleWindowTouchEnd);
+        window.removeEventListener('touchcancel', handleWindowTouchEnd);
+      };
+
+      startHold();
+    },
+    onTouchEnd: () => {
+      stopHold();
+    },
+    onTouchCancel: () => {
+      stopHold();
+    },
+    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType === 'touch' || touchActiveRef.current) return;
+      if (e.button !== 0) return;
+      stopHold();
+      const handleWindowPointerUp = () => {
+        stopHold();
+      };
+      window.addEventListener('pointerup', handleWindowPointerUp);
+      cleanupWindowHoldRef.current = () => {
+        window.removeEventListener('pointerup', handleWindowPointerUp);
+      };
+      startHold();
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType === 'touch') return;
+      stopHold();
+    },
+    onPointerLeave: (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType !== 'mouse') return;
+      stopHold();
+    },
+    onPointerCancel: (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType === 'touch') return;
+      stopHold();
+    },
     onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => {
       if (e.key === ' ') {
         e.preventDefault();
@@ -315,7 +396,11 @@ export function HubTrilhasView({
       }
     },
     onKeyUp: stopHold,
-    onBlur: stopHold
+    onBlur: () => {
+      if (!touchActiveRef.current) {
+        stopHold();
+      }
+    }
   };
 
   useEffect(() => () => stopHold(), []);
@@ -350,7 +435,7 @@ export function HubTrilhasView({
             ? 'opacity-95'
             : 'opacity-25 hover:opacity-55 focus-visible:opacity-100'
         }`}
-        style={{ backgroundColor: bgColor }}
+        style={{ ...holdButtonStyle, backgroundColor: bgColor }}
       >
         <svg
           viewBox="0 0 36 36"

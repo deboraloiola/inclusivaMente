@@ -874,8 +874,14 @@ export function CartoonCrayonButton({
   onPointerUp,
   onPointerLeave,
   onPointerCancel,
+  onTouchStart,
+  onTouchEnd,
+  onTouchCancel,
+  onContextMenu,
   onKeyDown,
   onKeyUp,
+  onBlur,
+  style,
   className = '',
   children
 }: {
@@ -888,8 +894,14 @@ export function CartoonCrayonButton({
   onPointerUp?: React.PointerEventHandler<HTMLButtonElement>;
   onPointerLeave?: React.PointerEventHandler<HTMLButtonElement>;
   onPointerCancel?: React.PointerEventHandler<HTMLButtonElement>;
+  onTouchStart?: React.TouchEventHandler<HTMLButtonElement>;
+  onTouchEnd?: React.TouchEventHandler<HTMLButtonElement>;
+  onTouchCancel?: React.TouchEventHandler<HTMLButtonElement>;
+  onContextMenu?: React.MouseEventHandler<HTMLButtonElement>;
   onKeyDown?: React.KeyboardEventHandler<HTMLButtonElement>;
   onKeyUp?: React.KeyboardEventHandler<HTMLButtonElement>;
+  onBlur?: React.FocusEventHandler<HTMLButtonElement>;
+  style?: React.CSSProperties;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -938,8 +950,14 @@ export function CartoonCrayonButton({
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerLeave}
       onPointerCancel={onPointerCancel}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchCancel}
+      onContextMenu={onContextMenu}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
+      onBlur={onBlur}
+      style={style}
       className={sharedClass}
     >
       <canvas
