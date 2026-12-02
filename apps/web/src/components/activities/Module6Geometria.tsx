@@ -68,7 +68,9 @@ const FLAT_ROUND_ORDER: FlatShapeId[] = ['circulo', 'triangulo', 'retangulo', 'q
 
 function FlatShapeGraphic({ shape, size = 'lg' }: { shape: FlatShapeDef; size?: 'lg' | 'sm' }) {
   const isLarge = size === 'lg';
-  const svgClass = isLarge ? 'w-44 h-44 sm:w-56 sm:h-56' : 'w-11 h-11 sm:w-14 sm:h-14';
+  const svgClass = isLarge
+    ? 'w-44 h-44 sm:w-56 sm:h-56'
+    : 'w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14 shrink-0';
   const cornerFill = '#FFFDF9';
 
   return (
@@ -241,10 +243,10 @@ export function Module6Geometria({
           <CelebrationBunnyPeek visible={isSolved} onContinue={onRoundComplete} />
           <nav
             aria-label="Opções de figuras planas"
-            className="relative z-10 w-full rounded-t-[1.25rem] rounded-b-none px-3 pb-3 pt-2 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
+            className="relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150"
             style={{ backgroundColor: 'var(--deck-navy)' }}
           >
-            <div className="max-w-4xl mx-auto flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3.5 overflow-x-auto sm:overflow-visible min-h-[6.25rem] sm:min-h-[7.5rem] md:min-h-[8.25rem]">
+            <div className="w-full max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-2 sm:gap-3.5 overflow-visible">
               {FLAT_SHAPES.map((option) => {
                 const isSelected = selectedShapeId === option.id;
                 const isCorrectSelected = isSolved && option.id === targetShape.id;
@@ -256,22 +258,22 @@ export function Module6Geometria({
                     aria-pressed={isSelected}
                     aria-label={option.label}
                     onClick={() => handleSelectShape(option.id)}
-                    className={`w-[6.25rem] h-[6.25rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] shrink-0 rounded-[1.25rem] p-2 sm:p-2.5 transition-transform select-none cursor-pointer ${
+                    className={`flex-1 min-w-0 max-w-[6.25rem] sm:max-w-[7.5rem] md:max-w-[8.25rem] aspect-square -mt-3 sm:-mt-4 rounded-2xl p-1.5 sm:p-2.5 transition-all duration-150 select-none cursor-pointer ${
                       isCorrectSelected
-                        ? '-translate-y-2.5 ring-4 ring-[#4E8C5B] shadow-xl'
+                        ? '-translate-y-2.5 ring-[3px] ring-[#4E8C5B] shadow-xl'
                         : isSelected
-                          ? '-translate-y-1.5 ring-4 ring-[#80CFF3] shadow-lg'
+                          ? '-translate-y-2.5 ring-[3px] ring-cream shadow-lg'
                           : 'hover:-translate-y-1 shadow-md'
                     }`}
                     style={{ backgroundColor: 'var(--deck-card-lilac)' }}
                   >
                     <span
-                      className={`w-full h-full rounded-[0.875rem] flex flex-col items-center justify-center gap-1 px-1 ${
-                        isCorrectSelected ? 'bg-[#E8F6EC]' : 'bg-[#FFFDF9]'
+                      className={`w-full h-full rounded-xl flex flex-col items-center justify-center gap-1 px-1 shadow-[0_3px_8px_rgba(35,42,52,0.12)] ${
+                        isCorrectSelected ? 'bg-[#E8F6EC]' : 'bg-cream'
                       }`}
                     >
                       <FlatShapeGraphic shape={option} size="sm" />
-                      <span className="font-extrabold text-xs sm:text-sm md:text-base leading-tight text-[#262A30]">
+                      <span className="font-extrabold text-[clamp(0.65rem,2.6vw,0.85rem)] sm:text-sm md:text-base leading-tight text-ink text-center">
                         {option.label}
                       </span>
                     </span>
