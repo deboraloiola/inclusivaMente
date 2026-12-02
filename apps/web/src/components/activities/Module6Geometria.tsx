@@ -70,7 +70,7 @@ function FlatShapeGraphic({ shape, size = 'lg' }: { shape: FlatShapeDef; size?: 
   const isLarge = size === 'lg';
   const svgClass = isLarge
     ? 'w-32 h-32 sm:w-40 sm:h-40'
-    : 'w-12 h-12 sm:w-14 sm:h-14 shrink-0';
+    : 'w-10 h-10 sm:w-12 sm:h-12 shrink-0';
   const cornerFill = '#FFFDF9';
 
   return (
@@ -214,7 +214,7 @@ export function Module6Geometria({
 
     return (
       <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex-1 flex flex-col items-center justify-center px-3 pt-1 pb-52 sm:pb-64">
+        <div className="flex-1 flex flex-col items-center justify-center px-3 pt-1 pb-48 sm:pb-56">
           <div
             className={`w-full max-w-[34rem] rounded-[1.75rem] px-5 py-3.5 sm:px-8 sm:py-5 shadow-md border-2 flex flex-col items-center gap-2.5 transition-colors ${
               isSolved ? 'border-[#4E8C5B] bg-[#E8F6EC]' : 'border-[#D9CCB4] bg-[#FFFDF9]'
@@ -246,7 +246,7 @@ export function Module6Geometria({
             className="relative z-10 w-full rounded-t-[1.35rem] rounded-b-none px-3 pb-2.5 pt-1.5 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150"
             style={{ backgroundColor: 'var(--deck-navy)' }}
           >
-            <div className="w-fit mx-auto -mt-4 sm:-mt-5 grid grid-cols-2 gap-2 overflow-visible">
+            <div className="w-full max-w-lg mx-auto -mt-4 sm:-mt-5 grid grid-cols-2 gap-2 overflow-visible">
               {FLAT_SHAPES.map((option) => {
                 const isSelected = selectedShapeId === option.id;
                 const isCorrectSelected = isSolved && option.id === targetShape.id;
@@ -258,7 +258,7 @@ export function Module6Geometria({
                     aria-pressed={isSelected}
                     aria-label={option.label}
                     onClick={() => handleSelectShape(option.id)}
-                    className={`w-[min(12.5dvh,6rem)] h-[min(12.5dvh,6rem)] sm:w-[7rem] sm:h-[7rem] md:w-[7.5rem] md:h-[7.5rem] aspect-square rounded-2xl p-1 sm:p-1.5 transition-all duration-150 select-none cursor-pointer ${
+                    className={`w-full h-[min(10.5dvh,5.5rem)] sm:h-[6.25rem] md:h-[6.75rem] rounded-2xl p-1 sm:p-1.5 transition-all duration-150 select-none cursor-pointer ${
                       isCorrectSelected
                         ? '-translate-y-1.5 ring-[3px] ring-[#4E8C5B] shadow-xl'
                         : isSelected
