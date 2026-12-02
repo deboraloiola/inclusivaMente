@@ -5,6 +5,7 @@ import type {
   ModuloPlanoConfig,
   RitmoAtividade
 } from '@inclusivamente/shared';
+import { isIosDevice, shouldDefaultToWebAr } from './xrSupport';
 
 const PHASES_WITH_3D_AR = new Set([
   'seriacao-sim-nao',
@@ -113,9 +114,16 @@ function mergeWithCatalog(
     });
   }
 
+  const defaultModoVisual: ModoSensorialVisual = shouldDefaultToWebAr() ? 'webar' : 'mesa-3d';
+  const resolvedModoVisual: ModoSensorialVisual = isIosDevice()
+    ? 'mesa-3d'
+    : isValidModoVisual(saved.modoVisual)
+      ? saved.modoVisual
+      : defaultModoVisual;
+
   return {
     moduloId: modulo.id,
-    modoVisual: isValidModoVisual(saved.modoVisual) ? saved.modoVisual : 'mesa-3d',
+    modoVisual: resolvedModoVisual,
     ritmo: isValidRitmo(saved.ritmo) ? saved.ritmo : 'padrao',
     fases: ensureAtLeastOneActive(mergedFases)
   };
@@ -124,7 +132,7 @@ function mergeWithCatalog(
 export function getDefaultModuloPlan(modulo: ModuloCatalogo): ModuloPlanoConfig {
   return {
     moduloId: modulo.id,
-    modoVisual: 'mesa-3d',
+    modoVisual: shouldDefaultToWebAr() ? 'webar' : 'mesa-3d',
     ritmo: 'padrao',
     fases: modulo.fases.map((fase) => ({
       faseId: fase.id,
@@ -133,6 +141,18 @@ export function getDefaultModuloPlan(modulo: ModuloCatalogo): ModuloPlanoConfig 
       ...(fase.id.startsWith('seriacao-') ? { comCor: true } : {})
     }))
   };
+}
+
+export function hasSavedModuloPlan(alunoId: string, moduloId: string): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    const raw = localStorage.getItem(getStorageKey(alunoId));
+    if (!raw) return false;
+    const parsed: unknown = JSON.parse(raw);
+    return extractSavedPlan(parsed, moduloId) !== null;
+  } catch {
+    return false;
+  }
 }
 
 export function loadModuloPlan(alunoId: string, modulo: ModuloCatalogo): ModuloPlanoConfig {

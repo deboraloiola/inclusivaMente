@@ -14,6 +14,7 @@ import { AuthPerfilView } from './AuthPerfilView';
 import { HubTrilhasView } from './HubTrilhasView';
 import { ActivityRunner } from '../activities/ActivityRunner';
 import { getArVeilOpaque, subscribeArVeil } from '../../lib/xrSession';
+import { checkWebArSupport } from '../../lib/xrSupport';
 import { ProfileSwitcherModal } from '../modals/ProfileSwitcherModal';
 import { SensorySettingsModal } from '../modals/SensorySettingsModal';
 import { ThemeModal } from '../modals/ThemeModal';
@@ -68,6 +69,10 @@ function MediatorContent() {
     modoVisual: ModoSensorialVisual;
     initialFaseIndex?: number;
   } | null>(null);
+
+  useEffect(() => {
+    void checkWebArSupport();
+  }, []);
 
   useEffect(() => {
     const savedAluno = getSavedAluno();

@@ -16,10 +16,17 @@ import type {
 import { useSensory } from '../../context/SensoryContext';
 import {
   getActiveFasesSequence,
+  hasSavedModuloPlan,
   loadModuloPlan,
   reorderFases,
   saveModuloPlanRemote
 } from '../../lib/modulePlan';
+import {
+  checkWebArSupport,
+  getCachedWebArSupport,
+  isAndroidDevice,
+  isIosDevice
+} from '../../lib/xrSupport';
 import { playUiSound } from '../../lib/uiSounds';
 import { CartoonCrayonButton } from '../cartoon/CartoonCanvas';
 import { CheckIcon } from '../hud/AppIcons';
@@ -185,8 +192,9 @@ export function ModuleTutorConfigModal({
     [tema, isHighContrast]
   );
 
+  const isIos = useMemo(() => isIosDevice(), []);
   const [plan, setPlan] = useState<ModuloPlanoConfig | null>(null);
-  const [arSupported, setArSupported] = useState<boolean | null>(null);
+  const [arSupported, setArSupported] = useState<boolean | null>(() => getCachedWebArSupport());
   const [lastActiveWarning, setLastActiveWarning] = useState(false);
 
   useEffect(() => {
@@ -204,20 +212,12 @@ export function ModuleTutorConfigModal({
     if (!open) return;
 
     let cancelled = false;
-    async function checkAr() {
-      if (typeof navigator === 'undefined' || !('xr' in navigator) || !navigator.xr) {
-        if (!cancelled) setArSupported(false);
-        return;
+    void checkWebArSupport().then((supported) => {
+      if (!cancelled) {
+        setArSupported(supported);
       }
-      try {
-        const supported = await navigator.xr.isSessionSupported('immersive-ar');
-        if (!cancelled) setArSupported(supported);
-      } catch {
-        if (!cancelled) setArSupported(false);
-      }
-    }
+    });
 
-    void checkAr();
     return () => {
       cancelled = true;
     };
@@ -225,15 +225,25 @@ export function ModuleTutorConfigModal({
 
   useEffect(() => {
     if (!open || !modulo || !plan || plan.moduloId !== modulo.id) return;
-    if (arSupported === false && plan.modoVisual === 'webar') {
+    if ((isIos || arSupported === false) && plan.modoVisual === 'webar') {
       const fallbackPlan: ModuloPlanoConfig = {
         ...plan,
         modoVisual: 'mesa-3d'
       };
       setPlan(fallbackPlan);
       void saveModuloPlanRemote(alunoId, modulo, fallbackPlan);
+      return;
     }
-  }, [open, modulo, plan, arSupported, alunoId]);
+    if (
+      !isIos &&
+      isAndroidDevice() &&
+      arSupported === true &&
+      plan.modoVisual === 'mesa-3d' &&
+      !hasSavedModuloPlan(alunoId, modulo.id)
+    ) {
+      setPlan({ ...plan, modoVisual: 'webar' });
+    }
+  }, [open, modulo, plan, arSupported, alunoId, isIos]);
 
   const activePlan = modulo && plan && plan.moduloId === modulo.id ? plan : null;
 
@@ -486,7 +496,7 @@ export function ModuleTutorConfigModal({
                                       style={styles.getModeTagStyle(is3d)}
                                       className="inline-flex items-center px-2 py-0.5 rounded-full text-[0.72rem] font-extrabold shrink-0"
                                     >
-                                      {is3d ? '3D / AR' : '2D'}
+                                      {is3d ? (isIos ? '3D' : '3D / AR') : '2D'}
                                     </span>
                                     <span
                                       style={styles.getModeTagStyle(false)}
@@ -621,7 +631,7 @@ export function ModuleTutorConfigModal({
             </div>
           </div>
 
-          {hasActive3dPhase && (
+          {hasActive3dPhase && !isIos && (
             <fieldset className="border-0 p-0 m-0 space-y-2.5">
               <legend className="text-base font-extrabold p-0 m-0">
                 Modo visual das atividades 3D
