@@ -194,10 +194,10 @@ function getDeckOrder(heights: number[], round: number): number[] {
 type CylinderTier = 1 | 2 | 3 | 4;
 
 const CYLINDER_IMAGE_BY_TIER: Record<CylinderTier, string> = {
-  1: '/images/ui/cilinder_1.png',
-  2: '/images/ui/cilinder_2.png',
-  3: '/images/ui/cilinder_3.png',
-  4: '/images/ui/cilinder_4.png'
+  1: '/images/ui/cilinder_1.png?v=2',
+  2: '/images/ui/cilinder_2.png?v=2',
+  3: '/images/ui/cilinder_3.png?v=2',
+  4: '/images/ui/cilinder_4.png?v=2'
 };
 
 function getCylinderTier(height: number, referenceHeights: number[]): CylinderTier {
