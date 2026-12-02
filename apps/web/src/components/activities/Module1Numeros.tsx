@@ -139,8 +139,8 @@ function RepresentationVisual({
       : isThreeRows
         ? 'w-3 h-3 sm:w-3.5 sm:h-3.5'
         : dotRows.length === 2
-          ? 'w-3.5 h-3.5 sm:w-4.5 sm:h-4.5'
-          : 'w-4.5 h-4.5 sm:w-5.5 sm:h-5.5';
+          ? 'w-3.5 h-3.5 sm:w-5 sm:h-5'
+          : 'w-5 h-5 sm:w-6 sm:h-6';
   const dotGapClass =
     variant === 'header'
       ? isThreeRows
@@ -614,7 +614,7 @@ export function Module1Numeros({
           }`}
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >
-          <div className="w-full max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-2.5 sm:gap-3.5 overflow-visible">
+          <div className="w-full max-w-4xl mx-auto flex flex-nowrap items-end justify-start sm:justify-center gap-2.5 sm:gap-3.5 overflow-visible">
             {unplacedCards.map((card) => {
               const isActive = activeCardId === card.id;
               const isBeingDragged =
