@@ -287,10 +287,10 @@ export function Module2Sequencia({
           ref={deckRef}
           aria-label="Números disponíveis para completar a sequência"
           onClick={(e) => e.stopPropagation()}
-          className="relative z-10 w-full rounded-t-[1.25rem] rounded-b-none px-3 pb-3 pt-2 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
+          className="relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible transition-all duration-150"
           style={{ backgroundColor: 'var(--deck-navy)' }}
         >
-          <div className="max-w-4xl mx-auto flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3.5 overflow-x-auto sm:overflow-visible min-h-[6rem] sm:min-h-[7.5rem] md:min-h-[8.25rem]">
+          <div className="w-full max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-2 sm:gap-3.5 overflow-visible">
             {availableOptions.map((n) => {
               const isSelected = selectedValue === n;
               const isDraggingThis =
@@ -320,15 +320,17 @@ export function Module2Sequencia({
                     setSelectedValue((prev) => (prev === n ? null : n));
                     onHint('');
                   }}
-                  className={`w-[6rem] h-[6rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] shrink-0 rounded-[1.25rem] p-2 sm:p-2.5 transition-transform touch-none select-none cursor-grab active:cursor-grabbing ${
-                    isSelected
-                      ? '-translate-y-2.5 ring-4 ring-[#80CFF3] shadow-xl'
-                      : 'hover:-translate-y-1 shadow-md'
-                  } ${isDraggingThis ? 'opacity-35 scale-95' : ''}`}
+                  className={`flex-1 min-w-0 max-w-[6rem] sm:max-w-[7.5rem] md:max-w-[8.25rem] aspect-square -mt-3 sm:-mt-4 rounded-2xl p-1.5 sm:p-2.5 transition-all duration-150 touch-none select-none cursor-grab active:cursor-grabbing ${
+                    isDraggingThis
+                      ? 'opacity-30 scale-95 cursor-grabbing'
+                      : isSelected
+                        ? '-translate-y-2.5 ring-[3px] ring-cream shadow-lg'
+                        : 'hover:-translate-y-1 shadow-md'
+                  }`}
                   style={{ backgroundColor: 'var(--deck-card-lilac)' }}
                 >
-                  <span className="w-full h-full rounded-[0.875rem] bg-[#FFFDF9] flex items-center justify-center">
-                    <span className="font-extrabold text-[2.25rem] sm:text-[2.75rem] md:text-[3rem] leading-none text-[#262A30] tabular-nums">
+                  <span className="w-full h-full rounded-xl bg-cream flex items-center justify-center shadow-[0_3px_8px_rgba(35,42,52,0.12)]">
+                    <span className="font-extrabold text-[clamp(1.6rem,6vw,2.5rem)] sm:text-[2.75rem] md:text-[3rem] leading-none text-ink tabular-nums">
                       {n}
                     </span>
                   </span>
