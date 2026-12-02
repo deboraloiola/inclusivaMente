@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
+import { isMinhocaPhase, MinhocaOrderActivity } from './MinhocaOrderActivity';
 
 interface Module2SequenciaProps {
   faseId?: string;
   subetapa: string;
   round: number;
+  sessionSeed?: number;
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
 }
@@ -59,6 +61,37 @@ function getSequenceConfig(faseId: string | undefined, subetapa: string, round: 
 }
 
 export function Module2Sequencia({
+  faseId,
+  subetapa,
+  round,
+  sessionSeed = 1,
+  onHint,
+  onRoundComplete
+}: Module2SequenciaProps) {
+  if (isMinhocaPhase(faseId) && faseId) {
+    return (
+      <MinhocaOrderActivity
+        faseId={faseId}
+        round={round}
+        sessionSeed={sessionSeed}
+        onHint={onHint}
+        onRoundComplete={onRoundComplete}
+      />
+    );
+  }
+
+  return (
+    <Module2SequenceGap
+      faseId={faseId}
+      subetapa={subetapa}
+      round={round}
+      onHint={onHint}
+      onRoundComplete={onRoundComplete}
+    />
+  );
+}
+
+function Module2SequenceGap({
   faseId,
   subetapa,
   round,

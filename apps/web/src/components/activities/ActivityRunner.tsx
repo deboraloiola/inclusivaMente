@@ -19,6 +19,10 @@ import { api } from '../../lib/api';
 import { faseSupports3dAr } from '../../lib/modulePlan';
 import { enqueueProgressSync, readLocalProgressCache } from '../../lib/progressSync';
 import { getModule1TotalRounds } from '../../lib/module1Levels';
+import {
+  getNumberTracingTotalRounds,
+  isNumberTracingPhase
+} from '../../lib/numberTracePaths';
 import { getSaposTotalRounds, isSaposPhase } from '../../lib/saposLevels';
 import { endSharedAr, runSmoothArExit } from '../../lib/xrSession';
 
@@ -39,6 +43,9 @@ function getPrompt(moduloId: string, faseId: string, round: number): string {
     return 'Organize os cilindros do menor para o maior';
   }
   if (moduloId === 'numeros-associacao') {
+    if (faseId === 'numeros-tracar-1' || faseId === 'numeros-tracar-2') {
+      return 'Desenhe o número seguindo os pontinhos verdes';
+    }
     if (faseId === 'numeros-nivel-1') {
       return 'Combine os números que são iguais';
     }
@@ -47,7 +54,15 @@ function getPrompt(moduloId: string, faseId: string, round: number): string {
     }
     return 'Combine as peças iguais';
   }
-  if (moduloId === 'contagem-sequencia') return 'Qual número completa a sequência?';
+  if (moduloId === 'contagem-sequencia') {
+    if (faseId === 'minhoca-crescente') {
+      return 'Ordene os números do menor para o maior, da cabeça para a cauda';
+    }
+    if (faseId === 'minhoca-decrescente') {
+      return 'Minhoquinha virada! Ordene os números de forma decrescente';
+    }
+    return 'Qual número completa a sequência?';
+  }
   if (moduloId === 'associacao-um-para-um') {
     if (faseId === 'dourado-exploracao') return 'Analise os 4 itens do Material Dourado para avançar';
     if (faseId === 'cachorros-casinha' || faseId.startsWith('casinha-nivel-')) {
@@ -245,6 +260,9 @@ export function ActivityRunner({
   const getPhaseTotalRounds = useCallback(
     (targetFaseId: string) => {
       if (modulo.id === 'numeros-associacao') {
+        if (isNumberTracingPhase(targetFaseId)) {
+          return getNumberTracingTotalRounds(targetFaseId);
+        }
         return getModule1TotalRounds(targetFaseId);
       }
       if (modulo.id === 'associacao-um-para-um' && isSaposPhase(targetFaseId)) {
@@ -411,10 +429,11 @@ export function ActivityRunner({
 
       {modulo.id === 'contagem-sequencia' && (
         <Module2Sequencia
-          key={`${faseId}-${subetapa}-${round}`}
+          key={`${faseId}-${subetapa}-${sessionSeed}-${round}`}
           faseId={faseId}
           subetapa={subetapa}
           round={round}
+          sessionSeed={sessionSeed}
           onHint={handleHint}
           onRoundComplete={handleRoundComplete}
         />
