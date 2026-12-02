@@ -60,6 +60,18 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corBorda: '#82BE99',
     fases: [
       {
+        id: 'numeros-tracar-1',
+        titulo: 'Desenhar números: 1, 2, 3, 4',
+        descricao: 'Traçar números de 1 algarismo seguindo os pontinhos',
+        exercicios: 4
+      },
+      {
+        id: 'numeros-tracar-2',
+        titulo: 'Desenhar números: Dois algarismos',
+        descricao: 'Traçar números variados de dois algarismos como 10, 12 e 23',
+        exercicios: 4
+      },
+      {
         id: 'numeros-nivel-1',
         titulo: 'Nível 1: Apenas números',
         descricao: '3 espaços com algarismos iguais',
@@ -111,6 +123,18 @@ export const MODULOS_CATALOGO: ModuloCatalogo[] = [
     corFundo: '#F5E07E',
     corBorda: '#D3BA48',
     fases: [
+      {
+        id: 'minhoca-crescente',
+        titulo: 'Minhoquinha: Crescente (Nível 1)',
+        descricao: 'Ordenar os números do menor para o maior, da cabeça para a cauda',
+        exercicios: 3
+      },
+      {
+        id: 'minhoca-decrescente',
+        titulo: 'Minhoquinha: Decrescente (Nível 2)',
+        descricao: 'Minhoquinha virada ao contrário para ordenar de forma decrescente',
+        exercicios: 3
+      },
       {
         id: 'sequencia-1-5',
         titulo: 'Sequência: 1 a 5',
