@@ -12,9 +12,9 @@ import { AvatarBadge } from '../hud/AvatarBadge';
 import { ForwardIcon, SettingsIcon, ShieldIcon, UserSwitchIcon } from '../hud/AppIcons';
 import {
   CartoonBadgeCircle,
-  CartoonCloudBox,
   CartoonCrayonButton,
-  CartoonPaperCard
+  CartoonPaperCard,
+  CartoonScribbleModalBox
 } from '../cartoon/CartoonCanvas';
 import {
   CARTOON_MODULE_STYLES,
@@ -693,7 +693,7 @@ export function HubTrilhasView({
   if (prefs.temaVisual === 'cartoon' && !prefs.highContrast) {
     return (
       <main className="relative z-10 min-h-screen max-w-6xl mx-auto px-5 sm:px-8 pt-5 sm:pt-6 pb-8 space-y-6">
-        <CartoonCloudBox seed={777} className="header-cloud-wrap">
+        <CartoonScribbleModalBox seed={777} className="p-5 sm:p-7 text-[#2D2A26] rounded-none">
           <div className="relative flex flex-col gap-5">
             {!isTutorMode && (
               <div className="absolute top-0 right-0 z-20 flex items-center gap-2">
@@ -792,7 +792,7 @@ export function HubTrilhasView({
               </div>
             )}
           </div>
-        </CartoonCloudBox>
+        </CartoonScribbleModalBox>
 
         {renderOfflineBanner('light')}
 
