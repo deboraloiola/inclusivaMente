@@ -148,7 +148,9 @@ export function ActivityRunner({
 
   const [faseIndex, setFaseIndex] = useState(resolveStartIndex);
   const [round, setRound] = useState(0);
-  const [sessionSeed, setSessionSeed] = useState(1);
+  const [sessionSeed, setSessionSeed] = useState(
+    () => Math.floor(Math.random() * 100000) + 1
+  );
   const [celebrating, setCelebrating] = useState(false);
   const [hint, setHint] = useState('');
   const [modoVisual, setModoVisual] = useState<ModoSensorialVisual>(initialModoVisual);

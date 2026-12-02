@@ -17,26 +17,57 @@ describe('numberTracePaths', () => {
     assert.equal(getNumberTracingTotalRounds('numeros-tracar-2'), 4);
   });
 
-  it('gera 1, 2, 3, 4 na primeira sessao do nivel 1', () => {
-    const targets = [0, 1, 2, 3].map((r) => getNumberTracingTarget('numeros-tracar-1', r, 1));
-    assert.deepEqual(targets, [1, 2, 3, 4]);
+  it('gera 4 numeros unicos de 1 algarismo e varia entre sessoes no nivel 1', () => {
+    const sets = new Set<string>();
+    for (let seed = 1; seed <= 10; seed += 1) {
+      const targets = [0, 1, 2, 3].map((r) => getNumberTracingTarget('numeros-tracar-1', r, seed));
+      assert.equal(new Set(targets).size, 4);
+      for (const n of targets) {
+        assert.ok(n >= 1 && n <= 9);
+      }
+      sets.add(targets.join(','));
+    }
+    assert.ok(sets.size >= 5);
   });
 
-  it('gera numeros variados de dois algarismos no nivel 2 incluindo 10 e 12', () => {
-    const firstSession = [0, 1, 2, 3].map((r) => getNumberTracingTarget('numeros-tracar-2', r, 1));
-    assert.ok(firstSession.includes(10));
-    assert.ok(firstSession.includes(12));
-    for (let seed = 1; seed <= 6; seed += 1) {
+  it('gera numeros bem variados de dois algarismos no nivel 2', () => {
+    const sets = new Set<string>();
+    for (let seed = 1; seed <= 10; seed += 1) {
       const targets = [0, 1, 2, 3].map((r) => getNumberTracingTarget('numeros-tracar-2', r, seed));
-      const unique = new Set(targets);
-      assert.equal(unique.size, 4);
+      assert.equal(new Set(targets).size, 4);
       for (const n of targets) {
         assert.ok(n >= 10 && n <= 99);
       }
+      sets.add(targets.join(','));
     }
+    assert.ok(sets.size >= 5);
   });
 
-  it('constroi tracos e pontos-guia validos para todos os algarismos de 0 a 9 e dois digitos', () => {
+  it('inicia o digito 4 pelas pontas (direita e perna de baixo), nunca por quinas', () => {
+    let foundFour = false;
+    for (let seed = 1; seed <= 40 && !foundFour; seed += 1) {
+      for (let round = 0; round < 4; round += 1) {
+        const ex = buildNumberTraceExercise('numeros-tracar-1', round, seed);
+        if (ex.value === 4) {
+          foundFour = true;
+          const strokes = ex.digits[0].strokes;
+          assert.equal(strokes.length, 2);
+          assert.deepEqual(
+            { x: Math.round(strokes[0].dots[0].x), y: Math.round(strokes[0].dots[0].y) },
+            { x: 94, y: 98 }
+          );
+          assert.deepEqual(
+            { x: Math.round(strokes[1].dots[0].x), y: Math.round(strokes[1].dots[0].y) },
+            { x: 76, y: 136 }
+          );
+          break;
+        }
+      }
+    }
+    assert.equal(foundFour, true);
+  });
+
+  it('constroi tracos e pontos-guia validos para dois digitos', () => {
     for (let seed = 1; seed <= 6; seed += 1) {
       for (let round = 0; round < 4; round += 1) {
         const ex = buildNumberTraceExercise('numeros-tracar-2', round, seed);

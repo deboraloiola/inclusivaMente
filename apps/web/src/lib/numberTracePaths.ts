@@ -210,10 +210,10 @@ const DIGIT_SEGMENTS: Record<string, PathSegment[][]> = {
   ],
   '4': [
     [
-      { type: 'line', from: { x: 72, y: 26 }, to: { x: 28, y: 98 } },
-      { type: 'line', from: { x: 28, y: 98 }, to: { x: 94, y: 98 } }
+      { type: 'line', from: { x: 94, y: 98 }, to: { x: 28, y: 98 } },
+      { type: 'line', from: { x: 28, y: 98 }, to: { x: 76, y: 26 } }
     ],
-    [{ type: 'line', from: { x: 76, y: 26 }, to: { x: 76, y: 136 } }]
+    [{ type: 'line', from: { x: 76, y: 136 }, to: { x: 76, y: 26 } }]
   ],
   '5': [
     [
@@ -325,21 +325,28 @@ const DIGIT_SEGMENTS: Record<string, PathSegment[][]> = {
   ]
 };
 
-const LEVEL1_SETS: number[][] = [
-  [1, 2, 3, 4],
-  [1, 2, 3, 4],
-  [2, 3, 4, 5],
-  [1, 4, 6, 8]
+const SINGLE_DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+const TWO_DIGIT_BUCKETS: number[][] = [
+  [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+  [20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 38, 39],
+  [40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 54, 56, 57, 58, 59],
+  [60, 61, 63, 64, 65, 67, 68, 69, 70, 72, 74, 75, 78, 80, 81, 84, 86, 89, 90, 92, 95]
 ];
 
-const LEVEL2_SETS: number[][] = [
-  [10, 12, 24, 35],
-  [14, 20, 38, 51],
-  [11, 26, 42, 69],
-  [13, 27, 45, 80],
-  [15, 31, 56, 74],
-  [16, 29, 43, 90]
-];
+function seededShuffle<T>(items: T[], seed: number): T[] {
+  const copy = [...items];
+  let s = Math.abs(Math.floor(seed)) % 2147483647;
+  if (s <= 0) s += 2147483646;
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    s = (s * 16807) % 2147483647;
+    const j = s % (i + 1);
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
 
 export function isNumberTracingPhase(faseId: string): boolean {
   return faseId === 'numeros-tracar-1' || faseId === 'numeros-tracar-2';
@@ -357,12 +364,17 @@ export function getNumberTracingTarget(
   round: number,
   sessionSeed = 1
 ): number {
-  const safeSeed = Math.max(0, Math.abs(sessionSeed - 1));
+  const safeSeed = Math.max(1, Math.abs(Math.floor(sessionSeed)));
   if (faseId === 'numeros-tracar-2') {
-    const pool = LEVEL2_SETS[safeSeed % LEVEL2_SETS.length];
-    return pool[round % pool.length];
+    const picked = TWO_DIGIT_BUCKETS.map((bucket, idx) => {
+      const shuffled = seededShuffle(bucket, safeSeed * 97 + idx * 31 + 17);
+      return shuffled[0];
+    });
+    const ordered = seededShuffle(picked, safeSeed * 53 + 11);
+    return ordered[round % ordered.length];
   }
-  const pool = LEVEL1_SETS[safeSeed % LEVEL1_SETS.length];
+  const shuffled = seededShuffle(SINGLE_DIGITS, safeSeed * 41 + 7);
+  const pool = shuffled.slice(0, 4);
   return pool[round % pool.length];
 }
 
