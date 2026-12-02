@@ -274,6 +274,7 @@ export function MinhocaOrderActivity({
   }, [faseId, round, sessionSeed, targetValues]);
 
   const [placements, setPlacements] = useState<(string | null)[]>([null, null, null, null]);
+  const [wrongAttempts, setWrongAttempts] = useState(0);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [hoveredSlotIdx, setHoveredSlotIdx] = useState<number | null>(null);
@@ -307,6 +308,7 @@ export function MinhocaOrderActivity({
 
   useEffect(() => {
     setPlacements([null, null, null, null]);
+    setWrongAttempts(0);
     setActiveCardId(null);
     setDragState(null);
     setHoveredSlotIdx(null);
@@ -393,6 +395,10 @@ export function MinhocaOrderActivity({
     }
 
     next[targetIdx] = cardId;
+    const placedCard = cardById.get(cardId);
+    if (placedCard && placedCard.value !== targetValues[targetIdx]) {
+      setWrongAttempts((prev) => prev + 1);
+    }
     setPlacements(next);
     setActiveCardId(null);
     playUiSound(didSwap ? 'swap' : 'slotPlace');
@@ -529,15 +535,17 @@ export function MinhocaOrderActivity({
               ? 'Minhoquinha virada ao contrário para ordenar do maior para o menor'
               : 'Minhoquinha para ordenar do menor para o maior'
           }
-          className="w-full max-w-4xl bg-cream border-[3px] border-b-[5px] border-ink/75 rounded-[1.75rem] px-3 py-5 sm:px-7 sm:py-7 shadow-md flex flex-col items-center gap-4"
+          className="w-full max-w-4xl px-2 py-4 sm:px-6 sm:py-6 flex flex-col items-center gap-4"
         >
-          <div className="w-full flex items-center justify-between px-2 sm:px-6 text-xs sm:text-sm font-extrabold text-ink-muted">
-            <span>{isDescending ? 'Maior (cauda)' : 'Menor (cabeça)'}</span>
-            <span aria-hidden="true" className="text-base sm:text-lg text-ink">
-              {isDescending ? '← menor para maior' : 'menor para maior →'}
-            </span>
-            <span>{isDescending ? 'Menor (cabeça)' : 'Maior (cauda)'}</span>
-          </div>
+          {wrongAttempts >= 2 && (
+            <div className="w-full max-w-2xl flex items-center justify-between gap-2 px-4 py-1.5 rounded-full bg-cream/95 shadow-sm text-xs sm:text-sm font-extrabold text-ink-muted">
+              <span>{isDescending ? 'Maior (cauda)' : 'Menor (cabeça)'}</span>
+              <span aria-hidden="true" className="text-sm sm:text-base text-ink">
+                {isDescending ? 'maior para menor →' : 'menor para maior →'}
+              </span>
+              <span>{isDescending ? 'Menor (cabeça)' : 'Maior (cauda)'}</span>
+            </div>
+          )}
 
           <div className="w-full flex flex-nowrap items-end justify-center overflow-x-auto pb-1">
             <div className="inline-flex items-end justify-center">
