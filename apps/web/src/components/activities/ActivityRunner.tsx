@@ -45,7 +45,7 @@ function getPrompt(moduloId: string, faseId: string, round: number): string {
     if (faseId === 'numeros-nivel-2' || faseId === 'numeros-nivel-3') {
       return 'Combine os números e as bolinhas iguais';
     }
-    return 'Combine as peças que representam a mesma quantidade';
+    return 'Combine as peças iguais';
   }
   if (moduloId === 'contagem-sequencia') return 'Qual número completa a sequência?';
   if (moduloId === 'associacao-um-para-um') {

@@ -103,29 +103,50 @@ function RepresentationVisual({
     );
   }
 
+  if (value === 5) {
+    const dieBoxClass =
+      variant === 'header'
+        ? 'w-11 h-11 sm:w-14 sm:h-14'
+        : 'w-10 h-10 sm:w-12 sm:h-12';
+    const dieDotClass =
+      variant === 'header'
+        ? 'w-3.5 h-3.5 sm:w-4 sm:h-4'
+        : 'w-3 h-3 sm:w-3.5 sm:h-3.5';
+
+    return (
+      <span
+        className={`relative inline-block ${dieBoxClass} shrink-0`}
+        aria-hidden="true"
+      >
+        <span className={`absolute top-0 left-0 ${dieDotClass} rounded-full bg-amber border-2 border-amber-b`} />
+        <span className={`absolute top-0 right-0 ${dieDotClass} rounded-full bg-amber border-2 border-amber-b`} />
+        <span className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${dieDotClass} rounded-full bg-amber border-2 border-amber-b`} />
+        <span className={`absolute bottom-0 left-0 ${dieDotClass} rounded-full bg-amber border-2 border-amber-b`} />
+        <span className={`absolute bottom-0 right-0 ${dieDotClass} rounded-full bg-amber border-2 border-amber-b`} />
+      </span>
+    );
+  }
+
   const dotRows = getCanonicalDotRows(value);
-  const maxCols = Math.max(...dotRows);
   const isThreeRows = dotRows.length >= 3;
   const dotClass =
     variant === 'header'
-      ? isThreeRows || maxCols >= 5
-        ? 'w-4 h-4 sm:w-5 sm:h-5'
-        : dotRows.length === 2
-          ? 'w-6 h-6 sm:w-7 sm:h-7'
-          : 'w-7 h-7 sm:w-8 sm:h-8'
-      : isThreeRows || maxCols >= 5
+      ? isThreeRows
         ? 'w-3.5 h-3.5 sm:w-4 sm:h-4'
         : dotRows.length === 2
-          ? 'w-5 h-5 sm:w-6 sm:h-6'
-          : 'w-6 h-6 sm:w-7 sm:h-7';
+          ? 'w-4 h-4 sm:w-5 sm:h-5'
+          : 'w-5 h-5 sm:w-6 sm:h-6'
+      : isThreeRows
+        ? 'w-3 h-3 sm:w-3.5 sm:h-3.5'
+        : dotRows.length === 2
+          ? 'w-3.5 h-3.5 sm:w-4.5 sm:h-4.5'
+          : 'w-4.5 h-4.5 sm:w-5.5 sm:h-5.5';
   const dotGapClass =
     variant === 'header'
-      ? isThreeRows || maxCols >= 5
+      ? isThreeRows
         ? 'gap-1'
-        : 'gap-2'
-      : isThreeRows || maxCols >= 5
-        ? 'gap-1'
-        : 'gap-1.5';
+        : 'gap-1.5'
+      : 'gap-1';
 
   return (
     <span
@@ -460,12 +481,12 @@ export function Module1Numeros({
   const gridColsClass = isThreeCols ? 'grid-cols-3' : 'grid-cols-2';
   const boardMaxWidthClass = isThreeCols ? 'max-w-4xl' : 'max-w-3xl';
   const slotSizeClass = isThreeCols
-    ? 'w-[5.75rem] h-[5.75rem] sm:w-[8rem] sm:h-[8rem] md:w-[9rem] md:h-[9rem]'
-    : 'w-[6.5rem] h-[6.5rem] sm:w-[8.25rem] sm:h-[8.25rem] md:w-[9.25rem] md:h-[9.25rem]';
+    ? 'w-[5.25rem] h-[5.25rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.75rem] md:h-[8.75rem]'
+    : 'w-[4.75rem] h-[4.75rem] sm:w-[7.25rem] sm:h-[7.25rem] md:w-[8.75rem] md:h-[8.75rem]';
 
   return (
-    <div className="flex flex-col justify-between gap-3 flex-1">
-      <div className="flex-1 flex flex-col items-center justify-center gap-3 py-1">
+    <div className="flex flex-col justify-between gap-2 flex-1 min-h-0">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center py-0.5">
         <section
           aria-label={`Desafio de associação — Nível ${exercise.level}`}
           className={`w-full ${boardMaxWidthClass} bg-cream border-[3px] border-b-[5px] border-ink/75 rounded-2xl overflow-hidden shadow-sm`}
@@ -489,11 +510,11 @@ export function Module1Numeros({
                   key={slot.id}
                   className={`bg-cream ${
                     isThreeCols
-                      ? 'px-2.5 py-4 sm:px-6 sm:py-5'
-                      : 'px-4 py-4 sm:px-8 sm:py-5'
-                  } flex flex-col items-center justify-between gap-3`}
+                      ? 'px-2 py-2.5 sm:px-6 sm:py-5'
+                      : 'px-3 py-2 sm:px-8 sm:py-4'
+                  } flex flex-col items-center justify-between gap-1.5 sm:gap-3`}
                 >
-                  <div className="min-h-[3.25rem] sm:min-h-[3.75rem] flex items-center justify-center">
+                  <div className="min-h-[2.75rem] sm:min-h-[3.5rem] flex items-center justify-center">
                     <RepresentationVisual
                       kind={slot.targetKind}
                       value={slot.targetValue}

@@ -51,33 +51,28 @@ const CANONICAL_DOT_ROWS: Record<number, number[]> = {
   2: [2],
   3: [3],
   4: [2, 2],
-  5: [3, 2],
+  5: [2, 1, 2],
   6: [3, 3],
-  7: [4, 3],
-  8: [4, 4],
-  9: [3, 3, 3],
-  10: [5, 5]
+  7: [3, 1, 3],
+  8: [3, 2, 3],
+  9: [3, 3, 3]
 };
 
 const CANONICAL_LINE_ROWS: Record<number, number[]> = {
   1: [1],
   2: [2],
   3: [3],
-  4: [4],
-  5: [5],
-  6: [3, 3],
-  7: [4, 3],
-  8: [4, 4],
-  9: [5, 4],
-  10: [5, 5]
+  4: [4]
 };
 
 export function getCanonicalDotRows(value: number): number[] {
-  return CANONICAL_DOT_ROWS[value] ?? [value];
+  const clamped = Math.max(1, Math.min(9, Math.round(value)));
+  return CANONICAL_DOT_ROWS[clamped] ?? [1];
 }
 
 export function getCanonicalLineRows(value: number): number[] {
-  return CANONICAL_LINE_ROWS[value] ?? [value];
+  const clamped = Math.max(1, Math.min(4, Math.round(value)));
+  return CANONICAL_LINE_ROWS[clamped] ?? [1];
 }
 
 interface RawPair {
@@ -239,7 +234,7 @@ const LEVEL_VARIATIONS: Record<Module1Level, RawVariation[]> = {
     },
     {
       pairs: [
-        { targetKind: 'linhas', targetValue: 5 },
+        { targetKind: 'linhas', targetValue: 4 },
         { targetKind: 'bolinhas', targetValue: 2 },
         { targetKind: 'numeral', targetValue: 6 },
         { targetKind: 'bolinhas', targetValue: 5 }
@@ -277,7 +272,7 @@ const LEVEL_VARIATIONS: Record<Module1Level, RawVariation[]> = {
     },
     {
       pairs: [
-        { targetKind: 'linhas', targetValue: 5 },
+        { targetKind: 'linhas', targetValue: 3 },
         { targetKind: 'bolinhas', targetValue: 4 },
         { targetKind: 'numeral', targetValue: 7 },
         { targetKind: 'palavra', targetValue: 6 }
@@ -298,18 +293,18 @@ const LEVEL_VARIATIONS: Record<Module1Level, RawVariation[]> = {
     {
       pairs: [
         { targetKind: 'palavra', targetValue: 3, cardKind: 'numeral', cardValue: 3 },
-        { targetKind: 'bolinhas', targetValue: 5, cardKind: 'linhas', cardValue: 5 },
+        { targetKind: 'bolinhas', targetValue: 4, cardKind: 'linhas', cardValue: 4 },
         { targetKind: 'numeral', targetValue: 1, cardKind: 'bolinhas', cardValue: 1 },
-        { targetKind: 'linhas', targetValue: 6, cardKind: 'numeral', cardValue: 6 }
+        { targetKind: 'bolinhas', targetValue: 6, cardKind: 'numeral', cardValue: 6 }
       ],
-      distractors: [{ kind: 'bolinhas', value: 4 }]
+      distractors: [{ kind: 'bolinhas', value: 5 }]
     },
     {
       pairs: [
         { targetKind: 'palavra', targetValue: 4, cardKind: 'numeral', cardValue: 4 },
         { targetKind: 'bolinhas', targetValue: 2, cardKind: 'linhas', cardValue: 2 },
         { targetKind: 'numeral', targetValue: 7, cardKind: 'bolinhas', cardValue: 7 },
-        { targetKind: 'linhas', targetValue: 5, cardKind: 'numeral', cardValue: 5 }
+        { targetKind: 'bolinhas', targetValue: 5, cardKind: 'numeral', cardValue: 5 }
       ],
       distractors: [{ kind: 'numeral', value: 9 }]
     },
@@ -320,40 +315,40 @@ const LEVEL_VARIATIONS: Record<Module1Level, RawVariation[]> = {
         { targetKind: 'numeral', targetValue: 8, cardKind: 'bolinhas', cardValue: 8 },
         { targetKind: 'linhas', targetValue: 3, cardKind: 'numeral', cardValue: 3 }
       ],
-      distractors: [{ kind: 'linhas', value: 10 }]
+      distractors: [{ kind: 'numeral', value: 9 }]
     }
   ],
   7: [
     {
       pairs: [
-        { targetKind: 'palavra', targetValue: 5, cardKind: 'linhas', cardValue: 5 },
-        { targetKind: 'linhas', targetValue: 7, cardKind: 'bolinhas', cardValue: 7 },
+        { targetKind: 'palavra', targetValue: 4, cardKind: 'linhas', cardValue: 4 },
+        { targetKind: 'numeral', targetValue: 7, cardKind: 'bolinhas', cardValue: 7 },
         { targetKind: 'bolinhas', targetValue: 6, cardKind: 'palavra', cardValue: 6 },
-        { targetKind: 'numeral', targetValue: 8, cardKind: 'linhas', cardValue: 8 }
+        { targetKind: 'numeral', targetValue: 8, cardKind: 'palavra', cardValue: 8 }
       ],
       distractors: [
-        { kind: 'bolinhas', value: 4 },
+        { kind: 'bolinhas', value: 5 },
         { kind: 'palavra', value: 9 }
       ]
     },
     {
       pairs: [
-        { targetKind: 'linhas', targetValue: 6, cardKind: 'palavra', cardValue: 6 },
+        { targetKind: 'bolinhas', targetValue: 6, cardKind: 'palavra', cardValue: 6 },
         { targetKind: 'palavra', targetValue: 8, cardKind: 'bolinhas', cardValue: 8 },
-        { targetKind: 'bolinhas', targetValue: 9, cardKind: 'linhas', cardValue: 9 },
+        { targetKind: 'bolinhas', targetValue: 9, cardKind: 'numeral', cardValue: 9 },
         { targetKind: 'numeral', targetValue: 7, cardKind: 'palavra', cardValue: 7 }
       ],
       distractors: [
-        { kind: 'linhas', value: 5 },
-        { kind: 'numeral', value: 10 }
+        { kind: 'linhas', value: 4 },
+        { kind: 'numeral', value: 5 }
       ]
     },
     {
       pairs: [
-        { targetKind: 'bolinhas', targetValue: 10, cardKind: 'palavra', cardValue: 10 },
-        { targetKind: 'palavra', targetValue: 7, cardKind: 'linhas', cardValue: 7 },
-        { targetKind: 'linhas', targetValue: 8, cardKind: 'bolinhas', cardValue: 8 },
-        { targetKind: 'numeral', targetValue: 9, cardKind: 'bolinhas', cardValue: 9 }
+        { targetKind: 'bolinhas', targetValue: 9, cardKind: 'palavra', cardValue: 9 },
+        { targetKind: 'palavra', targetValue: 7, cardKind: 'bolinhas', cardValue: 7 },
+        { targetKind: 'numeral', targetValue: 8, cardKind: 'bolinhas', cardValue: 8 },
+        { targetKind: 'linhas', targetValue: 3, cardKind: 'bolinhas', cardValue: 3 }
       ],
       distractors: [
         { kind: 'palavra', value: 6 },
@@ -362,9 +357,9 @@ const LEVEL_VARIATIONS: Record<Module1Level, RawVariation[]> = {
     },
     {
       pairs: [
-        { targetKind: 'palavra', targetValue: 9, cardKind: 'linhas', cardValue: 9 },
+        { targetKind: 'palavra', targetValue: 9, cardKind: 'bolinhas', cardValue: 9 },
         { targetKind: 'bolinhas', targetValue: 7, cardKind: 'palavra', cardValue: 7 },
-        { targetKind: 'linhas', targetValue: 10, cardKind: 'numeral', cardValue: 10 },
+        { targetKind: 'linhas', targetValue: 4, cardKind: 'numeral', cardValue: 4 },
         { targetKind: 'numeral', targetValue: 6, cardKind: 'bolinhas', cardValue: 6 }
       ],
       distractors: [
