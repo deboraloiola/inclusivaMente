@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { DEFAULT_PREFERENCIAS, type PreferenciaSensorialInput } from '@inclusivamente/shared';
 import { api } from '../lib/api';
+import { syncBackgroundMusic } from '../lib/bgMusic';
 import { CartoonBackdrop } from '../components/cartoon/CartoonCanvas';
 import { FlatBackdrop } from '../components/flat/FlatThemeAssets';
 import { GradientGlowBackdrop } from '../components/glow/GradientGlowAssets';
@@ -61,6 +62,10 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
       applyBodyClasses(DEFAULT_PREFERENCIAS);
     }
   }, []);
+
+  useEffect(() => {
+    syncBackgroundMusic(prefs.volMusica, prefs.lowSensory);
+  }, [prefs.volMusica, prefs.lowSensory]);
 
   const persistRemote = useCallback(async (targetAlunoId: string, nextPrefs: PreferenciaSensorialInput) => {
     try {

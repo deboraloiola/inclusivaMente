@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useId } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { syncBackgroundMusic } from '../../lib/bgMusic';
 import { SwitchToggle } from '../hud/SwitchToggle';
 
 export function SensorySwitchesList() {
@@ -229,7 +230,13 @@ export function SensorySwitchesList() {
                   aria-valuemax={100}
                   aria-valuenow={value}
                   aria-valuetext={`${value}%`}
-                  onChange={(event) => updatePrefs({ [key]: Number(event.target.value) })}
+                  onChange={(event) => {
+                    const nextValue = Number(event.target.value);
+                    updatePrefs({ [key]: nextValue });
+                    if (key === 'volMusica') {
+                      syncBackgroundMusic(nextValue, prefs.lowSensory);
+                    }
+                  }}
                   style={{ accentColor }}
                   className="w-full h-2 rounded-lg cursor-pointer"
                 />
