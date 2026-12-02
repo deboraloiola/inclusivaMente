@@ -15,7 +15,7 @@ const uuidParamSchema = z.object({
 
 const createSessaoArSchema = z.object({
   sessaoUsoId: z.string().uuid(),
-  modoVisual: z.enum(['mesa-3d', 'webar', 'vr-box']),
+  modoVisual: z.enum(['mesa-3d', 'webar']),
   fallbackAcionado: z.boolean().default(false)
 });
 

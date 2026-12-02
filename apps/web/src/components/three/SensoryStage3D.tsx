@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import {
   createXRStore,
@@ -38,47 +38,6 @@ interface XrWorldProps {
   lockCamera: boolean;
   cameraTarget: [number, number, number];
   children: React.ReactNode;
-}
-
-function StereoRenderPass() {
-  const { gl, scene, camera, size } = useThree();
-  const stereoRef = useRef<THREE.StereoCamera>(new THREE.StereoCamera());
-
-  useEffect(() => {
-    stereoRef.current.eyeSep = 0.06;
-    stereoRef.current.aspect = 0.5;
-    return () => {
-      gl.setScissorTest(false);
-      gl.setViewport(0, 0, size.width, size.height);
-      gl.setScissor(0, 0, size.width, size.height);
-    };
-  }, [gl, size.width, size.height]);
-
-  useFrame(() => {
-    if (!(camera instanceof THREE.PerspectiveCamera)) return;
-    const stereo = stereoRef.current;
-    stereo.eyeSep = 0.06;
-    stereo.aspect = 0.5;
-    camera.updateMatrixWorld();
-    stereo.update(camera);
-
-    const halfWidth = size.width / 2;
-    const height = size.height;
-
-    gl.setScissorTest(true);
-
-    gl.setScissor(0, 0, halfWidth, height);
-    gl.setViewport(0, 0, halfWidth, height);
-    gl.render(scene, stereo.cameraL);
-
-    gl.setScissor(halfWidth, 0, halfWidth, height);
-    gl.setViewport(halfWidth, 0, halfWidth, height);
-    gl.render(scene, stereo.cameraR);
-
-    gl.setScissorTest(false);
-  }, 1);
-
-  return null;
 }
 
 function XrWorld({
@@ -236,7 +195,6 @@ export function SensoryStage3D({
   const [anchorMatrix, setAnchorMatrix] = useState<THREE.Matrix4 | null>(null);
   const [fallbackToast, setFallbackToast] = useState<string | null>(null);
   const [arScale, setArScale] = useState(0.14);
-  const [vrBoxMode, setVrBoxMode] = useState(false);
 
   function adjustArScale(delta: number) {
     setArScale((prev) => Number(Math.min(0.28, Math.max(0.07, prev + delta)).toFixed(2)));
@@ -247,12 +205,6 @@ export function SensoryStage3D({
     setSurfaceDetected(false);
     onPlacedChange?.(false);
   }
-
-  useEffect(() => {
-    if (inXrSession) {
-      setVrBoxMode(false);
-    }
-  }, [inXrSession]);
 
   function notifyArFallback(modo: 'mesa-3d' | 'webar', fallback: boolean, showToast: boolean) {
     onArFallback?.(modo, fallback);
@@ -432,28 +384,6 @@ export function SensoryStage3D({
         </div>
       )}
 
-      {!inXrSession && (
-        <button
-          type="button"
-          aria-pressed={vrBoxMode}
-          onClick={() => setVrBoxMode((prev) => !prev)}
-          className={`fixed top-[4.25rem] right-3 sm:top-[4.5rem] sm:right-4 z-30 pointer-events-auto btn-pill !min-h-[2.4rem] !py-1 !px-3.5 text-xs sm:text-sm shadow-sm ${
-            vrBoxMode
-              ? 'bg-mint-active text-ink border-mint-active-b'
-              : 'bg-cream text-ink border-soft-border'
-          }`}
-        >
-          {vrBoxMode ? 'Sair do VR' : 'VR Box'}
-        </button>
-      )}
-
-      {vrBoxMode && !inXrSession && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-soft-border/80 z-20 pointer-events-none"
-        />
-      )}
-
       <div className="relative z-10 w-full h-full">
         <Canvas
           dpr={[1, 1.75]}
@@ -480,8 +410,6 @@ export function SensoryStage3D({
             >
               {children}
             </XrWorld>
-
-            {vrBoxMode && !inXrSession && <StereoRenderPass />}
 
             <XRDomOverlay className="fixed inset-0 pointer-events-none flex flex-col justify-between p-4">
               <div className="flex items-start justify-between gap-2">

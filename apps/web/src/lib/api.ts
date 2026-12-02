@@ -38,7 +38,7 @@ export interface SessaoUsoDTO {
 export interface SessaoArDTO {
   id: string;
   sessaoUsoId: string;
-  modoVisual: 'mesa-3d' | 'webar' | 'vr-box';
+  modoVisual: 'mesa-3d' | 'webar';
   fallbackAcionado: boolean;
   iniciadaEm: string;
   encerradaEm: string | null;
@@ -209,7 +209,7 @@ export const api = {
 
   logSessaoAr: (payload: {
     sessaoUsoId: string;
-    modoVisual: 'mesa-3d' | 'webar' | 'vr-box';
+    modoVisual: 'mesa-3d' | 'webar';
     fallbackAcionado: boolean;
   }) =>
     request<{ sessaoAr: SessaoArDTO }>('/api/sessoes-ar', {
