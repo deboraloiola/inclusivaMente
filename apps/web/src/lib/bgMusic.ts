@@ -1,5 +1,6 @@
 const BG_MUSIC_SRC = '/audio/bg_music_track4.wav';
 const LOW_SENSORY_MUSIC_FACTOR = 0.35;
+const VOLUME_CURVE_EXPONENT = 2.3;
 
 let audioElement: HTMLAudioElement | null = null;
 let targetVolume = 0;
@@ -8,6 +9,12 @@ let pendingUnlock = false;
 function clampPercent(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(100, Math.max(0, value));
+}
+
+function toPerceptualGain(percent: number): number {
+  const normalized = clampPercent(percent) / 100;
+  if (normalized <= 0) return 0;
+  return Math.pow(normalized, VOLUME_CURVE_EXPONENT);
 }
 
 function getOrCreateAudio(): HTMLAudioElement | null {
@@ -45,8 +52,8 @@ function attachUnlockListeners(): void {
 }
 
 export function syncBackgroundMusic(volMusica: number, lowSensory: boolean): void {
-  const normalized = clampPercent(volMusica) / 100;
-  const effectiveVolume = normalized * (lowSensory ? LOW_SENSORY_MUSIC_FACTOR : 1);
+  const gain = toPerceptualGain(volMusica);
+  const effectiveVolume = gain * (lowSensory ? LOW_SENSORY_MUSIC_FACTOR : 1);
   targetVolume = effectiveVolume;
 
   if (effectiveVolume <= 0) {

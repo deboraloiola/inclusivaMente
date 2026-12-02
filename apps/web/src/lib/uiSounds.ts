@@ -43,6 +43,7 @@ const SOUND_GAIN_SCALE: Record<UiSoundId, number> = {
 };
 
 const LOW_SENSORY_SFX_FACTOR = 0.3;
+const VOLUME_CURVE_EXPONENT = 2.3;
 const SLIDER_THROTTLE_MS = 75;
 const KEY_THROTTLE_MS = 35;
 
@@ -59,6 +60,12 @@ const templateCache = new Map<UiSoundId, HTMLAudioElement>();
 function clampPercent(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(100, Math.max(0, value));
+}
+
+function toPerceptualGain(percent: number): number {
+  const normalized = clampPercent(percent) / 100;
+  if (normalized <= 0) return 0;
+  return Math.pow(normalized, VOLUME_CURVE_EXPONENT);
 }
 
 export function setUiSoundPreferences(volEfeitos: number, lowSensory: boolean): void {
@@ -88,12 +95,12 @@ export function playUiSound(
 ): void {
   const vol = override?.volume ?? currentVolEfeitos;
   const lowSensory = override?.lowSensory ?? currentLowSensory;
-  const normalized = clampPercent(vol) / 100;
-  if (normalized <= 0) return;
+  const gain = toPerceptualGain(vol);
+  if (gain <= 0) return;
 
   const effectiveVolume = Math.min(
     1,
-    normalized * SOUND_GAIN_SCALE[id] * (lowSensory ? LOW_SENSORY_SFX_FACTOR : 1)
+    gain * SOUND_GAIN_SCALE[id] * (lowSensory ? LOW_SENSORY_SFX_FACTOR : 1)
   );
   if (effectiveVolume <= 0) return;
 
