@@ -434,6 +434,16 @@ export function Module0Seriacao({
         };
       });
 
+  function getYesNoCardStateClass(choice: 'sim' | 'nao'): string {
+    if (yesNoAnswer === choice) {
+      if (choice === expectedYesNo) {
+        return 'bg-mint-active text-ink border-mint-active-b -translate-y-2.5 ring-[3px] ring-cream shadow-lg cursor-default';
+      }
+      return 'bg-cream text-ink border-ink/50 opacity-45 shadow-sm cursor-pointer';
+    }
+    return 'bg-cream text-ink border-ink/75 hover:-translate-y-1 shadow-md cursor-pointer';
+  }
+
   const yesNoDeck = (
     <div
       className={
@@ -446,10 +456,10 @@ export function Module0Seriacao({
       <nav
         aria-label="Responder se os cilindros estão ordenados"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 w-full rounded-t-[1.25rem] rounded-b-none px-4 py-3 sm:px-6 sm:py-3.5 shadow-xl overflow-visible"
+        className="relative z-10 w-full min-h-[6.25rem] sm:min-h-[7.75rem] rounded-t-[1.35rem] rounded-b-none px-3 pb-3 pt-1 sm:px-6 sm:pb-3.5 shadow-xl overflow-visible"
         style={{ backgroundColor: 'var(--deck-navy)' }}
       >
-        <div className="flex flex-nowrap items-center justify-center gap-3 sm:gap-4">
+        <div className="max-w-4xl mx-auto flex flex-nowrap items-end justify-center gap-4 sm:gap-6 overflow-visible">
           <button
             type="button"
             disabled={isSolvedYesNo}
@@ -462,13 +472,9 @@ export function Module0Seriacao({
                 onHint('Olhe da esquerda para a direita: o menor cilindro está primeiro?');
               }
             }}
-            className={`min-w-[8.5rem] sm:min-w-[10.5rem] min-h-[4.75rem] px-5 py-3 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex items-center justify-center gap-2 select-none transition-transform duration-150 ${
-              yesNoAnswer === 'sim'
-                ? 'bg-mint-active text-ink border-mint-active-b -translate-y-1 shadow-lg'
-                : 'bg-cream text-ink border-ink/75 hover:-translate-y-1 shadow-md cursor-pointer'
-            }`}
+            className={`w-[6rem] h-[6rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] shrink-0 -mt-3 sm:-mt-4 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex flex-col items-center justify-center gap-1.5 select-none transition-all duration-150 ${getYesNoCardStateClass('sim')}`}
           >
-            <CheckIcon className="w-6 h-6 shrink-0" />
+            <CheckIcon className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
             <span>Sim</span>
           </button>
 
@@ -484,13 +490,9 @@ export function Module0Seriacao({
                 onHint('Olhe da esquerda para a direita: o cilindro menor já vem antes do maior!');
               }
             }}
-            className={`min-w-[8.5rem] sm:min-w-[10.5rem] min-h-[4.75rem] px-5 py-3 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex items-center justify-center gap-2 select-none transition-transform duration-150 ${
-              yesNoAnswer === 'nao'
-                ? 'bg-amber text-ink border-amber-b -translate-y-1 shadow-lg'
-                : 'bg-cream text-ink border-ink/75 hover:-translate-y-1 shadow-md cursor-pointer'
-            }`}
+            className={`w-[6rem] h-[6rem] sm:w-[7.5rem] sm:h-[7.5rem] md:w-[8.25rem] md:h-[8.25rem] shrink-0 -mt-3 sm:-mt-4 rounded-2xl border-[2.5px] border-b-[4px] font-extrabold text-lg sm:text-xl flex flex-col items-center justify-center gap-1.5 select-none transition-all duration-150 ${getYesNoCardStateClass('nao')}`}
           >
-            <span aria-hidden="true" className="text-xl leading-none font-extrabold">
+            <span aria-hidden="true" className="text-2xl sm:text-3xl leading-none font-extrabold">
               ✕
             </span>
             <span>Não</span>
