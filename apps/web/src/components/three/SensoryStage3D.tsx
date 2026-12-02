@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import {
@@ -6,8 +7,7 @@ import {
   useXR,
   useXRHitTest,
   useXRInputSourceEvent,
-  XR,
-  XRDomOverlay
+  XR
 } from '@react-three/xr';
 import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
@@ -281,6 +281,7 @@ export function SensoryStage3D({
   const [anchorMatrix, setAnchorMatrix] = useState<THREE.Matrix4 | null>(null);
   const [fallbackToast, setFallbackToast] = useState<string | null>(null);
   const [arScale, setArScale] = useState(0.14);
+  const domOverlayRoot = xrStore.getState().domOverlayRoot ?? null;
 
   function adjustArScale(delta: number) {
     setArScale((prev) => Number(Math.min(0.28, Math.max(0.07, prev + delta)).toFixed(2)));
@@ -504,83 +505,88 @@ export function SensoryStage3D({
             >
               {children}
             </XrWorld>
-
-            <XRDomOverlay className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between p-4">
-              <div className="relative z-50 flex items-start justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleExitXr();
-                  }}
-                  className="btn-pill pointer-events-auto bg-cream text-ink border-soft-border shadow-md"
-                >
-                  ← Sair
-                </button>
-
-                {anchorMatrix && (
-                  <div
-                    className="flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      aria-label="Diminuir escala"
-                      disabled={arScale <= 0.07}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        adjustArScale(-0.03);
-                      }}
-                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
-                    >
-                      −
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Aumentar escala"
-                      disabled={arScale >= 0.28}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        adjustArScale(0.03);
-                      }}
-                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
-                    >
-                      +
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRepositionAr();
-                      }}
-                      className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !py-1 !px-3.5 text-xs sm:text-sm"
-                    >
-                      Reposicionar
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {!anchorMatrix && surfaceDetected && arReticleVariant !== 'draw-grid' && (
-                <div className="self-center mb-10 px-5 py-2.5 rounded-full bg-cream border-2 border-soft-border shadow-lg">
-                  <span className="text-sm sm:text-base font-extrabold text-ink">
-                    Toque para colocar o objeto
-                  </span>
-                </div>
-              )}
-
-              {anchorMatrix && arOverlay && (
-                <div
-                  className="pointer-events-auto w-full"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {arOverlay}
-                </div>
-              )}
-            </XRDomOverlay>
           </XR>
         </Canvas>
       </div>
+
+      {inXrSession &&
+        domOverlayRoot &&
+        createPortal(
+          <div className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between p-4">
+            <div className="relative z-50 flex items-start justify-between gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleExitXr();
+                }}
+                className="btn-pill pointer-events-auto bg-cream text-ink border-soft-border shadow-md"
+              >
+                ← Sair
+              </button>
+
+              {anchorMatrix && (
+                <div
+                  className="flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    aria-label="Diminuir escala"
+                    disabled={arScale <= 0.07}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      adjustArScale(-0.03);
+                    }}
+                    className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Aumentar escala"
+                    disabled={arScale >= 0.28}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      adjustArScale(0.03);
+                    }}
+                    className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !min-w-[2.5rem] !py-1 !px-3 text-base disabled:opacity-50"
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRepositionAr();
+                    }}
+                    className="btn-pill bg-cream text-ink border-soft-border shadow-md !min-h-[2.5rem] !py-1 !px-3.5 text-xs sm:text-sm"
+                  >
+                    Reposicionar
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {!anchorMatrix && surfaceDetected && arReticleVariant !== 'draw-grid' && (
+              <div className="self-center mb-10 px-5 py-2.5 rounded-full bg-cream border-2 border-soft-border shadow-lg">
+                <span className="text-sm sm:text-base font-extrabold text-ink">
+                  Toque para colocar o objeto
+                </span>
+              </div>
+            )}
+
+            {anchorMatrix && arOverlay && (
+              <div
+                className="pointer-events-auto w-full"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {arOverlay}
+              </div>
+            )}
+          </div>,
+          domOverlayRoot
+        )}
     </div>
   );
 }
