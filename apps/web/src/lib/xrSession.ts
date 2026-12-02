@@ -23,7 +23,8 @@ export function getSharedXrStore(): SharedXrStore {
     sharedStore = createXRStore({
       hitTest: true,
       domOverlay: true,
-      offerSession: false
+      offerSession: false,
+      emulate: false
     });
   }
   return sharedStore;

@@ -45,7 +45,7 @@ describe('moduloPlanoConfigSchema', () => {
   it('rejeita modoVisual inválido e lista de fases vazia', () => {
     const invalidMode = moduloPlanoConfigSchema.safeParse({
       moduloId: 'seriacao',
-      modoVisual: 'binoculo-vr',
+      modoVisual: 'modo-invalido',
       fases: [{ faseId: 'seriacao-cilindros', ativa: true, subetapa: '' }]
     });
     assert.equal(invalidMode.success, false);
