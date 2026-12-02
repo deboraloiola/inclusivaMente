@@ -538,12 +538,13 @@ export function MinhocaOrderActivity({
           className="w-full max-w-4xl px-2 py-4 sm:px-6 sm:py-6 flex flex-col items-center gap-4"
         >
           {wrongAttempts >= 2 && (
-            <div className="w-full max-w-2xl flex items-center justify-between gap-2 px-4 py-1.5 rounded-full bg-cream/95 shadow-sm text-xs sm:text-sm font-extrabold text-ink-muted">
-              <span>{isDescending ? 'Maior (cauda)' : 'Menor (cabeça)'}</span>
-              <span aria-hidden="true" className="text-sm sm:text-base text-ink">
-                {isDescending ? 'maior para menor →' : 'menor para maior →'}
+            <div className="w-full max-w-3xl flex items-center justify-between gap-3 px-2 sm:px-6">
+              <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-cream border-2 border-soft-border shadow-sm text-xs sm:text-sm font-extrabold text-ink">
+                {isDescending ? 'Maior (cauda)' : 'Menor (cabeça)'}
               </span>
-              <span>{isDescending ? 'Menor (cabeça)' : 'Maior (cauda)'}</span>
+              <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-cream border-2 border-soft-border shadow-sm text-xs sm:text-sm font-extrabold text-ink">
+                {isDescending ? 'Menor (cabeça)' : 'Maior (cauda)'}
+              </span>
             </div>
           )}
 
