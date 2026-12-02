@@ -65,7 +65,7 @@ export const preferenciasSensoriais = pgTable('preferencias_sensoriais', {
   openDyslexic: boolean('open_dyslexic').notNull().default(false),
   temaVisual: varchar('tema_visual', { length: 20 }).notNull().default('flat'),
   volEfeitos: integer('vol_efeitos').notNull().default(70),
-  volMusica: integer('vol_musica').notNull().default(0),
+  volMusica: integer('vol_musica').notNull().default(100),
   volVoz: integer('vol_voz').notNull().default(85),
   ttsAtivo: boolean('tts_ativo').notNull().default(false),
   enunciadoAbertoPorPadrao: boolean('enunciado_aberto_por_padrao').notNull().default(true),

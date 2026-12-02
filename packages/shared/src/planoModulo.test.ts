@@ -21,7 +21,7 @@ describe('TemaVisual gradient-glow e compatibilidade de PreferenciaSensorial', (
     if (result.success) {
       assert.equal(result.data.temaVisual, 'gradient-glow');
       assert.equal(result.data.volEfeitos, 70);
-      assert.equal(result.data.volMusica, 0);
+      assert.equal(result.data.volMusica, 100);
       assert.equal(result.data.volVoz, 85);
       assert.equal(result.data.ttsAtivo, false);
     }

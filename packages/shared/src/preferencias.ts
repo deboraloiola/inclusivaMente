@@ -10,7 +10,7 @@ export const preferenciaSensorialSchema = z
     openDyslexic: z.boolean().default(false),
     temaVisual: z.enum(TEMAS_VISUAIS).default('flat'),
     volEfeitos: z.number().int().min(0).max(100).default(70),
-    volMusica: z.number().int().min(0).max(100).default(0),
+    volMusica: z.number().int().min(0).max(100).default(100),
     volVoz: z.number().int().min(0).max(100).default(85),
     ttsAtivo: z.boolean().default(false),
     enunciadoAbertoPorPadrao: z.boolean().default(true)
@@ -28,7 +28,7 @@ export const DEFAULT_PREFERENCIAS: PreferenciaSensorialInput = {
   openDyslexic: false,
   temaVisual: 'flat',
   volEfeitos: 70,
-  volMusica: 0,
+  volMusica: 100,
   volVoz: 85,
   ttsAtivo: false,
   enunciadoAbertoPorPadrao: true

@@ -143,6 +143,42 @@ import { MediatorApp } from '../components/mediator/MediatorApp';
     const splash = document.getElementById('app-splash');
     if (!splash) return;
     document.documentElement.classList.add('splash-active');
+
+    let volMusica = 100;
+    let lowSensory = false;
+    try {
+      const raw = window.localStorage.getItem('inclusivamente_sensory_prefs');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.volMusica === 'number' && Number.isFinite(parsed.volMusica)) {
+          volMusica = Math.min(100, Math.max(0, parsed.volMusica));
+        }
+        lowSensory = Boolean(parsed.lowSensory);
+      }
+    } catch {}
+
+    function tryStartSplashMusic() {
+      if (volMusica <= 0 || typeof Audio === 'undefined') return;
+      const gain = Math.pow(volMusica / 100, 2.3) * (lowSensory ? 0.35 : 1);
+      if (gain <= 0) return;
+      let audio = window.__inclusivamenteBgAudio;
+      if (!(audio instanceof Audio)) {
+        audio = new Audio('/audio/bg_music_track4.wav');
+        audio.loop = true;
+        audio.preload = 'auto';
+        window.__inclusivamenteBgAudio = audio;
+      }
+      audio.volume = Math.min(1, gain);
+      if (audio.paused) {
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {});
+        }
+      }
+    }
+
+    tryStartSplashMusic();
+
     let dismissed = false;
     function dismiss() {
       if (dismissed) return;
@@ -153,7 +189,14 @@ import { MediatorApp } from '../components/mediator/MediatorApp';
         splash.remove();
       }, 520);
     }
-    splash.addEventListener('click', dismiss, { once: true });
+    splash.addEventListener(
+      'click',
+      function () {
+        tryStartSplashMusic();
+        dismiss();
+      },
+      { once: true }
+    );
     window.setTimeout(dismiss, 2100);
   })();
 </script>
