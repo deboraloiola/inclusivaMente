@@ -403,7 +403,7 @@ export function HubTrilhasView({
   useEffect(() => () => stopHold(), []);
 
   const subtitle = isTutorMode
-    ? 'Modo Tutor ativo — clique em um módulo para configurar fases e ordem'
+    ? 'Clique em um módulo para configurar fases e ordem'
     : 'Escolha uma trilha para brincar';
 
   const holdLabel =
@@ -492,11 +492,6 @@ export function HubTrilhasView({
                 <h1 className="font-display font-bold text-[32px] sm:text-[2.1rem] leading-tight text-white m-0">
                   Oláaa, <span className="text-[#FFE838]">{aluno.nomeApelido}</span>!
                 </h1>
-                {isTutorMode && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#F7B928] text-[#230A47]">
-                    Modo Tutor ativo
-                  </span>
-                )}
               </div>
               <p className="text-[0.94rem] sm:text-[1rem] text-[#CFC2E8] font-medium m-0">
                 {subtitle}
@@ -727,11 +722,6 @@ export function HubTrilhasView({
                     <span className="text-[#2E6F9E]">a</span>,{' '}
                     <span className="text-[#2E6F9E]">{aluno.nomeApelido}</span>!
                   </h1>
-                  {isTutorMode && (
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-[#7AD46B] text-[#1F3B1B] border-2 border-[#2E7A26]">
-                      Modo Tutor ativo
-                    </span>
-                  )}
                 </div>
                 <CartoonSquiggleUnderline />
                 <p className="text-[1.12rem] sm:text-[1.22rem] leading-snug text-[#464039] m-0">
@@ -893,11 +883,6 @@ export function HubTrilhasView({
                   <h1 className="font-bold text-[32px] sm:text-[2.05rem] leading-tight m-0 text-[#3D2B1F]">
                     Oláaa, <span className="text-[#1E78D8]">{aluno.nomeApelido}</span>!
                   </h1>
-                  {isTutorMode && (
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-[#39A96B] text-[#FFFDF5]">
-                      Modo Tutor ativo
-                    </span>
-                  )}
                 </div>
                 <p className="text-[0.98rem] sm:text-[1.04rem] font-bold text-[#6B5647] m-0">
                   {subtitle}
@@ -1073,11 +1058,6 @@ export function HubTrilhasView({
                 <h1 className="text-[32px] sm:text-3xl font-extrabold leading-tight m-0">
                   Oláaa, {aluno.nomeApelido}!
                 </h1>
-                {isTutorMode && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-mint-active text-ink">
-                    Modo Tutor ativo
-                  </span>
-                )}
               </div>
               <p className="text-ink-muted m-0 mt-1 text-sm font-semibold max-w-[54ch]">
                 {subtitle}
