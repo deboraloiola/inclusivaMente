@@ -186,3 +186,15 @@ npm --workspace=apps/web run preview
    - Configurar e reordenar as fases de cada módulo;
    - Ajustar preferências sensoriais, temas, fonte `OpenDyslexic`, TTS e volumes;
    - Acompanhar o painel de desempenho e trocar ou criar perfis de alunos.
+
+---
+
+## Equipe
+
+- Ana Vitória Pinheiro Gomes - 571392
+- Débora Monte Loiola - 566813
+- Diana Maria Melo Matos - 569948
+- João Pedro Alcântara Barbosa - 571390
+- João Victor Barros Leitão de Carvalho Britto - 564820
+- Joel Anderson Rodrigues - 571518
+- Ricardo Coimbra Bacelar Filho - 567402
