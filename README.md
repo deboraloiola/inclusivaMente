@@ -9,7 +9,7 @@ Plataforma educacional web de matemática em **2D, 3D e Realidade Aumentada (Web
 
 ## Origem do Projeto
 
-Este sistema é a evolução do projeto original **InclusivaMente**, idealizado inicialmente na disciplina de **Computação Gráfica** a partir de uma demanda real apresentada pela psicopedagoga **Valentina Sanxo**. O objetivo desde a concepção foi transformar materiais concretos de apoio psicopedagógico, como cilindros de seriação, sequências lógicas, Material Dourado, ábaco e sólidos geométricos, em experiências digitais acessíveis, não punitivas e utilizáveis em dispositivos comuns.
+Este sistema é a evolução do projeto original **InclusivaMente**, idealizado inicialmente na disciplina de **Computação Gráfica** a partir de uma demanda real apresentada pela psicopedagoga **Valentina Sanxo**. O objetivo desde a concepção foi transformar materiais concretos de apoio psicopedagógico, como cilindros, sequências lógicas, Material Dourado, ábaco e sólidos geométricos, em experiências digitais acessíveis, não punitivas e utilizáveis em dispositivos comuns.
 
 ---
 
@@ -67,7 +67,7 @@ O repositório é estruturado como um **Monorepo (NPM Workspaces)**:
 ### 2. Clonar o repositório e instalar dependências
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/jpdralc/inclusivaMente
 cd <PASTA_DO_REPOSITORIO>
 npm install
 npm --workspace=packages/shared run build
@@ -177,6 +177,16 @@ npm --workspace=apps/web run preview
 - **WebAR:** requer **HTTPS** e dispositivo **Android com suporte a WebXR (`immersive-ar`)**, onde o modo WebAR já vem ativado por padrão. Em iOS e desktops, a aplicação utiliza automaticamente a **Mesa 3D**.
 
 ---
+
+## Referências
+
+O desenvolvimento do InclusivaMente Matemática foi fundamentado
+em pesquisas científicas, diretrizes de acessibilidade,
+materiais pedagógicos e referências tecnológicas.
+
+As fontes consultadas estão organizadas em:
+
+📚 [REFERENCES.md — Referências bibliográficas e técnicas](./REFERENCES.md)
 
 ## Guia Rápido de Uso
 
