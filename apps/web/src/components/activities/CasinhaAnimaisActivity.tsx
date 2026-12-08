@@ -3,6 +3,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
+import {
+  CASINHA_ANIMAL_META as ANIMAL_META,
+  getCasinhaInstruction,
+  getCasinhaRoundConfig,
+  type CasinhaAnimalKind
+} from '../../lib/conteudoPedagogico';
 import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import {
@@ -14,12 +20,7 @@ import {
 } from '../three/DropShadowSpot3D';
 import { SensoryStage3D } from '../three/SensoryStage3D';
 
-export type CasinhaAnimalKind = 'dog' | 'cat' | 'chicken';
-
-interface CasinhaRoundConfig {
-  animals: CasinhaAnimalKind[];
-  targets: Record<CasinhaAnimalKind, number>;
-}
+export { getCasinhaInstruction, type CasinhaAnimalKind };
 
 interface PlacedAnimalItem {
   id: number;
@@ -45,59 +46,6 @@ interface CasinhaAnimaisActivityProps {
   onExitAr: () => void;
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
-}
-
-const ANIMAL_META: Record<
-  CasinhaAnimalKind,
-  { singular: string; plural: string; label: string }
-> = {
-  dog: { singular: 'cachorro', plural: 'cachorros', label: 'Cachorro' },
-  cat: { singular: 'gato', plural: 'gatos', label: 'Gato' },
-  chicken: { singular: 'galinha', plural: 'galinhas', label: 'Galinha' }
-};
-
-function getCasinhaRoundConfig(faseId: string, round: number): CasinhaRoundConfig {
-  if (faseId === 'casinha-nivel-2') {
-    const sets: CasinhaRoundConfig[] = [
-      { animals: ['dog', 'cat'], targets: { dog: 2, cat: 1, chicken: 0 } },
-      { animals: ['dog', 'cat'], targets: { dog: 1, cat: 3, chicken: 0 } },
-      { animals: ['dog', 'cat'], targets: { dog: 3, cat: 2, chicken: 0 } }
-    ];
-    return sets[round % sets.length];
-  }
-  if (faseId === 'casinha-nivel-3') {
-    const sets: CasinhaRoundConfig[] = [
-      { animals: ['dog', 'cat', 'chicken'], targets: { dog: 2, cat: 1, chicken: 1 } },
-      { animals: ['dog', 'cat', 'chicken'], targets: { dog: 1, cat: 2, chicken: 2 } },
-      { animals: ['dog', 'cat', 'chicken'], targets: { dog: 2, cat: 2, chicken: 1 } }
-    ];
-    return sets[round % sets.length];
-  }
-  const sets: CasinhaRoundConfig[] = [
-    { animals: ['dog'], targets: { dog: 2, cat: 0, chicken: 0 } },
-    { animals: ['dog'], targets: { dog: 4, cat: 0, chicken: 0 } },
-    { animals: ['dog'], targets: { dog: 3, cat: 0, chicken: 0 } }
-  ];
-  return sets[round % sets.length];
-}
-
-function formatAnimalQuantity(kind: CasinhaAnimalKind, count: number): string {
-  const meta = ANIMAL_META[kind];
-  return `${count} ${count === 1 ? meta.singular : meta.plural}`;
-}
-
-export function getCasinhaInstruction(faseId: string, round: number): string {
-  const config = getCasinhaRoundConfig(faseId, round);
-  const parts = config.animals
-    .filter((kind) => config.targets[kind] > 0)
-    .map((kind) => formatAnimalQuantity(kind, config.targets[kind]));
-  if (parts.length === 1) {
-    return `Coloque ${parts[0]} na casinha`;
-  }
-  if (parts.length === 2) {
-    return `Coloque ${parts[0]} e ${parts[1]} na casinha`;
-  }
-  return `Coloque ${parts[0]}, ${parts[1]} e ${parts[2]} na casinha`;
 }
 
 function AnimalDropProjector({

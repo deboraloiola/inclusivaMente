@@ -1,10 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import {
+  describeWormCard,
+  getBarRows,
+  getMinhocaRoundKind,
+  getMinhocaTargetSequence,
+  isMinhocaPhase,
+  seededShuffle,
+  type WormCardKind
+} from '../../lib/conteudoPedagogico';
 import { getCanonicalDotRows } from '../../lib/module1Levels';
 import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
-type WormCardKind = 'numeral' | 'bolinhas' | 'linhas';
+export { getMinhocaRoundKind, getMinhocaTargetSequence, isMinhocaPhase };
 
 interface MinhocaOrderActivityProps {
   faseId: string;
@@ -43,110 +52,11 @@ interface SwapAnimationState {
   started: boolean;
 }
 
-const ASCENDING_POOLS: Record<WormCardKind, number[][]> = {
-  numeral: [
-    [1, 2, 3, 4],
-    [3, 4, 5, 6],
-    [6, 7, 8, 9],
-    [2, 4, 6, 8],
-    [5, 6, 7, 8]
-  ],
-  bolinhas: [
-    [1, 2, 3, 4],
-    [2, 3, 4, 5],
-    [3, 4, 5, 6],
-    [1, 3, 5, 7],
-    [2, 4, 6, 8]
-  ],
-  linhas: [
-    [1, 2, 3, 4],
-    [2, 3, 4, 5],
-    [3, 4, 5, 6]
-  ]
-};
-
-const DESCENDING_POOLS: Record<WormCardKind, number[][]> = {
-  numeral: [
-    [4, 3, 2, 1],
-    [6, 5, 4, 3],
-    [9, 8, 7, 6],
-    [8, 6, 4, 2],
-    [10, 9, 8, 7]
-  ],
-  bolinhas: [
-    [4, 3, 2, 1],
-    [5, 4, 3, 2],
-    [6, 5, 4, 3],
-    [7, 5, 3, 1],
-    [8, 6, 4, 2]
-  ],
-  linhas: [
-    [4, 3, 2, 1],
-    [5, 4, 3, 2],
-    [6, 5, 4, 3]
-  ]
-};
-
-const ROUND_KINDS: WormCardKind[] = ['numeral', 'bolinhas', 'linhas'];
-
 const CARD_BG_VAR: Record<WormCardKind, string> = {
   numeral: 'var(--deck-card-lilac)',
   bolinhas: 'var(--deck-card-mint)',
   linhas: 'var(--deck-card-peach)'
 };
-
-const BAR_ROWS: Record<number, number[]> = {
-  1: [1],
-  2: [2],
-  3: [3],
-  4: [4],
-  5: [3, 2],
-  6: [3, 3]
-};
-
-function getBarRows(value: number): number[] {
-  const clamped = Math.max(1, Math.min(6, Math.round(value)));
-  return BAR_ROWS[clamped] ?? [1];
-}
-
-function describeWormCard(kind: WormCardKind, value: number): string {
-  if (kind === 'bolinhas') return `${value} ${value === 1 ? 'bolinha' : 'bolinhas'}`;
-  if (kind === 'linhas') return `${value} ${value === 1 ? 'barrinha' : 'barrinhas'}`;
-  return `número ${value}`;
-}
-
-function seededShuffle<T>(items: T[], seed: number): T[] {
-  const copy = [...items];
-  let s = seed % 2147483647;
-  if (s <= 0) s += 2147483646;
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    s = (s * 16807) % 2147483647;
-    const j = s % (i + 1);
-    const tmp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = tmp;
-  }
-  return copy;
-}
-
-export function isMinhocaPhase(faseId: string | undefined): boolean {
-  return faseId === 'minhoca-crescente' || faseId === 'minhoca-decrescente';
-}
-
-export function getMinhocaRoundKind(round: number): WormCardKind {
-  return ROUND_KINDS[round % ROUND_KINDS.length];
-}
-
-export function getMinhocaTargetSequence(
-  faseId: string,
-  round: number,
-  sessionSeed = 1
-): number[] {
-  const safeSeed = Math.max(0, Math.abs(sessionSeed - 1));
-  const kind = getMinhocaRoundKind(round);
-  const pools = faseId === 'minhoca-decrescente' ? DESCENDING_POOLS[kind] : ASCENDING_POOLS[kind];
-  return pools[(safeSeed + round) % pools.length];
-}
 
 function WormHead({ facingRight }: { facingRight: boolean }) {
   return (

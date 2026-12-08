@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import {
+  buildOperationOptionCards,
+  evaluateOperationAnswer,
+  getOperationProblem,
+  getOperationVisualModes,
+  type OperationOptionCard
+} from '../../lib/conteudoPedagogico';
 import { getCanonicalDotRows } from '../../lib/module1Levels';
 import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
@@ -12,21 +19,8 @@ interface Module5OperacoesProps {
   onRoundComplete: () => void;
 }
 
-interface OperationProblem {
-  a: number;
-  op: string;
-  b: number;
-  ans: number;
-  opts: number[];
-}
-
-interface OptionCard {
-  id: string;
-  value: number;
-}
-
 interface DragState {
-  card: OptionCard;
+  card: OperationOptionCard;
   fromSlot: boolean;
   pointerId: number;
   startX: number;
@@ -34,36 +28,6 @@ interface DragState {
   x: number;
   y: number;
   isDragging: boolean;
-}
-
-const PROBLEMS: Record<string, OperationProblem[]> = {
-  Adição: [
-    { a: 2, op: '+', b: 3, ans: 5, opts: [4, 5, 6, 7] },
-    { a: 4, op: '+', b: 3, ans: 7, opts: [5, 7, 6, 8] },
-    { a: 3, op: '+', b: 5, ans: 8, opts: [8, 6, 7, 9] }
-  ],
-  Subtração: [
-    { a: 5, op: '−', b: 2, ans: 3, opts: [2, 3, 4, 5] },
-    { a: 8, op: '−', b: 3, ans: 5, opts: [5, 4, 6, 7] },
-    { a: 6, op: '−', b: 4, ans: 2, opts: [1, 2, 3, 4] }
-  ],
-  Multiplicação: [
-    { a: 2, op: '×', b: 3, ans: 6, opts: [4, 6, 5, 8] },
-    { a: 3, op: '×', b: 2, ans: 6, opts: [6, 5, 7, 9] },
-    { a: 2, op: '×', b: 4, ans: 8, opts: [6, 8, 7, 10] }
-  ],
-  Divisão: [
-    { a: 6, op: '÷', b: 2, ans: 3, opts: [2, 3, 4, 5] },
-    { a: 8, op: '÷', b: 2, ans: 4, opts: [4, 2, 3, 6] },
-    { a: 9, op: '÷', b: 3, ans: 3, opts: [2, 3, 4, 6] }
-  ]
-};
-
-function getOperationLevel(faseId?: string): 1 | 2 | 3 | 4 {
-  if (faseId === 'operacoes-nivel-2') return 2;
-  if (faseId === 'operacoes-nivel-3') return 3;
-  if (faseId === 'operacoes-nivel-4') return 4;
-  return 1;
 }
 
 function SymbolDotsVisual({ value, size = 'board' }: { value: number; size?: 'board' | 'card' }) {
@@ -149,29 +113,13 @@ export function Module5Operacoes({
   onRoundComplete
 }: Module5OperacoesProps) {
   const { prefs } = useSensory();
-  const level = getOperationLevel(faseId);
-  const list = PROBLEMS[subetapa] ?? PROBLEMS['Adição'];
-  const problem = list[round % list.length];
+  const { level, leftMode, rightMode, answerMode } = getOperationVisualModes(faseId, round);
+  const problem = getOperationProblem(subetapa, round);
 
-  const leftMode: 'number' | 'symbol' =
-    level === 1 ? 'number' : level === 2 ? (round % 2 === 0 ? 'number' : 'symbol') : 'symbol';
-  const rightMode: 'number' | 'symbol' =
-    level === 1 ? 'number' : level === 2 ? (round % 2 === 0 ? 'symbol' : 'number') : 'symbol';
-  const answerMode: 'number' | 'symbol' = level === 4 ? 'symbol' : 'number';
-
-  const cards = useMemo<OptionCard[]>(() => {
-    const raw = problem.opts.map((value, idx) => ({
-      id: `op-${level}-${round}-${idx}-${value}`,
-      value
-    }));
-    const targetIdx = raw.findIndex((c) => c.value === problem.ans);
-    if (targetIdx > 2 && raw.length >= 3) {
-      const tmp = raw[1];
-      raw[1] = raw[targetIdx];
-      raw[targetIdx] = tmp;
-    }
-    return raw;
-  }, [level, round, problem]);
+  const cards = useMemo<OperationOptionCard[]>(
+    () => buildOperationOptionCards(level, round, problem),
+    [level, round, problem]
+  );
 
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [placedCardId, setPlacedCardId] = useState<string | null>(null);
@@ -197,11 +145,8 @@ export function Module5Operacoes({
     setPlacedCardId(cardId);
     setActiveCardId(null);
     playUiSound('slotPlace');
-    if (card.value === problem.ans) {
-      onHint('');
-    } else {
-      onHint('Quase lá! Toque ou arraste a resposta para tentar outro resultado.');
-    }
+    const evaluation = evaluateOperationAnswer(problem, card.value);
+    onHint(evaluation.hint);
   }
 
   function returnToToolbar() {

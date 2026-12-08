@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "tsx --test src/lib/conteudoPedagogico.test.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

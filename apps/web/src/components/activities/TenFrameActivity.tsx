@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSensory } from '../../context/SensoryContext';
+import { getTenFrameRoundConfig, type TenFrameCardItem } from '../../lib/conteudoPedagogico';
 import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 
@@ -12,13 +13,8 @@ interface TenFrameActivityProps {
   onRoundComplete: () => void;
 }
 
-interface NumberCardItem {
-  id: string;
-  value: number;
-}
-
 interface DragState {
-  card: NumberCardItem;
+  card: TenFrameCardItem;
   fromSlot: boolean;
   pointerId: number;
   startX: number;
@@ -26,54 +22,6 @@ interface DragState {
   x: number;
   y: number;
   isDragging: boolean;
-}
-
-const TARGETS_1_TO_10 = [6, 9, 4, 8, 7, 10, 5, 3];
-const TARGETS_11_TO_20 = [12, 16, 14, 17, 13, 19, 15, 11];
-
-function seededShuffle<T>(items: T[], seed: number): T[] {
-  const copy = [...items];
-  let s = seed % 2147483647;
-  if (s <= 0) s += 2147483646;
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    s = (s * 16807) % 2147483647;
-    const j = s % (i + 1);
-    const tmp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = tmp;
-  }
-  return copy;
-}
-
-function buildOptions(
-  target: number,
-  minVal: number,
-  maxVal: number,
-  seed: number
-): NumberCardItem[] {
-  const candidates = [target - 2, target - 1, target + 1, target + 2, target - 3, target + 3];
-  const distractors: number[] = [];
-  for (const c of candidates) {
-    if (c >= minVal && c <= maxVal && c !== target && !distractors.includes(c)) {
-      distractors.push(c);
-    }
-    if (distractors.length === 3) break;
-  }
-
-  const raw: NumberCardItem[] = [
-    { id: `tf-target-${target}`, value: target },
-    ...distractors.map((value, idx) => ({ id: `tf-dist-${idx}-${value}`, value }))
-  ];
-
-  const shuffled = seededShuffle(raw, seed);
-  const targetIdx = shuffled.findIndex((item) => item.value === target);
-  if (targetIdx > 2 && shuffled.length >= 3) {
-    const pos = seed % 3;
-    const tmp = shuffled[pos];
-    shuffled[pos] = shuffled[targetIdx];
-    shuffled[targetIdx] = tmp;
-  }
-  return shuffled;
 }
 
 function NumberDeckCard({ value, inSlot = false }: { value: number; inSlot?: boolean }) {
@@ -156,22 +104,9 @@ export function TenFrameActivity({
   onRoundComplete
 }: TenFrameActivityProps) {
   const { prefs } = useSensory();
-  const level = faseId === 'estrelas-nivel-2' ? 2 : 1;
-  const showNumbers = level === 1;
-  const useDoubleFrame = subetapa === '11 a 20';
-
-  const target = useMemo(() => {
-    const pool = useDoubleFrame ? TARGETS_11_TO_20 : TARGETS_1_TO_10;
-    const idx = (round + (sessionSeed - 1) * 3) % pool.length;
-    return pool[idx];
-  }, [useDoubleFrame, round, sessionSeed]);
-
-  const minOpt = useDoubleFrame ? 11 : 1;
-  const maxOpt = useDoubleFrame ? 20 : 10;
-
-  const cards = useMemo(
-    () => buildOptions(target, minOpt, maxOpt, target * 37 + round * 19 + sessionSeed * 13),
-    [target, minOpt, maxOpt, round, sessionSeed]
+  const { showNumbers, useDoubleFrame, target, cards } = useMemo(
+    () => getTenFrameRoundConfig(faseId, subetapa, round, sessionSeed),
+    [faseId, subetapa, round, sessionSeed]
   );
 
   const [showIntro, setShowIntro] = useState(true);

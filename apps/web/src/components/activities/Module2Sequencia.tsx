@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getSequenceConfig } from '../../lib/conteudoPedagogico';
 import { playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { isMinhocaPhase, MinhocaOrderActivity } from './MinhocaOrderActivity';
@@ -12,12 +13,6 @@ interface Module2SequenciaProps {
   onRoundComplete: () => void;
 }
 
-interface SequenceRound {
-  seq: (number | null)[];
-  answer: number;
-  options: number[];
-}
-
 interface DragState {
   value: number;
   source: 'deck' | 'slot';
@@ -26,38 +21,6 @@ interface DragState {
   x: number;
   y: number;
   active: boolean;
-}
-
-function resolveRange(faseId: string | undefined, subetapa: string): '1-5' | '1-10' | '1-20' {
-  if (faseId === 'sequencia-1-20' || subetapa === '1 a 20') return '1-20';
-  if (faseId === 'sequencia-1-10' || subetapa === '1 a 10') return '1-10';
-  return '1-5';
-}
-
-function getSequenceConfig(faseId: string | undefined, subetapa: string, round: number): SequenceRound {
-  const range = resolveRange(faseId, subetapa);
-  if (range === '1-20') {
-    const sets: SequenceRound[] = [
-      { seq: [11, 12, null, 14, 15], answer: 13, options: [12, 13, 16, 18] },
-      { seq: [16, null, 18, 19, 20], answer: 17, options: [15, 17, 18, 20] },
-      { seq: [10, 11, 12, 13, null], answer: 14, options: [14, 15, 16, 12] }
-    ];
-    return sets[round % sets.length];
-  }
-  if (range === '1-10') {
-    const sets: SequenceRound[] = [
-      { seq: [5, 6, null, 8, 9], answer: 7, options: [6, 7, 8, 10] },
-      { seq: [4, null, 6, 7, 8], answer: 5, options: [3, 5, 6, 9] },
-      { seq: [6, 7, 8, null, 10], answer: 9, options: [7, 9, 8, 10] }
-    ];
-    return sets[round % sets.length];
-  }
-  const sets: SequenceRound[] = [
-    { seq: [1, 2, null, 4, 5], answer: 3, options: [2, 3, 4, 5] },
-    { seq: [1, null, 3, 4, 5], answer: 2, options: [1, 2, 4, 5] },
-    { seq: [1, 2, 3, 4, null], answer: 5, options: [2, 5, 3, 4] }
-  ];
-  return sets[round % sets.length];
 }
 
 export function Module2Sequencia({

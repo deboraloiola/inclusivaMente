@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { ModoSensorialVisual } from '@inclusivamente/shared';
+import {
+  evaluateFlatShapeSelection,
+  FLAT_SHAPES,
+  GEOMETRY_SOLIDS as SOLIDS,
+  getFlatShapeForRound,
+  normalizeUnfoldSliderValue,
+  type FlatShapeDef,
+  type FlatShapeId
+} from '../../lib/conteudoPedagogico';
 import { playToggleSound, playUiSound } from '../../lib/uiSounds';
 import { CelebrationBunnyPeek } from '../hud/CelebrationBunnyPeek';
 import { SensoryStage3D } from '../three/SensoryStage3D';
-import { ProceduralUnfoldingSolid3D, type SolidKind } from '../three/ProceduralUnfoldingSolid3D';
+import { ProceduralUnfoldingSolid3D } from '../three/ProceduralUnfoldingSolid3D';
 
 interface Module6GeometriaProps {
   faseId: string;
@@ -13,59 +22,6 @@ interface Module6GeometriaProps {
   onHint: (msg: string) => void;
   onRoundComplete: () => void;
 }
-
-type FlatShapeId = 'circulo' | 'quadrado' | 'triangulo' | 'retangulo';
-
-interface FlatShapeDef {
-  id: FlatShapeId;
-  label: string;
-  sidesLabel: string;
-  cornersLabel: string;
-  hint: string;
-  fill: string;
-  stroke: string;
-}
-
-const FLAT_SHAPES: FlatShapeDef[] = [
-  {
-    id: 'circulo',
-    label: 'Círculo',
-    sidesLabel: 'Linha curva fechada',
-    cornersLabel: 'Sem pontas',
-    hint: 'Observe o contorno: esta figura é redonda e não tem pontas.',
-    fill: '#80CFF3',
-    stroke: '#4699C4'
-  },
-  {
-    id: 'quadrado',
-    label: 'Quadrado',
-    sidesLabel: '4 lados iguais',
-    cornersLabel: '4 cantos',
-    hint: 'Conte os lados: esta figura tem 4 lados do mesmo tamanho.',
-    fill: '#B0DDC1',
-    stroke: '#5B9D74'
-  },
-  {
-    id: 'triangulo',
-    label: 'Triângulo',
-    sidesLabel: '3 lados',
-    cornersLabel: '3 cantos',
-    hint: 'Conte as pontas: esta figura tem 3 lados e 3 cantos.',
-    fill: '#F5E07E',
-    stroke: '#C5A83A'
-  },
-  {
-    id: 'retangulo',
-    label: 'Retângulo',
-    sidesLabel: '4 lados (2 maiores e 2 menores)',
-    cornersLabel: '4 cantos',
-    hint: 'Veja o formato: tem 4 cantos, com dois lados mais compridos.',
-    fill: '#F2B8C6',
-    stroke: '#C4778B'
-  }
-];
-
-const FLAT_ROUND_ORDER: FlatShapeId[] = ['circulo', 'triangulo', 'retangulo', 'quadrado'];
 
 function FlatShapeGraphic({ shape, size = 'lg' }: { shape: FlatShapeDef; size?: 'lg' | 'sm' }) {
   const isLarge = size === 'lg';
@@ -160,21 +116,6 @@ function FlatShapeGraphic({ shape, size = 'lg' }: { shape: FlatShapeDef; size?: 
   );
 }
 
-const SOLIDS: {
-  kind: SolidKind;
-  label: string;
-  shortLabel: string;
-  faces: number;
-  edges: number;
-  vertices: number;
-}[] = [
-  { kind: 'cubo', label: 'Cubo', shortLabel: 'Cubo', faces: 6, edges: 12, vertices: 8 },
-  { kind: 'piramide', label: 'Pirâmide triangular', shortLabel: 'Pirâmide 3', faces: 4, edges: 6, vertices: 4 },
-  { kind: 'piramide-quadrada', label: 'Pirâmide quadrada', shortLabel: 'Pirâmide 4', faces: 5, edges: 8, vertices: 5 },
-  { kind: 'prisma-triangular', label: 'Prisma triangular', shortLabel: 'Prisma', faces: 5, edges: 9, vertices: 6 },
-  { kind: 'cone', label: 'Cone', shortLabel: 'Cone', faces: 2, edges: 1, vertices: 1 }
-];
-
 export function Module6Geometria({
   faseId,
   round,
@@ -199,19 +140,15 @@ export function Module6Geometria({
   }, [faseId, round]);
 
   if (faseId === 'geometria-figuras-2d') {
-    const targetId = FLAT_ROUND_ORDER[round % FLAT_ROUND_ORDER.length];
-    const targetShape = FLAT_SHAPES.find((item) => item.id === targetId) ?? FLAT_SHAPES[0];
+    const targetShape = getFlatShapeForRound(round);
     const isSolved = selectedShapeId === targetShape.id;
 
     function handleSelectShape(shapeId: FlatShapeId) {
       if (isSolved) return;
       playUiSound('click');
       setSelectedShapeId(shapeId);
-      if (shapeId === targetShape.id) {
-        onHint('');
-      } else {
-        onHint(targetShape.hint);
-      }
+      const evaluation = evaluateFlatShapeSelection(targetShape, shapeId);
+      onHint(evaluation.hint);
     }
 
     return (
@@ -339,7 +276,7 @@ export function Module6Geometria({
             min={0}
             max={100}
             value={Math.round(unfold * 100)}
-            onChange={(e) => setUnfold(Number(e.target.value) / 100)}
+            onChange={(e) => setUnfold(normalizeUnfoldSliderValue(Number(e.target.value)))}
           />
         </label>
       </div>
